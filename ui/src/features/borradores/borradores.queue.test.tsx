@@ -216,5 +216,20 @@ describe("Borradores queue", () => {
     renderRoutes("/borradores");
     expect(await screen.findAllByTestId("skeleton")).not.toHaveLength(0);
   });
-});
 
+  it("sends the search term to the queue endpoint", async () => {
+    const calls = installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/drafts") return json({ items: [SUMMARY], next_cursor: null });
+      return undefined;
+    });
+    renderRoutes("/borradores");
+
+    await screen.findByText("Re: Consulta de precio de limpieza");
+    await userEvent.type(screen.getByLabelText("Buscar"), "andrea");
+    await waitFor(() =>
+      expect(calls.some((call) => call.url.includes("q=andrea"))).toBe(true),
+    );
+  });
+});

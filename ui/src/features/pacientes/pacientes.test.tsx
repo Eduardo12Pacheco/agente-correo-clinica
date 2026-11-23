@@ -257,4 +257,59 @@ describe("Patient drawer", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByTestId("location")).toHaveTextContent("/pacientes");
   });
+
+  it("renders cancelled and no-show appointment statuses", async () => {
+    installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/patients") return json({ items: [makeSummary()] });
+      if (path === "/api/v1/patients/P0007") {
+        return json(
+          makePatient({
+            appointments: [
+              {
+                id: "a-1",
+                patient_id: "P0007",
+                practitioner_id: "D01",
+                service_code: "CON",
+                branch: "URD",
+                starts_at: "2026-11-20T10:00:00-05:00",
+                ends_at: "2026-11-20T10:30:00-05:00",
+                status: "cancelled",
+              },
+              {
+                id: "a-2",
+                patient_id: "P0007",
+                practitioner_id: "D01",
+                service_code: "LIM",
+                branch: "URD",
+                starts_at: "2026-11-21T10:00:00-05:00",
+                ends_at: "2026-11-21T10:45:00-05:00",
+                status: "no_show",
+              },
+            ],
+          }),
+        );
+      }
+      return undefined;
+    });
+    renderPacientes("/pacientes/P0007");
+
+    const drawer = await screen.findByRole("dialog");
+    await userEvent.click(await within(drawer).findByRole("tab", { name: "Citas" }));
+    expect(await within(drawer).findByText("Cancelada")).toBeInTheDocument();
+    expect(within(drawer).getByText("No asistió")).toBeInTheDocument();
+  });
+
+  it("opens a patient mail in the Bandeja", async () => {
+    installPatientDrawer();
+    renderPacientes("/pacientes/P0007");
+
+    const drawer = await screen.findByRole("dialog");
+    await userEvent.click(await within(drawer).findByRole("tab", { name: "Correos" }));
+    await userEvent.click(await within(drawer).findByText("Reserva de limpieza dental"));
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/bandeja/t-1"),
+    );
+  });
 });

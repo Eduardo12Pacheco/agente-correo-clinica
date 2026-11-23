@@ -299,4 +299,80 @@ describe("Draft editor", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Paciente" }));
     expect(await screen.findByText("Andrea Vera")).toBeInTheDocument();
   });
+
+  it("shows a conflict banner when the draft is no longer pending", async () => {
+    installApi(({ url, method }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/drafts/d-1" && method === "GET") {
+        return json(makeDraftDetail({ flags: [], flag_labels: [], risk_level: "low" }));
+      }
+      if (path === "/api/v1/patients/P0007") return json(makePatient());
+      if (path === "/api/v1/drafts/d-1/approve") {
+        return problem(409, "draft_conflict", "sent");
+      }
+      return undefined;
+    });
+    renderRoutes("/borradores/d-1");
+
+    await screen.findByText("Borrador del agente");
+    await userEvent.click(screen.getByRole("button", { name: "Aprobar y enviar" }));
+    expect(await screen.findByText("El borrador ya no está pendiente.")).toBeInTheDocument();
+  });
+
+  it("saves the edited subject in the revision payload", async () => {
+    const calls = installApi(({ url, method }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/drafts/d-1" && method === "GET") return json(makeDraftDetail());
+      if (path === "/api/v1/patients/P0007") return json(makePatient());
+      if (path === "/api/v1/drafts/d-1" && method === "PUT") {
+        return json({
+          revision: 1,
+          diff: { segments: [], stats: { added: 0, removed: 0 } },
+          stats: { added: 0, removed: 0 },
+          warnings: [],
+        });
+      }
+      return undefined;
+    });
+    renderRoutes("/borradores/d-1");
+
+    await screen.findByText("Borrador del agente");
+    await userEvent.clear(screen.getByLabelText("Asunto"));
+    await userEvent.type(screen.getByLabelText("Asunto"), "Nuevo asunto");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+    const save = calls.find((call) => call.method === "PUT");
+    expect(save?.body).toMatchObject({ subject: "Nuevo asunto" });
+  });
+
+  it("posts handoff false when the operator disables the switch", async () => {
+    const calls = installApi(({ url, method }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/drafts/d-1" && method === "GET") return json(makeDraftDetail());
+      if (path === "/api/v1/patients/P0007") return json(makePatient());
+      if (path === "/api/v1/drafts/d-1/reject") {
+        return json(makeDraftDetail({ status: "rejected" }));
+      }
+      return undefined;
+    });
+    renderRoutes("/borradores/d-1");
+
+    await screen.findByText("Borrador del agente");
+    await userEvent.click(screen.getByRole("button", { name: "Rechazar…" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(
+      within(dialog).getByLabelText("Motivo del rechazo"),
+      "No aplica para el paciente",
+    );
+    await userEvent.click(within(dialog).getByRole("switch"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Rechazar" }));
+    await waitFor(() =>
+      expect(calls.some((call) => call.url.includes("/reject"))).toBe(true),
+    );
+    const reject = calls.find((call) => call.url.includes("/reject"));
+    expect(reject?.body).toEqual({ reason: "No aplica para el paciente", handoff: false });
+  });
 });
