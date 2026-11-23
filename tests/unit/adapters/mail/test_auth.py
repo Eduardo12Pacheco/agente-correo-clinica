@@ -42,7 +42,7 @@ def test_allow_insecure_override_permits_remote_hosts() -> None:
 
 
 def test_unknown_security_mode_is_rejected() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unsupported mail security mode"):
         assert_secure_transport("127.0.0.1", "carrier-pigeon", True)
 
 

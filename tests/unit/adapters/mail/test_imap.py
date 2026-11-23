@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 from imapclient.exceptions import IMAPClientAbortError, LoginError
+from tests.support.fake_imap import AbortingFakeClient, FakeIMAPClient
 
 from clinic_email_agent.adapters.mail.auth import xoauth2_string
 from clinic_email_agent.adapters.mail.imap import ImapMailbox
 from clinic_email_agent.domain.clock import CLINIC_TZ, FixedClock
-from clinic_email_agent.domain.errors import AuthFailed
-from tests.support.fake_imap import AbortingFakeClient, FakeIMAPClient
+from clinic_email_agent.domain.errors import AuthFailed, ChannelDisabled
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=CLINIC_TZ)
 
@@ -203,7 +203,7 @@ def test_remove_missing_flag_is_a_noop() -> None:
 
 def test_remote_insecure_transport_is_refused_before_connecting() -> None:
     mailbox = _mailbox(host="imap.example.com", security="none")
-    with pytest.raises(Exception):
+    with pytest.raises(ChannelDisabled):
         mailbox.connect()
 
 

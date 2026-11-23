@@ -6,13 +6,13 @@ from datetime import datetime
 from email import message_from_bytes, policy
 
 import pytest
+from tests.support.fake_smtp import FakeSMTP, auth_error, factory_for
 
 from clinic_email_agent.adapters.mail.auth import xoauth2_string
 from clinic_email_agent.adapters.mail.smtp import SmtpSender
 from clinic_email_agent.application.ports.mail import OutgoingMessage
 from clinic_email_agent.domain.clock import CLINIC_TZ, FixedClock
 from clinic_email_agent.domain.errors import AuthFailed, ChannelDisabled
-from tests.support.fake_smtp import FakeSMTP, auth_error, factory_for
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=CLINIC_TZ)
 MESSAGE = OutgoingMessage(
@@ -106,7 +106,7 @@ def test_health_reports_ok_and_failure() -> None:
 
 def test_remote_plaintext_is_refused_before_connecting() -> None:
     sender = _sender(FakeSMTP(), host="smtp.example.com", security="none")
-    with pytest.raises(Exception):
+    with pytest.raises(ChannelDisabled):
         sender.send(MESSAGE)
 
 

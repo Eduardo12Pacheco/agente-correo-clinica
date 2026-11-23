@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
+import smtplib
 from dataclasses import dataclass
 from typing import Any
-
-import smtplib
 
 
 @dataclass

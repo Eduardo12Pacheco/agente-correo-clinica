@@ -30,3 +30,55 @@ def test_doctor_offline_and_version(clinic_home, run_cli) -> None:
     version = run_cli(clinic_home, "version")
     assert version.returncode == 0
     assert "clinic-mail " in version.stdout
+
+
+def test_mail_accounts_and_send_test(clinic_home, run_cli) -> None:
+    listing = run_cli(clinic_home, "mail", "accounts", "list")
+    assert listing.returncode == 0, listing.stderr
+    assert "sim" in listing.stdout
+    added = run_cli(
+        clinic_home,
+        "mail",
+        "accounts",
+        "add",
+        "--id",
+        "imap-local",
+        "--kind",
+        "imap",
+        "--host",
+        "127.0.0.1",
+        "--imap-port",
+        "23993",
+        "--smtp-port",
+        "23465",
+        "--security",
+        "ssl",
+        "--no-verify-certs",
+        "--user",
+        "citas@ceibo-dental.example",
+    )
+    assert added.returncode == 0, added.stderr
+    listing = run_cli(clinic_home, "mail", "accounts", "list")
+    assert "imap-local" in listing.stdout
+    sent = run_cli(
+        clinic_home,
+        "mail",
+        "send-test",
+        "--to",
+        "ana@paciente.example",
+        "--account",
+        "sim",
+    )
+    assert sent.returncode == 0, sent.stderr
+    assert "Sent" in sent.stdout
+    removed = run_cli(clinic_home, "mail", "accounts", "remove", "imap-local")
+    assert removed.returncode == 0, removed.stderr
+
+
+def test_watch_help_and_invalid_account(clinic_home, run_cli) -> None:
+    help_result = run_cli(clinic_home, "watch", "--help")
+    assert help_result.returncode == 0
+    assert "--account" in help_result.stdout
+    unknown = run_cli(clinic_home, "watch", "--account", "nope")
+    assert unknown.returncode == 1
+    assert "Unknown mail account" in unknown.stdout
