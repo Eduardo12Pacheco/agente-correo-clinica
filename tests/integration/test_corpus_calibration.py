@@ -7,6 +7,7 @@ deterministic layers agree with the normative manifest labels (T9, S63).
 from __future__ import annotations
 
 from collections import Counter
+from email import message_from_bytes, policy
 from functools import cache
 
 from clinic_email_agent.adapters.mime.parser import StdlibEmailParser
@@ -75,6 +76,12 @@ def test_every_email_parses_cleanly() -> None:
         email = parsed(email_id)
         assert email.parse_warnings == [], (email_id, email.parse_warnings)
         assert email.body_new or email_id == "F10"
+
+
+def test_raw_messages_have_no_email_defects() -> None:
+    for email_id, spec in _SPECS.items():
+        message = message_from_bytes(build_email(spec), policy=policy.default)
+        assert message.defects == [], (email_id, message.defects)
 
 
 def test_categories_match_the_manifest() -> None:
