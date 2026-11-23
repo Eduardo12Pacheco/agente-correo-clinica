@@ -43,7 +43,7 @@ test("Simulador queues a draft, composes mail and keeps layout", async ({ page }
   await dialog.getByLabel("Asunto").fill("Consulta de horario");
   await dialog.getByLabel("Mensaje").fill("¿Atienden el sábado?");
   await dialog.getByRole("button", { name: "Enviar" }).click();
-  await expect(page.getByText("Correo enviado al simulador")).toBeVisible();
+  await expect(page.getByText("Correo enviado al simulador").first()).toBeVisible();
   await page.getByRole("tab", { name: "Enviados" }).click();
   await expect(page.getByText("Consulta de horario").first()).toBeVisible();
 
