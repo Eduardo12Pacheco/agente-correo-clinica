@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="hero-title hero-desc" data-theme="dark">
+  <title id="hero-title">agente-correo-clinica</title>
+  <desc id="hero-desc">Agente de IA para el correo de Clínica Dental Ceibo: ingesta, seguridad, agente y aprobación.</desc>
+  <rect width="1280" height="320" rx="16" fill="#0E1116"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="15.5" fill="none" stroke="#262D38"/>
+  <rect x="24" y="24" width="1232" height="272" rx="12" fill="#151A21" stroke="#262D38"/>
+  <g transform="translate(64.0 56.0)"><path d="M32.0 0 C11.5 7.7 3.8 21.8 5.1 35.8 C9.0 52.5 21.8 61.4 32.0 64 C32.0 42.2 39.7 21.8 55.0 7.7 C47.4 2.6 39.7 0 32.0 0 Z" fill="#2DD4BF"/><path d="M32.0 12.8 L32.0 58.9" stroke="#2DD4BF" stroke-width="2.9" stroke-linecap="round" opacity="0.55"/></g>
+  <text x="176" y="72" font-family="Inter, sans-serif" font-size="12" font-weight="500" letter-spacing="2.4" fill="#97A1B0">CLÍNICA DENTAL CEIBO · RECEPCIÓN CORREO</text>
+  <text x="176" y="118" font-family="Inter, sans-serif" font-size="44" font-weight="600" fill="#E8EBF0">agente-correo-clinica</text>
+  <text x="176" y="154" font-family="Inter, sans-serif" font-size="18" font-weight="400" fill="#97A1B0">Correo entrante analizado, verificado y respondido con controles deterministas.</text>
+  <g font-family="Inter, sans-serif">
+    <g transform="translate(384 238)"><rect width="126" height="34" rx="17" fill="#1B212A" stroke="#262D38"/><circle cx="18" cy="17" r="4" fill="#2DD4BF"/><text x="32" y="22" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#E8EBF0">Ingesta</text><text x="138" y="22" font-family="JetBrains Mono, monospace" font-size="11" fill="#97A1B0">01</text></g><g transform="translate(558 238)"><rect width="142" height="34" rx="17" fill="#1B212A" stroke="#262D38"/><circle cx="18" cy="17" r="4" fill="#2DD4BF"/><text x="32" y="22" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#E8EBF0">Seguridad</text><text x="154" y="22" font-family="JetBrains Mono, monospace" font-size="11" fill="#97A1B0">02</text></g><g transform="translate(748 238)"><rect width="118" height="34" rx="17" fill="#1B212A" stroke="#262D38"/><circle cx="18" cy="17" r="4" fill="#2DD4BF"/><text x="32" y="22" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#E8EBF0">Agente</text><text x="130" y="22" font-family="JetBrains Mono, monospace" font-size="11" fill="#97A1B0">03</text></g><g transform="translate(914 238)"><rect width="150" height="34" rx="17" fill="#1B212A" stroke="#262D38"/><circle cx="18" cy="17" r="4" fill="#2DD4BF"/><text x="32" y="22" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#E8EBF0">Aprobación</text><text x="162" y="22" font-family="JetBrains Mono, monospace" font-size="11" fill="#97A1B0">04</text></g>
+  </g>
+  <g transform="translate(1100 58)">
+    <rect width="96" height="28" rx="14" fill="#0F2E2B"/>
+    <text x="48" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#2DD4BF">v0.1.0</text>
+  </g>
+</svg>
