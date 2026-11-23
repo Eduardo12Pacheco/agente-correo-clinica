@@ -1,0 +1,23 @@
+# Local GreenMail server for the IMAP/SMTP adapters (S3, D41).
+# Project name is fixed so every task shares the same containers and cleanup.
+name: agente-correo-clinica
+
+services:
+  greenmail:
+    image: greenmail/standalone:2.1.15@sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f
+    environment:
+      # Authentication stays enabled: with -Dgreenmail.auth.disabled GreenMail
+      # 2.1.15 leaves the IMAP session user null and SELECT crashes (see Log).
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.all -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.tls.keystore.file=/home/greenmail/greenmail.p12
+        -Dgreenmail.tls.keystore.password=changeit
+      GREENMAIL_ADDITIONAL_OPTS: >-
+        -Dgreenmail.users=citas:citas-secret@ceibo-dental.example,paciente1:pw-demo-1@paciente.example,paciente2:pw-demo-2@paciente.example,paciente3:pw-demo-3@paciente.example
+    ports:
+      - "127.0.0.1:23025:3025"
+      - "127.0.0.1:23143:3143"
+      - "127.0.0.1:23465:3465"
+      - "127.0.0.1:23993:3993"
+      - "127.0.0.1:23080:8080"
+    restart: "no"
