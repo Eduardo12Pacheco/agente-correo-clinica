@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
@@ -152,6 +153,23 @@ class SqlDraftRepo:
     def next_revision(self, draft_id: str) -> int:
         revisions = self.revisions(draft_id)
         return max((item.rev for item in revisions), default=-1) + 1
+
+    def set_content(self, draft_id: str, *, subject: str, body_text: str) -> None:
+        with self._sessions() as session:
+            row = session.get(DraftRow, draft_id)
+            if row is None:
+                raise KeyError(draft_id)
+            row.subject = subject
+            row.body_text = body_text
+            session.commit()
+
+    def set_action_results(self, draft_id: str, results: list[dict[str, Any]]) -> None:
+        with self._sessions() as session:
+            row = session.get(DraftRow, draft_id)
+            if row is None:
+                raise KeyError(draft_id)
+            row.action_results_json = list(results)
+            session.commit()
 
     def supersede_older(self, thread_id: str, keep_id: str) -> int:
         with self._sessions() as session:
