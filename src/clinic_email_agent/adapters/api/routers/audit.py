@@ -20,6 +20,7 @@ from clinic_email_agent.adapters.api.schemas import (
     AuditEventOut,
     AuditList,
     ChainStatusOut,
+    ChainSummaryOut,
 )
 from clinic_email_agent.adapters.container import Container
 from clinic_email_agent.domain.enums import Role
@@ -100,7 +101,15 @@ def list_audit(
         to=_parse_moment(to, "to"),
     )
     ordered = list(reversed(rows))[:limit]
-    return AuditList(items=ordered)
+    chain = container.audit.verify()
+    return AuditList(
+        items=ordered,
+        chain=ChainSummaryOut(
+            intact=chain.ok,
+            events=chain.events,
+            first_bad_seq=chain.broken_at,
+        ),
+    )
 
 
 @router.get("/audit/verify", response_model=ChainStatusOut)

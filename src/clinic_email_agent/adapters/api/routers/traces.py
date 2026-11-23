@@ -23,12 +23,34 @@ from clinic_email_agent.adapters.container import Container
 router = APIRouter(tags=["traces"])
 
 
-def _trace(record) -> TraceOut:  # type: ignore[no-untyped-def]
+def _trace(container: Container, record) -> TraceOut:  # type: ignore[no-untyped-def]
+    ticket_number: str | None = None
+    intent: str | None = None
+    if record.ticket_id:
+        ticket = container.tickets.get(record.ticket_id)
+        ticket_number = ticket.number if ticket is not None else None
+    elif record.message_id:
+        message = container.messages.by_id(record.message_id)
+        if message is not None and message.ticket_id:
+            ticket = container.tickets.get(message.ticket_id)
+            ticket_number = ticket.number if ticket is not None else None
+    if record.message_id:
+        analysis = container.analyses.by_message_id(record.message_id)
+        intent = analysis.intent if analysis is not None else None
+    duration_ms: int | None = None
+    if record.finished_at is not None:
+        duration_ms = max(
+            0,
+            int((record.finished_at - record.started_at).total_seconds() * 1000),
+        )
     return TraceOut(
         id=record.id,
         run_id=record.run_id,
         message_id=record.message_id,
         ticket_id=record.ticket_id,
+        ticket_number=ticket_number,
+        intent=intent,
+        duration_ms=duration_ms,
         status=record.status,
         started_at=record.started_at,
         finished_at=record.finished_at,
@@ -47,7 +69,7 @@ def list_traces(
 ) -> TraceList:
     """Most recent pipeline runs."""
     records = container.traces.list_traces(limit=max(1, min(limit, 200)))
-    return TraceList(items=[_trace(record) for record in records])
+    return TraceList(items=[_trace(container, record) for record in records])
 
 
 @router.get("/traces/{trace_id}", response_model=TraceDetail)
@@ -67,7 +89,7 @@ def get_trace(
         )
     spans = container.traces.spans(trace_id)
     return TraceDetail(
-        trace=_trace(record),
+        trace=_trace(container, record),
         spans=[
             TraceSpanOut(
                 id=span.id,

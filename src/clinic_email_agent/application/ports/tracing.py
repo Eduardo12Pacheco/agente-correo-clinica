@@ -38,7 +38,7 @@ class TracerPort(Protocol):
 
     def span(self, run_id: str, node: str) -> AbstractContextManager[SpanHandle]: ...
 
-    def finish_run(
+    def finish_run(  # noqa: PLR0913 - explicit tracing API
         self,
         run_id: str,
         *,
@@ -46,6 +46,8 @@ class TracerPort(Protocol):
         outcome: str | None = None,
         tokens_in: int | None = None,
         tokens_out: int | None = None,
+        message_id: str | None = None,
+        ticket_id: str | None = None,
     ) -> None: ...
 
     def get(self, trace_id: str) -> TraceRecord | None: ...

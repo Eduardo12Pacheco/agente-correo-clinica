@@ -96,7 +96,7 @@ class TracingService:
                 )
             )
 
-    def finish_run(
+    def finish_run(  # noqa: PLR0913 - explicit tracing API
         self,
         run_id: str,
         *,
@@ -104,6 +104,8 @@ class TracingService:
         outcome: str | None = None,
         tokens_in: int | None = None,
         tokens_out: int | None = None,
+        message_id: str | None = None,
+        ticket_id: str | None = None,
     ) -> None:
         trace = self._repo.by_run_id(run_id)
         if trace is None:
@@ -115,6 +117,8 @@ class TracingService:
             outcome=outcome,
             tokens_in=tokens_in,
             tokens_out=tokens_out,
+            message_id=message_id,
+            ticket_id=ticket_id,
         )
 
     def get(self, trace_id: str) -> TraceRecord | None:

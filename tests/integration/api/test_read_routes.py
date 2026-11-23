@@ -152,9 +152,39 @@ def test_traces_and_eval_history(logged) -> None:
     assert "finalize" in nodes
     assert detail.json()["trace"]["status"] == "ok"
 
+    trace = items[0]
+    assert trace["duration_ms"] is not None
+    assert trace["duration_ms"] >= 0
+    assert trace["intent"] == "precios"
+    assert trace["ticket_number"]
+    assert trace["ticket_number"].startswith("CEI-")
+
     runs = logged.client.get("/api/v1/eval/runs")
     assert runs.status_code == 200
     assert runs.json()["items"] == []
+
+
+def test_audit_list_carries_chain_status_and_detects_tampering(logged, container) -> None:
+    _send_fixture(logged, "A05")
+    first = logged.client.get("/api/v1/audit", params={"limit": 5})
+    assert first.status_code == 200, first.text
+    chain = first.json()["chain"]
+    assert chain["intact"] is True
+    assert chain["events"] >= 1
+    assert chain["first_bad_seq"] is None
+
+    seq = first.json()["items"][0]["seq"]
+    with container.engine.begin() as connection:
+        connection.exec_driver_sql("DROP TRIGGER audit_no_update")
+        connection.exec_driver_sql(
+            "UPDATE audit_events SET payload_json = '{\"tampered\":true}' WHERE seq = ?",
+            (int(seq),),
+        )
+    tampered = logged.client.get("/api/v1/audit", params={"limit": 5})
+    assert tampered.status_code == 200, tampered.text
+    broken = tampered.json()["chain"]
+    assert broken["intact"] is False
+    assert broken["first_bad_seq"] == seq
 
 
 def test_kb_documents_internal_search_and_policy(logged) -> None:

@@ -60,6 +60,16 @@ def test_run_lifecycle_and_spans(traces) -> None:
     assert service.by_run_id("run-1").id == trace_id
 
 
+def test_finish_run_links_the_message_and_ticket(traces) -> None:
+    service = TracingService(traces, TickingClock(NOW))
+    trace_id = service.start_run("run-3")
+    service.finish_run("run-3", status="ok", message_id="msg-9", ticket_id="ticket-4")
+    trace = service.get(trace_id)
+    assert trace is not None
+    assert trace.message_id == "msg-9"
+    assert trace.ticket_id == "ticket-4"
+
+
 def test_span_records_failure_when_the_body_raises(traces) -> None:
     service = TracingService(traces, TickingClock(NOW))
     trace_id = service.start_run("run-2")

@@ -94,10 +94,13 @@ def make_finalize(deps: GraphDeps) -> NodeFn:
                 with_marker = f"raw:{state['raw_sha256']}"
                 if not deps.messages.is_processed(state["account_id"], with_marker):
                     deps.messages.mark_processed(state["account_id"], with_marker)
+        ticket_id = current.ticket_id if current is not None else None
         deps.tracer.finish_run(
             state["run_id"],
             status="ok" if status != "failed" else "failed",
             outcome=status,
+            message_id=message_id or None,
+            ticket_id=ticket_id,
         )
         deps.events.publish(
             "pipeline.finished",

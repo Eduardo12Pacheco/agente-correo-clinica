@@ -136,6 +136,8 @@ class SqlTraceRepo:
         outcome: str | None = None,
         tokens_in: int | None = None,
         tokens_out: int | None = None,
+        message_id: str | None = None,
+        ticket_id: str | None = None,
     ) -> None:
         with self._sessions() as session:
             row = session.get(TraceRow, trace_id)
@@ -149,6 +151,10 @@ class SqlTraceRepo:
                 row.tokens_in = tokens_in
             if tokens_out is not None:
                 row.tokens_out = tokens_out
+            if message_id is not None:
+                row.message_id = message_id
+            if ticket_id is not None:
+                row.ticket_id = ticket_id
             session.commit()
 
     def add_span(self, span: TraceSpanRecord) -> None:

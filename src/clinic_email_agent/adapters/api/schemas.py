@@ -500,8 +500,15 @@ class AuditEventOut(ApiModel):
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
+class ChainSummaryOut(ApiModel):
+    intact: bool
+    events: int
+    first_bad_seq: int | None = None
+
+
 class AuditList(ApiModel):
     items: list[AuditEventOut]
+    chain: ChainSummaryOut
     next_cursor: str | None = None
 
 
@@ -518,6 +525,9 @@ class TraceOut(ApiModel):
     run_id: str
     message_id: str | None = None
     ticket_id: str | None = None
+    ticket_number: str | None = None
+    intent: str | None = None
+    duration_ms: int | None = None
     status: str
     started_at: datetime
     finished_at: datetime | None = None
