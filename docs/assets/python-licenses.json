@@ -1,0 +1,527 @@
+{
+  "schema": "clinic-mail.python-licenses/v1",
+  "packages": [
+    {
+      "name": "IMAPClient",
+      "version": "4.3.0",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/mjs/imapclient/"
+    },
+    {
+      "name": "Mako",
+      "version": "1.4.3",
+      "license": "MIT",
+      "url": "https://www.makotemplates.org/"
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "url": "https://palletsprojects.com/donate"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "license": "MIT",
+      "url": "https://pyyaml.org/"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "license": "BSD-2-Clause",
+      "url": "https://pygments.org"
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.1.9",
+      "license": "MIT",
+      "url": "https://www.sqlalchemy.org"
+    },
+    {
+      "name": "SecretStorage",
+      "version": "3.5.0",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/mitya57/secretstorage"
+    },
+    {
+      "name": "aiosqlite",
+      "version": "0.22.1",
+      "license": "MIT",
+      "url": "https://aiosqlite.omnilib.dev"
+    },
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "license": "MIT",
+      "url": "https://alembic.sqlalchemy.org"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "license": "MIT",
+      "url": "https://github.com/fastapi/annotated-doc"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "license": "MIT",
+      "url": "https://github.com/annotated-types/annotated-types"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "license": "MIT",
+      "url": "https://anyio.readthedocs.io/en/latest/"
+    },
+    {
+      "name": "argon2-cffi",
+      "version": "25.1.0",
+      "license": "MIT",
+      "url": "https://argon2-cffi.readthedocs.io/"
+    },
+    {
+      "name": "argon2-cffi-bindings",
+      "version": "26.2.0",
+      "license": "MIT",
+      "url": "https://tidelift.com/?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
+    },
+    {
+      "name": "beautifulsoup4",
+      "version": "4.15.0",
+      "license": "MIT",
+      "url": "https://www.crummy.com/software/BeautifulSoup/bs4/download/"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "license": "Mozilla Public License 2.0 (MPL 2.0)",
+      "url": "https://github.com/certifi/python-certifi"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "license": "MIT-0",
+      "url": "https://cffi.readthedocs.io/"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "license": "MIT",
+      "url": "https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "license": "BSD-3-Clause",
+      "url": "https://click.palletsprojects.com/page/changes/"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "url": "https://cryptography.io/en/latest/changelog/"
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "license": "Apache-2.0",
+      "url": "https://github.com/python-distro/distro"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.165.0",
+      "license": "MIT",
+      "url": "https://github.com/fastapi/fastapi"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "license": "MIT",
+      "url": "https://github.com/python-hyper/h11"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "license": "BSD-3-Clause",
+      "url": "https://www.encode.io/httpcore"
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.16.2",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/pydantic/httpx2/blob/main/src/httpcore2/CHANGELOG.md"
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/encode/httpx/blob/master/CHANGELOG.md"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.2",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/pydantic/httpx2/blob/main/src/httpx2/CHANGELOG.md"
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/kjd/idna/blob/master/HISTORY.md"
+    },
+    {
+      "name": "jaraco.classes",
+      "version": "3.4.0",
+      "license": "MIT",
+      "url": "https://github.com/jaraco/jaraco.classes"
+    },
+    {
+      "name": "jaraco.context",
+      "version": "6.1.2",
+      "license": "MIT",
+      "url": "https://github.com/jaraco/jaraco.context"
+    },
+    {
+      "name": "jaraco.functools",
+      "version": "4.6.0",
+      "license": "MIT",
+      "url": "https://github.com/jaraco/jaraco.functools"
+    },
+    {
+      "name": "jeepney",
+      "version": "0.9.0",
+      "license": "MIT",
+      "url": "https://jeepney.readthedocs.io/en/latest/"
+    },
+    {
+      "name": "jiter",
+      "version": "0.19.0",
+      "license": "MIT",
+      "url": "https://github.com/pydantic/jiter/"
+    },
+    {
+      "name": "jsonpatch",
+      "version": "1.48",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/stefankoegl/python-json-patch"
+    },
+    {
+      "name": "jsonpointer",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/stefankoegl/python-json-pointer"
+    },
+    {
+      "name": "keyring",
+      "version": "25.7.0",
+      "license": "MIT",
+      "url": "https://github.com/jaraco/keyring"
+    },
+    {
+      "name": "langchain-core",
+      "version": "1.8.4",
+      "license": "MIT",
+      "url": "https://docs.langchain.com/"
+    },
+    {
+      "name": "langchain-ollama",
+      "version": "1.1.0",
+      "license": "MIT",
+      "url": "https://docs.langchain.com/oss/python/integrations/providers/ollama"
+    },
+    {
+      "name": "langchain-openai",
+      "version": "1.8.5",
+      "license": "MIT",
+      "url": "https://docs.langchain.com/oss/python/integrations/providers/openai"
+    },
+    {
+      "name": "langchain-protocol",
+      "version": "0.0.22",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/agent-protocol/tree/main/streaming"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.24",
+      "license": "MIT",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+    },
+    {
+      "name": "langgraph-checkpoint",
+      "version": "4.3.2",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint"
+    },
+    {
+      "name": "langgraph-checkpoint-sqlite",
+      "version": "3.1.3",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-sqlite"
+    },
+    {
+      "name": "langgraph-prebuilt",
+      "version": "1.1.3",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/langgraph/tree/main/libs/prebuilt"
+    },
+    {
+      "name": "langgraph-sdk",
+      "version": "0.4.14",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/langgraph/tree/main/libs/sdk-py"
+    },
+    {
+      "name": "langsmith",
+      "version": "0.16.0",
+      "license": "MIT",
+      "url": "https://github.com/langchain-ai/langsmith-python"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "license": "MIT",
+      "url": "https://markdown-it-py.readthedocs.io"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "license": "MIT",
+      "url": "https://github.com/executablebooks/mdurl"
+    },
+    {
+      "name": "more-itertools",
+      "version": "11.2.1",
+      "license": "MIT",
+      "url": "https://more-itertools.readthedocs.io/en/stable/"
+    },
+    {
+      "name": "ollama",
+      "version": "0.6.3",
+      "license": "MIT",
+      "url": "https://ollama.com"
+    },
+    {
+      "name": "openai",
+      "version": "3.57.0",
+      "license": "Apache-2.0",
+      "url": "https://github.com/openai/openai-python"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.2",
+      "license": "Apache-2.0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api"
+    },
+    {
+      "name": "orjson",
+      "version": "3.13.0",
+      "license": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+      "url": "https://github.com/ijl/orjson/blob/master/CHANGELOG.md"
+    },
+    {
+      "name": "ormsgpack",
+      "version": "1.13.1",
+      "license": "Apache-2.0 OR MIT",
+      "url": "https://github.com/ormsgpack/ormsgpack"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "url": "https://packaging.pypa.io/"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.14.8",
+      "license": "MIT",
+      "url": "https://platformdirs.readthedocs.io/en/latest/changelog.html"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/eliben/pycparser"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "license": "MIT",
+      "url": "https://github.com/pydantic/pydantic"
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.16.3",
+      "license": "MIT",
+      "url": "https://github.com/pydantic/pydantic-settings"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "license": "MIT",
+      "url": "https://github.com/pydantic/pydantic"
+    },
+    {
+      "name": "pypdf",
+      "version": "7.1.1",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/py-pdf/pypdf/issues"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/theskumar/python-dotenv"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "license": "Apache-2.0",
+      "url": "https://github.com/Kludex/python-multipart"
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.19",
+      "license": "Apache-2.0 AND CNRI-Python",
+      "url": "https://github.com/mrabarnett/mrab-regex"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "license": "Apache-2.0",
+      "url": "https://requests.readthedocs.io"
+    },
+    {
+      "name": "requests-toolbelt",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "url": "https://toolbelt.readthedocs.io/"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "license": "MIT",
+      "url": "https://rich.readthedocs.io/en/latest/"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "license": "ISC License (ISCL)",
+      "url": "https://github.com/sarugaku/shellingham"
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "license": "MIT",
+      "url": "https://github.com/python-trio/sniffio"
+    },
+    {
+      "name": "soupsieve",
+      "version": "4.1.3",
+      "license": "MIT",
+      "url": "https://github.com/facelessuser/soupsieve"
+    },
+    {
+      "name": "sqlite-vec",
+      "version": "0.1.9",
+      "license": "MIT License, Apache License, Version 2.0",
+      "url": "https://TODO.com"
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/Kludex/starlette"
+    },
+    {
+      "name": "structlog",
+      "version": "26.1.0",
+      "license": "MIT OR Apache-2.0",
+      "url": "https://www.structlog.org/"
+    },
+    {
+      "name": "tenacity",
+      "version": "9.2.1",
+      "license": "Apache-2.0",
+      "url": "https://github.com/jd/tenacity"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "license": "MIT License Copyright (c) 2022 OpenAI, Shantanu Jain Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE",
+      "url": "https://github.com/openai/tiktoken"
+    },
+    {
+      "name": "tinycss2",
+      "version": "1.5.1",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/Kozea/tinycss2/releases"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "license": "MIT",
+      "url": "https://truststore.readthedocs.io"
+    },
+    {
+      "name": "typer",
+      "version": "0.29.2",
+      "license": "MIT",
+      "url": "https://github.com/fastapi/typer"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "license": "MIT",
+      "url": "https://github.com/pydantic/typing-inspection"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "url": "https://github.com/python/typing_extensions/issues"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "license": "MIT",
+      "url": "https://github.com/urllib3/urllib3/blob/main/CHANGES.rst"
+    },
+    {
+      "name": "uuid_utils",
+      "version": "0.19.0",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/aminalaee/uuid-utils"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "license": "BSD-3-Clause",
+      "url": "https://uvicorn.dev/release-notes"
+    },
+    {
+      "name": "webencodings",
+      "version": "0.6.1",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/CourtBouillon/webencodings/releases"
+    },
+    {
+      "name": "websockets",
+      "version": "17.4",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/python-websockets/websockets"
+    },
+    {
+      "name": "xxhash",
+      "version": "4.1.0",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/ifduyue/python-xxhash"
+    },
+    {
+      "name": "zstandard",
+      "version": "0.25.0",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/indygreg/python-zstandard"
+    }
+  ]
+}

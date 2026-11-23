@@ -7,6 +7,11 @@ from pathlib import Path
 import typer
 
 from clinic_email_agent.adapters.config import render_config_doc
+from clinic_email_agent.application.docs_third_party import (
+    refresh_python_snapshot,
+    refresh_ui_snapshot,
+    render_third_party_doc,
+)
 from clinic_email_agent.application.eval.report import EvalReport, render_markdown
 
 _REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -41,6 +46,50 @@ def docs_config(
             typer.echo(f"Configuration documentation is out of date: {target}", err=True)
             raise typer.Exit(code=1)
         typer.echo(f"Configuration documentation is up to date: {target}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(rendered, encoding="utf-8")
+    typer.echo(f"Wrote {target}")
+
+
+def docs_third_party_path() -> Path:
+    """Return the committed third-party notice path."""
+    return _REPO_ROOT / "docs" / "THIRD_PARTY.md"
+
+
+@docs_app.command("third-party")
+def docs_third_party(
+    check: bool = typer.Option(
+        False, "--check", help="Fail when docs/THIRD_PARTY.md is out of date."
+    ),
+    refresh_ui: bool = typer.Option(
+        False, "--refresh-ui", help="Rewrite docs/assets/ui-licenses.json with pnpm."
+    ),
+    refresh_python: bool = typer.Option(
+        False,
+        "--refresh-python",
+        help="Rewrite docs/assets/python-licenses.json from the installed environment.",
+    ),
+) -> None:
+    """Generate docs/THIRD_PARTY.md from the committed licence snapshots."""
+    try:
+        if refresh_ui:
+            refresh_ui_snapshot(_REPO_ROOT)
+            typer.echo("Refreshed docs/assets/ui-licenses.json")
+        if refresh_python:
+            refresh_python_snapshot(_REPO_ROOT)
+            typer.echo("Refreshed docs/assets/python-licenses.json")
+        rendered = render_third_party_doc(_REPO_ROOT)
+    except (FileNotFoundError, RuntimeError, ValueError) as error:
+        typer.echo(f"error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    target = docs_third_party_path()
+    if check:
+        current = target.read_text(encoding="utf-8") if target.is_file() else ""
+        if current != rendered:
+            typer.echo(f"Third-party documentation is out of date: {target}", err=True)
+            raise typer.Exit(code=1)
+        typer.echo(f"Third-party documentation is up to date: {target}")
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(rendered, encoding="utf-8")
