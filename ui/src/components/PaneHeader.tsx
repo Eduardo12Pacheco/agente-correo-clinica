@@ -1,0 +1,105 @@
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { ArrowLeft, MoreHorizontal } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { cn } from "@/components/cn";
+import { Button } from "@/components/Button";
+import { IconButton } from "@/components/IconButton";
+import { useT } from "@/i18n/useT";
+
+export interface PaneAction {
+  key: string;
+  label: string;
+  onClick: () => void;
+  variant?: "primary" | "secondary" | "ghost";
+  icon?: ReactNode;
+}
+
+export interface PaneHeaderProps {
+  title: string;
+  subtitle?: ReactNode;
+  backLabel?: string;
+  onBack?: () => void;
+  actions?: PaneAction[];
+  className?: string;
+}
+
+export function PaneHeader({
+  title,
+  subtitle,
+  backLabel,
+  onBack,
+  actions = [],
+  className,
+}: PaneHeaderProps) {
+  const t = useT();
+  const visible = actions.length > 3 ? actions.slice(0, 2) : actions;
+  const overflow = actions.length > 3 ? actions.slice(2) : [];
+
+  return (
+    <header
+      className={cn(
+        "flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        {onBack ? (
+          <IconButton
+            icon={<ArrowLeft size={16} strokeWidth={1.5} />}
+            label={backLabel ?? t("common.back")}
+            onClick={onBack}
+          />
+        ) : null}
+        <h2 className="truncate text-h3 text-text" title={title}>
+          {title}
+        </h2>
+        {subtitle ? <div className="shrink-0">{subtitle}</div> : null}
+      </div>
+      {actions.length > 0 ? (
+        <div className="flex shrink-0 items-center gap-2">
+          {visible.map((action) => (
+            <Button
+              key={action.key}
+              size="sm"
+              variant={action.variant ?? "secondary"}
+              onClick={action.onClick}
+              leadingIcon={action.icon}
+            >
+              {action.label}
+            </Button>
+          ))}
+          {overflow.length > 0 ? (
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <span>
+                  <IconButton
+                    icon={<MoreHorizontal size={16} strokeWidth={1.5} />}
+                    label={t("common.moreActions")}
+                  />
+                </span>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  sideOffset={6}
+                  className="z-50 min-w-[180px] rounded-[6px] border border-border bg-surface p-1 shadow-[var(--shadow-2)]"
+                >
+                  {overflow.map((action) => (
+                    <DropdownMenu.Item
+                      key={action.key}
+                      onSelect={action.onClick}
+                      className="cursor-pointer rounded-[4px] px-2 py-1.5 text-small text-text outline-none data-[highlighted]:bg-surface-2"
+                    >
+                      {action.label}
+                    </DropdownMenu.Item>
+                  ))}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          ) : null}
+        </div>
+      ) : null}
+    </header>
+  );
+}
