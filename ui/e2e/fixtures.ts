@@ -100,8 +100,9 @@ async function stopServer(server: ServerHandle): Promise<void> {
   rmSync(home, { recursive: true, force: true });
 }
 
-export const test = base.extend<object, { freshServer: ServerHandle }>({
-  // One server per spec file (Playwright worker) with a fresh seeded CLINIC_HOME.
+export const test = base.extend<{ freshServer: ServerHandle }, object>({
+  // A fresh seeded CLINIC_HOME per test: corpus Message-IDs are fixed and
+  // ingestion is idempotent, so a fixture can be sent only once per database.
   freshServer: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
@@ -112,7 +113,7 @@ export const test = base.extend<object, { freshServer: ServerHandle }>({
         await stopServer(server);
       }
     },
-    { scope: "worker", auto: true },
+    { auto: true },
   ],
 });
 
@@ -127,6 +128,8 @@ export async function login(page: Page, username = "recepcion"): Promise<void> {
 }
 
 export async function expectNoSeriousViolations(page: Page): Promise<void> {
+  // Let 150 ms colour transitions settle so axe reads final (not blended) colours.
+  await page.waitForTimeout(300);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -140,4 +143,46 @@ export async function expectNoSeriousViolations(page: Page): Promise<void> {
       nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary, html: node.html, data: node.any.map((check) => check.data) })),
     })),
   ).toEqual([]);
+}
+
+/** CSRF token of the logged-in UI session (the client keeps it in memory). */
+export async function csrfToken(page: Page): Promise<string> {
+  const response = await page.request.get("/api/v1/auth/me");
+  expect(response.ok()).toBeTruthy();
+  const body = (await response.json()) as { csrf_token: string };
+  return body.csrf_token;
+}
+
+/** Send one corpus fixture through the simulator API. */
+export async function sendScenario(page: Page, id: string): Promise<void> {
+  const token = await csrfToken(page);
+  const response = await page.request.post(`/api/v1/channels/simulator/scenarios/${id}/send`, {
+    headers: { "X-CSRF-Token": token },
+    data: {},
+  });
+  expect(response.status()).toBe(202);
+}
+
+/** Poll the thread list until a predicate matches. */
+export async function waitForThread(
+  page: Page,
+  predicate: (thread: Record<string, unknown>) => boolean,
+  params: Record<string, string> = {},
+): Promise<Record<string, unknown>> {
+  const query = new URLSearchParams(params).toString();
+  const deadline = Date.now() + 15_000;
+  let last: unknown = null;
+  while (Date.now() < deadline) {
+    const response = await page.request.get(`/api/v1/threads${query ? `?${query}` : ""}`);
+    if (response.ok()) {
+      const body = (await response.json()) as { items: Record<string, unknown>[] };
+      const found = body.items.find(predicate);
+      if (found) {
+        return found;
+      }
+      last = body.items;
+    }
+    await page.waitForTimeout(300);
+  }
+  throw new Error(`thread not found; last=${JSON.stringify(last)}`);
 }

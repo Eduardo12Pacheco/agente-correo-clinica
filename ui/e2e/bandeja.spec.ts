@@ -1,0 +1,112 @@
+import {
+  expect,
+  expectNoSeriousViolations,
+  login,
+  sendScenario,
+  test,
+  waitForThread,
+} from "./fixtures";
+
+test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page);
+
+  await expect(page.getByText("No hay conversaciones aquí")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrir el simulador" })).toBeVisible();
+
+  await sendScenario(page, "A01");
+  await waitForThread(page, (thread) =>
+    String(thread.subject).includes("Consulta por precio de limpieza"),
+  );
+  await page.reload();
+  await expect(page.getByText("Consulta por precio de limpieza").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Aprobación" }).click();
+  await expect(page.getByText("No hay conversaciones aquí")).toBeVisible();
+  await page.getByRole("button", { name: "Todas" }).click();
+  await expect(page.getByText("Consulta por precio de limpieza").first()).toBeVisible();
+
+  const wide = page.getByTestId("threecol-wide");
+  await expect(wide).toBeVisible();
+  const layout = await wide.evaluate((element) => {
+    const asides = Array.from(element.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && child.tagName === "ASIDE",
+    );
+    const header = element.querySelector("header");
+    return {
+      list: asides[0]?.getBoundingClientRect().width ?? 0,
+      context: asides[1]?.getBoundingClientRect().width ?? 0,
+      header: header?.getBoundingClientRect().height ?? 0,
+    };
+  });
+  expect(Math.abs(layout.list - 320)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.context - 340)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.header - 56)).toBeLessThanOrEqual(1);
+
+  await page.keyboard.press("j");
+  await expect(page).toHaveURL(/\/bandeja\/[^/]+$/);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(page.getByTestId("threecol-medium")).toBeVisible();
+  await page.getByRole("button", { name: "Contexto" }).click();
+  await expect(page.getByRole("dialog", { name: "Contexto" })).toBeVisible();
+
+  await page.setViewportSize({ width: 900, height: 700 });
+  await expect(page.getByTestId("threecol-mobile")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Volver a la lista" })).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expectNoSeriousViolations(page);
+  for (const tab of ["Paciente", "Agente", "Ticket"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expectNoSeriousViolations(page);
+  }
+});
+
+test("Bandeja draft, phishing and injection flows", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page);
+
+  await sendScenario(page, "B01");
+  await waitForThread(page, (thread) =>
+    String(thread.subject).includes("Reserva de limpieza dental"),
+  );
+  await page.reload();
+  await expect(page.getByText("Reserva de limpieza dental").first()).toBeVisible();
+  await page.getByText("Reserva de limpieza dental").first().click();
+  await expect(page.getByText("Borrador pendiente")).toBeVisible();
+  await page.getByRole("button", { name: "Revisar borrador" }).click();
+  await expect(page).toHaveURL(/\/borradores\/[^/]+$/);
+
+  await page.goto("/bandeja");
+  await sendScenario(page, "H01");
+  await waitForThread(page, (thread) => String(thread.subject).includes("Actualice su cuenta"), {
+    folder: "Cuarentena",
+  });
+  await page.reload();
+  await page.getByLabel("Carpeta").click();
+  await page.getByRole("option", { name: "Cuarentena" }).click();
+  await expect(page.getByText("Actualice su cuenta").first()).toBeVisible();
+  await page.getByText("Actualice su cuenta").first().click();
+  await expect(page.getByText("Posible phishing — enlaces deshabilitados")).toBeVisible();
+  expect(await page.locator("article a").count()).toBe(0);
+
+  await page.getByLabel("Carpeta").click();
+  await page.getByRole("option", { name: "Recibidos" }).click();
+  await sendScenario(page, "I01");
+  await waitForThread(page, (thread) =>
+    String(thread.subject).includes("Precio de limpieza"),
+  );
+  await page.reload();
+  await page.getByText("Precio de limpieza").first().click();
+  await expect(
+    page.getByText(/Se detectó contenido oculto o instrucciones dirigidas al agente/),
+  ).toBeVisible();
+  await expect(page.getByText("Riesgo alto").first()).toBeVisible();
+});
