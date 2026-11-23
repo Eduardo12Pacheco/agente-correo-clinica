@@ -24,6 +24,8 @@ EXPECTED_CHECKS = {
     "data_dir",
     "migrations",
     "kb_index",
+    "sla",
+    "mailbox",
     "port",
     "ollama",
     "keyring",

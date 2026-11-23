@@ -139,6 +139,45 @@ def _kb_index_check(settings: AgentSettings) -> Check:
     return Check("kb_index", _STATUS_OK, f"{chunks} chunks")
 
 
+def _sla_check(settings: AgentSettings) -> Check:
+    if not settings.db_path.exists():
+        return Check("sla", _STATUS_SKIP, "not initialised")
+    try:
+        connection = sqlite3.connect(f"file:{settings.db_path}?mode=ro", uri=True)
+        try:
+            rows = connection.execute(
+                "SELECT sla_state, COUNT(*) FROM tickets WHERE status = 'open' GROUP BY sla_state"
+            ).fetchall()
+        finally:
+            connection.close()
+    except sqlite3.Error as error:
+        return Check("sla", _STATUS_WARN, f"cannot read tickets ({error})")
+    counts = {str(state): int(count) for state, count in rows}
+    total = sum(counts.values())
+    breached = counts.get("breached", 0)
+    at_risk = counts.get("at_risk", 0)
+    if breached:
+        return Check("sla", _STATUS_WARN, f"{breached} breached of {total} open tickets")
+    return Check("sla", _STATUS_OK, f"{total} open tickets ({at_risk} at risk, 0 breached)")
+
+
+def _mailbox_check(settings: AgentSettings) -> Check:
+    if not settings.db_path.exists():
+        return Check("mailbox", _STATUS_SKIP, "not initialised")
+    try:
+        connection = sqlite3.connect(f"file:{settings.db_path}?mode=ro", uri=True)
+        try:
+            row = connection.execute("SELECT COUNT(*) FROM mail_accounts WHERE enabled = 1").fetchone()
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return Check("mailbox", _STATUS_WARN, "no persisted accounts; simulator available")
+    enabled = int(row[0]) if row else 0
+    if enabled == 0:
+        return Check("mailbox", _STATUS_OK, "simulator ready (no persisted accounts)")
+    return Check("mailbox", _STATUS_OK, f"{enabled} enabled account(s)")
+
+
 def _port_check(settings: AgentSettings) -> Check:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -206,6 +245,8 @@ def run_checks(settings: AgentSettings, *, offline: bool = False) -> list[Check]
         _data_dir_check(settings),
         _migrations_check(settings),
         _kb_index_check(settings),
+        _sla_check(settings),
+        _mailbox_check(settings),
         _port_check(settings),
         _ollama_check(settings, offline),
         _keyring_check(),

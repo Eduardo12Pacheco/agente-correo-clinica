@@ -3,11 +3,13 @@
 import typer
 
 from clinic_email_agent import __version__
+from clinic_email_agent.adapters.cli.commands.audit import audit_app
 from clinic_email_agent.adapters.cli.commands.chat import chat_command
 from clinic_email_agent.adapters.cli.commands.corpus import corpus_app
 from clinic_email_agent.adapters.cli.commands.docs import docs_app
 from clinic_email_agent.adapters.cli.commands.doctor import doctor_command
 from clinic_email_agent.adapters.cli.commands.drafts import drafts_app
+from clinic_email_agent.adapters.cli.commands.graph import graph_command
 from clinic_email_agent.adapters.cli.commands.kb import kb_app
 from clinic_email_agent.adapters.cli.commands.process import process_command
 from clinic_email_agent.adapters.cli.commands.seed import seed_command
@@ -30,6 +32,8 @@ app.command("doctor")(doctor_command)
 app.command("chat")(chat_command)
 app.command("process")(process_command)
 app.add_typer(drafts_app, name="drafts")
+app.command("graph")(graph_command)
+app.add_typer(audit_app, name="audit")
 app.add_typer(corpus_app, name="corpus")
 app.add_typer(kb_app, name="kb")
 app.add_typer(docs_app, name="docs")

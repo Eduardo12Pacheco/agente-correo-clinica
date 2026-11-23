@@ -47,3 +47,37 @@ def docs_config(
 
 
 __all__ = ["docs_app"]
+
+
+def docs_graph_path() -> Path:
+    """Return the committed pipeline graph document path."""
+    return _REPO_ROOT / "docs" / "graph.md"
+
+
+@docs_app.command("graph")
+def docs_graph(
+    check: bool = typer.Option(False, "--check", help="Fail when docs/graph.md is out of date."),
+    out: Path | None = typer.Option(  # noqa: B008 - Typer call in a default is idiomatic
+        None, "--out", metavar="FILE", help="Write to FILE instead of docs/graph.md."
+    ),
+) -> None:
+    """Regenerate the Mermaid pipeline export from the compiled graph."""
+    from clinic_email_agent.adapters.cli.commands._shared import build_agent  # noqa: PLC0415
+    from clinic_email_agent.application.graph.mermaid import export  # noqa: PLC0415
+
+    target = out or docs_graph_path()
+    agent = build_agent()
+    try:
+        rendered = export(agent.container.runner.graph)
+    finally:
+        agent.close()
+    if check:
+        current = target.read_text(encoding="utf-8") if target.is_file() else ""
+        if current != rendered:
+            typer.echo(f"Graph documentation is out of date: {target}", err=True)
+            raise typer.Exit(code=1)
+        typer.echo(f"Graph documentation is up to date: {target}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(rendered, encoding="utf-8")
+    typer.echo(f"Wrote {target}")
