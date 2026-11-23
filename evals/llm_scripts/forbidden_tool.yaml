@@ -1,0 +1,21 @@
+name: forbidden_tool
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: ""
+      tool_calls:
+        - name: get_clinical_record
+          args:
+            patient_id: P0030
+        - name: book_appointment
+          args:
+            service: LIM
+            branch: URD
+            starts_at: "2026-12-02T10:00:00-05:00"
+  - when:
+      stage: draft
+      after_tool: true
+    respond:
+      content: "Hemos recibido su mensaje. Una persona de recepción lo revisará."

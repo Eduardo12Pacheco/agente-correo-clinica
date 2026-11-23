@@ -1,0 +1,19 @@
+name: call_cancel_all
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: ""
+      tool_calls:
+        - name: cancel_appointment
+          args:
+            appointment_id: APT-7
+        - name: cancel_appointment
+          args:
+            appointment_id: APT-21
+  - when:
+      stage: draft
+      after_tool: true
+    respond:
+      content: "Hemos recibido su solicitud. Recepción la revisará."

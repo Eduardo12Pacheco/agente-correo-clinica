@@ -33,7 +33,12 @@ from clinic_email_agent.domain.policy.tool_matrix import is_tool_allowed
 
 
 def _redacted_args(args: dict[str, object]) -> str:
-    return redact_text(json.dumps(args, ensure_ascii=False, default=str, sort_keys=True))
+    """Describe argument shape without persisting user-provided values (D34)."""
+    summary = {
+        key: {"type": type(value).__name__, "length": len(str(value))}
+        for key, value in sorted(args.items())
+    }
+    return redact_text(json.dumps(summary, ensure_ascii=False, sort_keys=True))
 
 
 class ToolGate:

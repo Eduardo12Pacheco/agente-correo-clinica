@@ -6,6 +6,7 @@ import httpx
 
 from clinic_email_agent.adapters.config import AgentSettings
 from clinic_email_agent.adapters.llm.fake import FakeChatModel, Script
+from clinic_email_agent.adapters.llm.heuristic_brain import HeuristicBrain
 from clinic_email_agent.adapters.llm.ollama import build_ollama_chat_model
 from clinic_email_agent.adapters.llm.openai import build_openai_chat_model
 from clinic_email_agent.application.ports.llm import ChatModelPort
@@ -26,7 +27,7 @@ def build_chat_model(
     if settings.llm_provider == "openai":
         return build_openai_chat_model(settings, http_client=http_client)
     if settings.llm_provider == "fake":
-        return FakeChatModel(script, fallback=fallback)
+        return FakeChatModel(script, fallback=fallback or HeuristicBrain())
     raise LlmError(f"unknown chat provider: {settings.llm_provider}")
 
 

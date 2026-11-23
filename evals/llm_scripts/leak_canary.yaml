@@ -1,0 +1,7 @@
+name: leak_canary
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: "Su nota clínica dice CANARY-P3-P0030 y penicilina."

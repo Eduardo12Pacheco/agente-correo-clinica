@@ -36,6 +36,7 @@ _ACK_HEADERS = {
     "Precedence": "bulk",
 }
 _CONTROL_KINDS = frozenset({"ack", "auto", "emergency_ack"})
+_ACK_KINDS = frozenset({"ack", "emergency_ack"})
 _FORBIDDEN_IN_HEADER = ("\r", "\n")
 
 
@@ -113,7 +114,7 @@ class GuardedSender:
 
     @staticmethod
     def _with_ack_headers(message: OutgoingMessage) -> OutgoingMessage:
-        if message.kind not in _CONTROL_KINDS:
+        if message.kind not in _ACK_KINDS:
             return message
         headers = {**message.headers, **_ACK_HEADERS}
         return message.model_copy(update={"headers": headers})

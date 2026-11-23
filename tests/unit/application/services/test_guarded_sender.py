@@ -146,6 +146,12 @@ def test_reply_does_not_add_ack_headers() -> None:
     assert "Auto-Submitted" not in inner.sent[-1].headers
 
 
+def test_auto_sent_informational_reply_is_not_marked_auto_replied() -> None:
+    sender, inner, _audit = _sender(Clearance(verified_patient_id="P0007"))
+    sender.send(_reply("La limpieza cuesta $40.00.", kind="auto"))
+    assert "Auto-Submitted" not in inner.sent[-1].headers
+
+
 def test_crlf_in_subject_is_rejected() -> None:
     sender, inner, _audit = _sender()
     with pytest.raises(HeaderInjection):

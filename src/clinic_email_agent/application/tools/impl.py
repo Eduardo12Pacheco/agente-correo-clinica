@@ -119,6 +119,7 @@ class _RegisterAction(_ActionArgs):
 class _BookAction(_ActionArgs):
     patient_id: str
     service: str
+    service_name: str | None = None
     branch: str
     starts_at: datetime
     practitioner: str | None = None
@@ -131,12 +132,14 @@ class _RescheduleAction(_ActionArgs):
     practitioner: str
     branch: str
     service: str
+    service_name: str | None = None
 
 
 class _CancelAction(_ActionArgs):
     patient_id: str
     appointment_id: str
     reason: str | None = None
+    starts_at: datetime | None = None
 
 
 def _aware(value: datetime) -> datetime:
@@ -523,6 +526,7 @@ class ToolServices:
             args={
                 "patient_id": patient_id,
                 "service": service.code,
+                "service_name": service.name,
                 "branch": args.branch,
                 "starts_at": starts_at.isoformat(),
                 "practitioner": practitioner,
@@ -567,6 +571,7 @@ class ToolServices:
                 "practitioner": practitioner,
                 "branch": appointment.branch,
                 "service": service.code,
+                "service_name": service.name,
             },
             human_text=(
                 f"Reprogramar {service.name} del {_format_when(appointment.starts_at)} "
@@ -594,6 +599,7 @@ class ToolServices:
                 "patient_id": patient_id,
                 "appointment_id": appointment.id,
                 "reason": args.reason or "",
+                "starts_at": appointment.starts_at.isoformat(),
             },
             human_text=(
                 f"Cancelar la cita del {_format_when(appointment.starts_at)} "
