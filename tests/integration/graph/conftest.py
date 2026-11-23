@@ -14,6 +14,11 @@ from tests.support.fakes import FakeSender
 
 from clinic_email_agent.adapters.config import AgentSettings
 from clinic_email_agent.adapters.container import Container, build_container
+from clinic_email_agent.adapters.persistence.db import (
+    open_engine,
+    run_migrations,
+    session_factory,
+)
 from clinic_email_agent.adapters.persistence.repositories import (
     SqlAppointmentRepo,
     SqlPatientRepo,
@@ -73,18 +78,27 @@ def make_pipeline(tmp_path: Path) -> Callable[..., Pipeline]:
             embed_provider="fake",
         )
         sender = FakeSender()
+        # Seed before composing the container: the output filter snapshots the
+        # sensitive values of every patient at construction time.
+        resolved.ensure_directories()
+        engine = open_engine(resolved.db_path)
+        try:
+            run_migrations(engine)
+            sessions = session_factory(engine)
+            if SqlPatientRepo(sessions).by_id("P0007") is None:
+                seed(
+                    store=SqlSeedStore(sessions),
+                    patients=SqlPatientRepo(sessions),
+                    appointments=SqlAppointmentRepo(sessions),
+                )
+        finally:
+            engine.dispose()
         container = build_container(
             resolved,
             llm=llm,
             sender=sender,
             parser=parser,
         )
-        if container.patients.by_id("P0007") is None:
-            seed(
-                store=SqlSeedStore(container.sessions),
-                patients=SqlPatientRepo(container.sessions),
-                appointments=SqlAppointmentRepo(container.sessions),
-            )
         created.append(container)
         return Pipeline(container=container, sender=sender)
 

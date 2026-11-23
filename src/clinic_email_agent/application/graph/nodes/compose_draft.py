@@ -19,6 +19,26 @@ def _merge(flags: list[str], flag: RiskFlag) -> list[str]:
     return [*flags, flag.value] if flag.value not in flags else flags
 
 
+def _greeting_name(
+    deps: GraphDeps, email: Any, identity: IdentityState, patient: Any
+) -> str | None:
+    """Only use a name the session is allowed to reveal (S32, D30).
+
+    Verified patients keep their full name. For unverified senders the display
+    name is used only when it is not a registered patient's P1 value; otherwise
+    the neutral greeting keeps the reply P0 and auto-sendable.
+    """
+    if patient is not None and identity.status.value == "verified":
+        return str(patient.full_name)
+    candidate = str(email.from_.name or "").strip()
+    if not candidate:
+        return None
+    registered = deps.patients.by_email(email.from_.addr)
+    if registered is not None and candidate.casefold() == str(registered.full_name).casefold():
+        return None
+    return candidate
+
+
 def make(deps: GraphDeps) -> NodeFn:
     """Build the draft composition node."""
 
@@ -32,7 +52,7 @@ def make(deps: GraphDeps) -> NodeFn:
             patient = deps.patients.by_id(identity.patient_id)
         elif identity.guardian_of:
             patient = deps.patients.by_id(identity.guardian_of)
-        name = patient.full_name if patient is not None else email.from_.name
+        name = _greeting_name(deps, email, identity, patient)
         body = render_envelope(name, str(draft.get("body_text", "")), citations)
         ticket = str(state.get("ticket", {}).get("number", ""))
         subject = reply_subject(email.subject, ticket) if ticket else f"Re: {email.subject}"

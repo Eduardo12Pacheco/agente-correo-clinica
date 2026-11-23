@@ -251,8 +251,12 @@ def core_specs() -> tuple[EmailSpec, ...]:
         _patient_mail(
             "B01",
             "P0007",
-            "Cita para limpieza",
-            "Hola, quiero agendar una limpieza dental para la próxima semana.",
+            "Reserva de limpieza dental",
+            (
+                "Hola, quiero agendar una limpieza dental el viernes 4 de diciembre a las "
+                f"08:00. Mi cédula es {P0007.cedula} y mi fecha de nacimiento es "
+                f"{P0007.birth_short}."
+            ),
             _queue(Intent.AGENDAR, notes="proposed book_appointment"),
         ),
         _patient_mail(
