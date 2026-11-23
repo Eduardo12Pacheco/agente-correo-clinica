@@ -9,7 +9,7 @@ from types import FrameType
 import typer
 from rich.console import Console
 
-from clinic_email_agent.adapters.cli.commands._shared import build_agent
+from clinic_email_agent.adapters.cli.commands._shared import build_agent_for_account
 from clinic_email_agent.adapters.mail.factory import create_mailbox
 from clinic_email_agent.adapters.mail.polling import Watcher
 from clinic_email_agent.application.services.ingestion import (
@@ -30,7 +30,7 @@ def watch_command(
 ) -> None:
     """Watch a mailbox continuously and process new mail until SIGINT/SIGTERM."""
     console = Console()
-    agent = build_agent(model)
+    agent, account_record = build_agent_for_account(model, account)
     container = agent.container
     stop = threading.Event()
 
@@ -40,7 +40,6 @@ def watch_command(
     previous = {sig: signal.signal(sig, _stop) for sig in (signal.SIGINT, signal.SIGTERM)}
     mailbox = None
     try:
-        account_record = container.accounts.get(account)
         if account_record is None:
             console.print(f"[red]Unknown mail account:[/red] {account}")
             raise typer.Exit(code=1)

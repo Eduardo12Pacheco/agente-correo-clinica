@@ -10,7 +10,7 @@ from typing import Any
 import typer
 from rich.console import Console
 
-from clinic_email_agent.adapters.cli.commands._shared import build_agent
+from clinic_email_agent.adapters.cli.commands._shared import build_agent, build_agent_for_account
 from clinic_email_agent.adapters.cli.render import render_process_table
 from clinic_email_agent.adapters.mail.factory import create_mailbox
 from clinic_email_agent.application.services.ingestion import (
@@ -60,17 +60,21 @@ def process_command(  # noqa: PLR0913, PLR0917 - Typer options are the CLI contr
     json_output: bool = typer.Option(False, "--json", help="Print machine-readable JSON."),
 ) -> None:
     """Process a directory of emails or a mailbox window, then print the outcomes."""
-    if since is not None:
-        if from_dir is not None:
-            typer.echo("use either --from-dir or --since, not both", err=True)
-            raise typer.Exit(code=2)
+    if since is not None and from_dir is not None:
+        typer.echo("use either --from-dir or --since, not both", err=True)
+        raise typer.Exit(code=2)
+    if from_dir is None:
+        # Mailbox mode: --since limits the window, otherwise continue from the
+        # persisted last_uid (S7).
         _process_mailbox(
-            since, account=account, folder=folder, limit=limit, model=model, json_output=json_output
+            since,
+            account=account,
+            folder=folder,
+            limit=limit,
+            model=model,
+            json_output=json_output,
         )
         return
-    if from_dir is None:
-        typer.echo("process requires --from-dir or --since", err=True)
-        raise typer.Exit(code=2)
 
     files = sorted(from_dir.glob("*.eml"))
     if limit is not None:
@@ -97,7 +101,7 @@ def process_command(  # noqa: PLR0913, PLR0917 - Typer options are the CLI contr
 
 
 def _process_mailbox(  # noqa: PLR0913 - mirrors the CLI options
-    since: str,
+    since: str | None,
     *,
     account: str,
     folder: str,
@@ -105,18 +109,19 @@ def _process_mailbox(  # noqa: PLR0913 - mirrors the CLI options
     model: str | None,
     json_output: bool,
 ) -> None:
-    try:
-        since_dt = datetime.fromisoformat(since)
-    except ValueError:
-        typer.echo("--since must be an ISO-8601 instant", err=True)
-        raise typer.Exit(code=2) from None
-    if since_dt.tzinfo is None:
-        since_dt = since_dt.replace(tzinfo=CLINIC_TZ)
-    agent = build_agent(model)
+    since_dt: datetime | None = None
+    if since is not None:
+        try:
+            since_dt = datetime.fromisoformat(since)
+        except ValueError:
+            typer.echo("--since must be an ISO-8601 instant", err=True)
+            raise typer.Exit(code=2) from None
+        if since_dt.tzinfo is None:
+            since_dt = since_dt.replace(tzinfo=CLINIC_TZ)
+    agent, account_record = build_agent_for_account(model, account)
     mailbox = None
     try:
         container = agent.container
-        account_record = container.accounts.get(account)
         if account_record is None:
             typer.echo(f"unknown account: {account}", err=True)
             raise typer.Exit(code=1)
@@ -177,7 +182,7 @@ def _process_mailbox(  # noqa: PLR0913 - mirrors the CLI options
         raise typer.Exit(code=1)
 
 
-def _mailbox_rows(container: Any, account: str, since: datetime) -> list[dict[str, Any]]:
+def _mailbox_rows(container: Any, account: str, since: datetime | None) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for folder in ("Procesados", "Cuarentena", "Automaticos", "INBOX"):
         for message in container.messages.list_folder(account, folder, since=since, limit=1000):
