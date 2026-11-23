@@ -1,6 +1,6 @@
 """Frozen domain models: defaults, JSON round-trips and invariants (T2)."""
 
-from datetime import date, time
+from datetime import date, datetime, time
 
 import pytest
 from pydantic import ValidationError
@@ -279,3 +279,8 @@ def test_hidden_segment_and_attachment_enum_fields() -> None:
     assert segment.kind is HiddenSegmentKind.TAG_CHARS
     assert attachment.text is None
     assert attachment.flags == []
+
+
+def test_parsed_email_rejects_naive_date() -> None:
+    with pytest.raises(ValidationError, match="timezone-aware"):
+        make_parsed_email(date=datetime(2026, 12, 1, 9, 0))  # noqa: DTZ001
