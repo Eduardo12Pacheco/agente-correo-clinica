@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -185,6 +186,56 @@ class SqlMessageRepo:
                 .order_by(MailMessageRow.received_at.desc())
             )
             return _message(row) if row is not None else None
+
+    def by_uid(self, account_id: str, uid: int) -> MessageRecord | None:
+        with self._sessions() as session:
+            row = session.scalar(
+                select(MailMessageRow).where(
+                    MailMessageRow.account_id == account_id,
+                    MailMessageRow.uid == uid,
+                )
+            )
+            return _message(row) if row is not None else None
+
+    def list_folder(
+        self,
+        account_id: str,
+        folder: str,
+        *,
+        since_uid: int | None = None,
+        since: datetime | None = None,
+        limit: int = 100,
+    ) -> list[MessageRecord]:
+        """Return the messages of one folder ordered by uid (S1)."""
+        with self._sessions() as session:
+            statement = select(MailMessageRow).where(
+                MailMessageRow.account_id == account_id,
+                MailMessageRow.folder == folder,
+                MailMessageRow.uid > (since_uid or 0),
+            )
+            if since is not None:
+                statement = statement.where(MailMessageRow.received_at >= since)
+            rows = session.scalars(
+                statement.order_by(MailMessageRow.uid).limit(limit)
+            ).all()
+            return [_message(row) for row in rows]
+
+    def set_flags(self, message_id: str, flags: list[str]) -> None:
+        with self._sessions() as session:
+            row = session.get(MailMessageRow, message_id)
+            if row is None:
+                raise KeyError(message_id)
+            row.flags_json = sorted(set(flags))
+            session.commit()
+
+    def set_location(self, message_id: str, *, folder: str, uid: int) -> None:
+        with self._sessions() as session:
+            row = session.get(MailMessageRow, message_id)
+            if row is None:
+                raise KeyError(message_id)
+            row.folder = folder
+            row.uid = uid
+            session.commit()
 
     def mark_attempt(self, message_id: str, *, error: str) -> int:
         with self._sessions() as session:
