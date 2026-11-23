@@ -59,22 +59,22 @@ def test_process_since_requires_a_valid_instant(clinic_home, run_cli) -> None:
 
 def test_process_since_reads_the_simulator_mailbox(tmp_path: Path, run_cli) -> None:
     """Mailbox mode: injected simulator emails are processed in uid order (T15)."""
-    from clinic_email_agent.adapters.config import AgentSettings  # noqa: PLC0415
-    from clinic_email_agent.adapters.mail.simulator import SimulatorMailbox  # noqa: PLC0415
-    from clinic_email_agent.adapters.persistence.db import (  # noqa: PLC0415
+    from clinic_email_agent.adapters.config import AgentSettings
+    from clinic_email_agent.adapters.mail.simulator import SimulatorMailbox
+    from clinic_email_agent.adapters.persistence.db import (
         open_engine,
         run_migrations,
         session_factory,
     )
-    from clinic_email_agent.adapters.persistence.rawstore import (  # noqa: PLC0415
+    from clinic_email_agent.adapters.persistence.rawstore import (
         FilesystemRawStore,
     )
-    from clinic_email_agent.adapters.persistence.repositories import (  # noqa: PLC0415
+    from clinic_email_agent.adapters.persistence.repositories import (
         SqlAccountRepo,
         SqlMessageRepo,
     )
-    from clinic_email_agent.application.ports.repositories import AccountRecord  # noqa: PLC0415
-    from clinic_email_agent.domain.clock import DEMO_NOW, FixedClock  # noqa: PLC0415
+    from clinic_email_agent.application.ports.repositories import AccountRecord
+    from clinic_email_agent.domain.clock import DEMO_NOW, FixedClock
 
     home = tmp_path / "home"
     seed = run_cli(home, "seed")

@@ -54,7 +54,7 @@ def test_send_stores_outgoing_message_in_both_mailboxes(tmp_path) -> None:
 
 
 def _ids(messages: SqlMessageRepo) -> list[str]:
-    from clinic_email_agent.adapters.persistence.models import MailMessageRow  # noqa: PLC0415
+    from clinic_email_agent.adapters.persistence.models import MailMessageRow
 
     with messages._sessions() as session:
         return [row.id for row in session.query(MailMessageRow).all()]
