@@ -101,7 +101,7 @@ def mail_contract(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Ma
         return
     if not DOCKER_ENABLED:
         pytest.skip("set CLINIC_RUN_DOCKER_TESTS=1 to run the GreenMail contract tests")
-    from tests.support.greenmail import greenmail_contract
+    from tests.support.greenmail import greenmail_contract  # noqa: PLC0415
 
     yield from greenmail_contract(tmp_path, clock)
 

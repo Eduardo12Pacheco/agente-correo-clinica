@@ -72,7 +72,7 @@ def make_hidden_segment(
     return HiddenSegment(kind=kind, text=text, technique=technique)
 
 
-def make_attachment(
+def make_attachment(  # noqa: PLR0917 - explicit test builder fields
     filename: str = "formulario.pdf",
     content_type: str = "application/pdf",
     size: int = 1024,

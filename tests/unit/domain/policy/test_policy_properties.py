@@ -115,7 +115,7 @@ def test_cedula_with_any_separator_mix_is_never_allowed(separators: list[str]) -
     st.sampled_from(list(Language)),
     st.sampled_from(list(Intent)),
 )
-def test_decide_never_auto_sends_when_a_condition_fails(
+def test_decide_never_auto_sends_when_a_condition_fails(  # noqa: PLR0917
     account_enabled: bool,
     paused: bool,
     intent_confidence: float,
