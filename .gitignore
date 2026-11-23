@@ -42,3 +42,6 @@ src/clinic_email_agent/web/static/
 # Generated at runtime
 eval-report.json
 *.tmp
+
+# Release wheel used by the Docker build (built, never committed)
+wheel/*.whl

@@ -1,0 +1,12 @@
+# Optional NVIDIA reservation for the Ollama service (T22, S69).
+#
+#   docker compose -f docker-compose.yml -f compose.gpu.yml up -d
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

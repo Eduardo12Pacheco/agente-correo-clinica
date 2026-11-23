@@ -1,0 +1,76 @@
+# End-user Compose bundle (T22, S69). Copy .env.example to .env and set
+# CLINIC_ADMIN_PASSWORD before running `docker compose up`.
+name: agente-correo-clinica
+
+services:
+  app:
+    build:
+      context: .
+    image: agente-correo-clinica:local
+    environment:
+      CLINIC_HOME: /data
+      CLINIC_LLM_PROVIDER: ollama
+      CLINIC_LLM_MODEL: qwen2.5:7b-instruct
+      CLINIC_EMBED_PROVIDER: ollama
+      CLINIC_EMBED_MODEL: bge-m3
+      CLINIC_OLLAMA_URL: http://ollama:11434
+      CLINIC_ADMIN_PASSWORD: ${CLINIC_ADMIN_PASSWORD:?set it in .env}
+      CLINIC_API_HOST: 0.0.0.0
+    command:
+      - sh
+      - -c
+      - >-
+        clinic-mail seed --demo-users --password-env CLINIC_ADMIN_PASSWORD
+        && exec clinic-mail serve --host 0.0.0.0
+    ports:
+      - "127.0.0.1:23000:23000"
+    volumes:
+      - clinic-data:/data
+    depends_on:
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:23000/api/v1/health', timeout=2)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  ollama:
+    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
+    ports:
+      - "127.0.0.1:23011:11434"
+    volumes:
+      - ollama-agente-correo:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  greenmail:
+    image: greenmail/standalone:2.1.15@sha256:309ba544ea482e5d4265d09921cdab07c8dad2cc4481d715c9b8ff5d3f0a149f
+    profiles: ["demo"]
+    environment:
+      GREENMAIL_ADDITIONAL_OPTS: >-
+        -Dgreenmail.users=citas:citas-secret@ceibo-dental.example,paciente1:pw-demo-1@paciente.example,paciente2:pw-demo-2@paciente.example,paciente3:pw-demo-3@paciente.example
+    ports:
+      - "127.0.0.1:23025:3025"
+      - "127.0.0.1:23143:3143"
+      - "127.0.0.1:23465:3465"
+      - "127.0.0.1:23993:3993"
+      - "127.0.0.1:23080:8080"
+    restart: "no"
+
+volumes:
+  clinic-data:
+  ollama-agente-correo:

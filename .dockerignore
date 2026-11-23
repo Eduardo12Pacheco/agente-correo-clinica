@@ -1,0 +1,6 @@
+# The image only needs the Dockerfile and the built wheel; everything else is
+# already inside the wheel or deliberately excluded from the build context.
+*
+!Dockerfile
+!wheel/
+!wheel/*.whl
