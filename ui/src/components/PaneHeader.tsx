@@ -72,12 +72,14 @@ export function PaneHeader({
           {overflow.length > 0 ? (
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <span>
-                  <IconButton
-                    icon={<MoreHorizontal size={16} strokeWidth={1.5} />}
-                    label={t("common.moreActions")}
-                  />
-                </span>
+                <button
+                  type="button"
+                  aria-label={t("common.moreActions")}
+                  title={t("common.moreActions")}
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-text-muted transition-colors hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
+                >
+                  <MoreHorizontal size={16} strokeWidth={1.5} aria-hidden />
+                </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
