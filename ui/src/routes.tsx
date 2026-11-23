@@ -7,8 +7,11 @@ import { DraftEditorPage } from "@/features/borradores/DraftEditorPage";
 import { SimuladorPage } from "@/features/simulador/SimuladorPage";
 import { AppShell } from "@/features/shell/AppShell";
 import { AuthGate } from "@/features/shell/AuthGate";
-import { PendingScreen } from "@/features/shell/PendingScreen";
 import { LoginPage } from "@/features/login/LoginPage";
+import { AuditoriaPage } from "@/features/auditoria/AuditoriaPage";
+import { TrazasPage } from "@/features/trazas/TrazasPage";
+import { EvaluacionPage } from "@/features/evaluacion/EvaluacionPage";
+import { AjustesPage } from "@/features/ajustes/AjustesPage";
 
 export function AppRoutes() {
   return (
@@ -30,10 +33,11 @@ export function AppRoutes() {
         <Route path="simulador" element={<SimuladorPage />} />
         <Route path="pacientes" element={<PacientesPage />} />
         <Route path="pacientes/:patientId" element={<PacientesPage />} />
-        <Route path="auditoria" element={<PendingScreen screen="auditoria" />} />
-        <Route path="trazas/*" element={<PendingScreen screen="trazas" />} />
-        <Route path="evaluacion" element={<PendingScreen screen="evaluacion" />} />
-        <Route path="ajustes" element={<PendingScreen screen="ajustes" />} />
+        <Route path="auditoria" element={<AuditoriaPage />} />
+        <Route path="trazas" element={<TrazasPage />} />
+        <Route path="trazas/:traceId" element={<TrazasPage />} />
+        <Route path="evaluacion" element={<EvaluacionPage />} />
+        <Route path="ajustes" element={<AjustesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/bandeja" replace />} />
     </Routes>
