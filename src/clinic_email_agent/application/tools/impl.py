@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hmac
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any, cast
@@ -681,8 +682,19 @@ class ToolServices:
         )
 
     # ------------------------------------------------------------------ deferred actions
-    def execute_action(self, action: ProposedAction, ctx: ToolContext) -> ActionResult:
-        """Execute one proposed action once; repeated calls are idempotent."""
+    def execute_action(
+        self,
+        action: ProposedAction,
+        ctx: ToolContext,
+        *,
+        processed: Iterable[str] = (),
+    ) -> ActionResult:
+        """Execute one proposed action once; repeated calls are idempotent.
+
+        ``processed`` carries the idempotency keys already persisted on the
+        draft so a restart cannot execute an approved action twice.
+        """
+        self._processed.update(processed)
         if action.idempotency_key in self._processed:
             return ActionResult(status="ok", reason="already_executed")
         try:

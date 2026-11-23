@@ -128,9 +128,15 @@ class ToolGate:
         )
         return result
 
-    def execute_proposed_action(self, action: ProposedAction, ctx: ToolContext) -> ActionResult:
+    def execute_proposed_action(
+        self,
+        action: ProposedAction,
+        ctx: ToolContext,
+        *,
+        processed: tuple[str, ...] = (),
+    ) -> ActionResult:
         """Execute an approved mutating action exactly once."""
-        result: ActionResult = self._services.execute_action(action, ctx)
+        result: ActionResult = self._services.execute_action(action, ctx, processed=processed)
         event = "action.executed" if result.status == "ok" else "action.failed"
         self._audit_event(
             ctx,

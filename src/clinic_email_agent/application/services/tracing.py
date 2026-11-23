@@ -62,7 +62,13 @@ class TracingService:
     def span(self, run_id: str, node: str) -> Iterator[SpanHandle]:
         trace_id = self._trace_ids.get(run_id)
         if trace_id is None:
-            raise KeyError(f"unknown run: {run_id}")
+            trace = self._repo.by_run_id(run_id)
+            if trace is None:
+                raise KeyError(f"unknown run: {run_id}")
+            with self._lock:
+                self._trace_ids[run_id] = trace.id
+                self._sequences[trace.id] = len(self._repo.spans(trace.id))
+            trace_id = trace.id
         handle = _SpanHandle()
         started = self._clock.now()
         try:

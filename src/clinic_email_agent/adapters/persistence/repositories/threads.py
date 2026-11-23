@@ -68,6 +68,26 @@ class SqlThreadRepo:
                 row.owner_user_id = owner_user_id
             session.commit()
 
+    def touch(self, thread_id: str, *, last_message_at: datetime, participant: str) -> None:
+        with self._sessions() as session:
+            row = session.get(ThreadRow, thread_id)
+            if row is None:
+                raise KeyError(thread_id)
+            row.last_message_at = last_message_at
+            participants = list(row.participants_json)
+            if participant and participant not in participants:
+                participants.append(participant)
+            row.participants_json = participants
+            session.commit()
+
+    def set_patient(self, thread_id: str, patient_id: str | None) -> None:
+        with self._sessions() as session:
+            row = session.get(ThreadRow, thread_id)
+            if row is None:
+                raise KeyError(thread_id)
+            row.patient_id = patient_id
+            session.commit()
+
     def increment_attempts(self, thread_id: str) -> int:
         with self._sessions() as session:
             row = session.get(ThreadRow, thread_id)

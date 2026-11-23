@@ -111,3 +111,29 @@ class SqlTicketRepo:
                 select(TicketRow).where(TicketRow.status == "open").order_by(TicketRow.created_at)
             ).all()
             return [_ticket(row) for row in rows]
+
+    def open_for_thread(self, thread_id: str) -> TicketRecord | None:
+        with self._sessions() as session:
+            row = session.scalar(
+                select(TicketRow)
+                .where(TicketRow.thread_id == thread_id, TicketRow.status == "open")
+                .order_by(TicketRow.created_at.desc())
+            )
+            return _ticket(row) if row is not None else None
+
+    def reopen(self, ticket_id: str) -> None:
+        with self._sessions() as session:
+            row = session.get(TicketRow, ticket_id)
+            if row is None:
+                raise KeyError(ticket_id)
+            row.status = "open"
+            session.commit()
+
+    def set_classification(self, ticket_id: str, *, kind: TicketKind, priority: Priority) -> None:
+        with self._sessions() as session:
+            row = session.get(TicketRow, ticket_id)
+            if row is None:
+                raise KeyError(ticket_id)
+            row.kind = kind.value
+            row.priority = priority.value
+            session.commit()

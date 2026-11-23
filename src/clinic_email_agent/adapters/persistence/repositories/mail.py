@@ -149,6 +149,54 @@ class SqlMessageRepo:
                 row.draft_id = draft_id
             session.commit()
 
+    def link(
+        self,
+        message_id: str,
+        *,
+        thread_id: str | None = None,
+        ticket_id: str | None = None,
+        category: str | None = None,
+    ) -> None:
+        with self._sessions() as session:
+            row = session.get(MailMessageRow, message_id)
+            if row is None:
+                raise KeyError(message_id)
+            if thread_id is not None:
+                row.thread_id = thread_id
+            if ticket_id is not None:
+                row.ticket_id = ticket_id
+            if category is not None:
+                row.category = category
+            session.commit()
+
+    def move(self, message_id: str, folder: str) -> None:
+        with self._sessions() as session:
+            row = session.get(MailMessageRow, message_id)
+            if row is None:
+                raise KeyError(message_id)
+            row.folder = folder
+            session.commit()
+
+    def by_raw_sha256(self, digest: str) -> MessageRecord | None:
+        with self._sessions() as session:
+            row = session.scalar(
+                select(MailMessageRow)
+                .where(MailMessageRow.raw_sha256 == digest)
+                .order_by(MailMessageRow.received_at.desc())
+            )
+            return _message(row) if row is not None else None
+
+    def mark_attempt(self, message_id: str, *, error: str) -> int:
+        with self._sessions() as session:
+            row = session.get(MailMessageRow, message_id)
+            if row is None:
+                raise KeyError(message_id)
+            row.attempts += 1
+            row.error = error
+            row.status = "failed"
+            session.commit()
+            return row.attempts
+
     def mark_processed(self, account_id: str, key: str) -> None:
         with self._sessions() as session:
             try:
