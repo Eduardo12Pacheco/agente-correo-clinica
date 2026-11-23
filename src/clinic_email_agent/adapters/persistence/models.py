@@ -316,11 +316,7 @@ class MailMessageRow(Base):
     __tablename__ = "mail_messages"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, info=_classification("P0"))
-    account_id: Mapped[str] = mapped_column(
-        ForeignKey("mail_accounts.id", ondelete="CASCADE"),
-        nullable=False,
-        info=_classification("P0"),
-    )
+    account_id: Mapped[str] = mapped_column(String(64), nullable=False, info=_classification("P0"))
     folder: Mapped[str] = mapped_column(String(120), nullable=False, info=_classification("P0"))
     uid: Mapped[int] = mapped_column(Integer, nullable=False, info=_classification("P0"))
     direction: Mapped[str] = mapped_column(String(8), nullable=False, info=_classification("P0"))
@@ -360,10 +356,7 @@ class MailMessageRow(Base):
         JSON, nullable=False, default=list, info=_classification("P0")
     )
     thread_id: Mapped[str | None] = mapped_column(
-        ForeignKey("threads.id", ondelete="SET NULL"),
-        nullable=True,
-        index=True,
-        info=_classification("P0"),
+        String(36), nullable=True, index=True, info=_classification("P0")
     )
     ticket_id: Mapped[str | None] = mapped_column(
         String(36), nullable=True, info=_classification("P0")

@@ -517,18 +517,6 @@ def upgrade() -> None:
             "status IN ('received','processing','processed','failed','suppressed','quarantined')",
             name=op.f("ck_mail_messages_status"),
         ),
-        sa.ForeignKeyConstraint(
-            ["account_id"],
-            ["mail_accounts.id"],
-            name=op.f("fk_mail_messages_account_id_mail_accounts"),
-            ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["thread_id"],
-            ["threads.id"],
-            name=op.f("fk_mail_messages_thread_id_threads"),
-            ondelete="SET NULL",
-        ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_mail_messages")),
     )
     with op.batch_alter_table("mail_messages", schema=None) as batch_op:
