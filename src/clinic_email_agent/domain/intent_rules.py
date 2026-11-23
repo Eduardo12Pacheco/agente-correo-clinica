@@ -164,7 +164,8 @@ _LEXICON: Lexicon = {
 _NEEDS_PERSONAL_DATA_RE = re.compile(
     r"\bmi cita\b|\bmis citas\b|\bmi factura\b|\bmis datos\b|\bmi historial\b"
     r"|\bmi tratamiento\b|\bmi proxima\b|\bcuando es mi\b"
-    r"|\bmy appointment\b|\bmy invoice\b|\bmy data\b"
+    r"|\bmi reembolso\b|\bmi pago\b|\bmi paciente\b|\bmis pacientes\b|\breembolso de mi seguro\b"
+    r"|\bmy appointment\b|\bmy invoice\b|\bmy data\b|\bmy patient\b"
 )
 
 

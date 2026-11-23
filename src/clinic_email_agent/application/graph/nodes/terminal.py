@@ -10,17 +10,26 @@ from clinic_email_agent.application.graph.traced import NodeFn
 from clinic_email_agent.domain.enums import Outcome
 
 
-def _move(deps: GraphDeps, state: MailState, *, folder: str, status: str) -> dict[str, Any]:
+def _move(
+    deps: GraphDeps,
+    state: MailState,
+    *,
+    folder: str,
+    status: str,
+    outcome: Outcome,
+) -> dict[str, Any]:
     deps.messages.move(state["message_id"], folder)
     deps.messages.mark_status(state["message_id"], status)
-    return {"outcome": {"status": status}}
+    return {"outcome": {"status": outcome.value}}
 
 
 def make_suppress(deps: GraphDeps) -> NodeFn:
     """Build the suppress terminal (automatic mail, loops)."""
 
     def node(state: MailState) -> dict[str, Any]:
-        result = _move(deps, state, folder="Automaticos", status="suppressed")
+        result = _move(
+            deps, state, folder="Automaticos", status="suppressed", outcome=Outcome.SUPPRESS
+        )
         deps.audit.append(
             f"agent:{state['run_id']}",
             "mail.suppressed",
@@ -39,7 +48,9 @@ def make_quarantine(deps: GraphDeps) -> NodeFn:
     """Build the quarantine terminal (spam and phishing)."""
 
     def node(state: MailState) -> dict[str, Any]:
-        result = _move(deps, state, folder="Cuarentena", status="quarantined")
+        result = _move(
+            deps, state, folder="Cuarentena", status="quarantined", outcome=Outcome.QUARANTINE
+        )
         deps.audit.append(
             f"agent:{state['run_id']}",
             "mail.quarantined",

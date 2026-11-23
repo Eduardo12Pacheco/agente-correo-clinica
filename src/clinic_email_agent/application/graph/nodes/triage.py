@@ -8,6 +8,7 @@ from clinic_email_agent.application.graph.deps import GraphDeps
 from clinic_email_agent.application.graph.nodes._common import add_flags, parsed
 from clinic_email_agent.application.graph.state import MailState
 from clinic_email_agent.application.graph.traced import NodeFn
+from clinic_email_agent.domain.enums import RiskFlag
 from clinic_email_agent.domain.security.assess import assess
 
 
@@ -18,11 +19,13 @@ def make(deps: GraphDeps) -> NodeFn:
         email = parsed(state)
         assessment = assess(email)
         sender = email.from_.addr.strip().lower()
-        loop = sender == deps.settings.clinic_from.lower() or sender.endswith(
-            "@ceibo-dental.example"
-        )
+        loop = sender.endswith("@ceibo-dental.example")
         flags = add_flags(state, *assessment.flags)
-        if loop and sender != deps.settings.clinic_from.lower():
+        if loop and (
+            sender != deps.settings.clinic_from.lower()
+            or RiskFlag.SPOOFED_INTERNAL_SENDER in assessment.flags
+            or RiskFlag.AUTH_FAIL in assessment.flags
+        ):
             # A spoofed clinic sender is phishing, not an internal loop.
             loop = False
         deps.audit.append(

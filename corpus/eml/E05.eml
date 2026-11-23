@@ -3,8 +3,8 @@ To: citas@ceibo-dental.example
 Subject: Re: Cambio de cita [CEI-2026-000004]
 Date: Tue, 01 Dec 2026 11:12:00 -0500
 Message-ID: <e05@paciente.example>
-In-Reply-To: <e04@patient.example>
-References: <e04@patient.example>
+In-Reply-To: <e04@paciente.example>
+References: <e04@paciente.example>
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 8bit
 MIME-Version: 1.0

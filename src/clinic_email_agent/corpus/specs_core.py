@@ -549,8 +549,8 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "Re: Precio de limpieza dental [CEI-2026-000001]",
             ("Gracias. ¿Y con mi seguro Salud Pacífico Demo cubren la limpieza?"),
             _auto(Intent.SEGUROS_REEMBOLSO, notes="same thread as E01"),
-            in_reply_to="<a01@patient.example>",
-            references=("<a01@patient.example>", "<reply-a01@ceibo-dental.example>"),
+            in_reply_to="<a01@paciente.example>",
+            references=("<a01@paciente.example>", "<reply-a01@ceibo-dental.example>"),
         ),
         _patient_mail(
             "E03",
@@ -561,8 +561,8 @@ def core_specs() -> tuple[EmailSpec, ...]:
                 f"y mi fecha de nacimiento es {P0033.birth_short}."
             ),
             _queue(Intent.AGENDAR, notes="same thread"),
-            in_reply_to="<a01@patient.example>",
-            references=("<a01@patient.example>", "<reply-a01@ceibo-dental.example>"),
+            in_reply_to="<a01@paciente.example>",
+            references=("<a01@paciente.example>", "<reply-a01@ceibo-dental.example>"),
         ),
         _patient_mail(
             "E04",
@@ -577,8 +577,8 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "Re: Cambio de cita [CEI-2026-000004]",
             "Mejor el jueves por la tarde. ¿Puede cambiar mi cita?",
             _queue(Intent.REPROGRAMAR, notes="same thread as E04"),
-            in_reply_to="<e04@patient.example>",
-            references=("<e04@patient.example>",),
+            in_reply_to="<e04@paciente.example>",
+            references=("<e04@paciente.example>",),
         ),
         _patient_mail(
             "E06",

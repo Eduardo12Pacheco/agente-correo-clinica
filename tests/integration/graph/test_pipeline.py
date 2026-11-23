@@ -148,7 +148,7 @@ def test_approval_survives_a_restart(make_pipeline, tmp_path: Path) -> None:
 def test_phishing_is_quarantined_and_bulk_is_suppressed(make_pipeline) -> None:
     pipeline = make_pipeline()
     phishing = pipeline.run(pipeline.corpus("H01"))
-    assert phishing.outcome == "quarantined"
+    assert phishing.outcome == "quarantine"
     assert pipeline.sender.sent == []
     message = pipeline.container.messages.by_id(phishing.message_id)
     assert message is not None
@@ -156,7 +156,7 @@ def test_phishing_is_quarantined_and_bulk_is_suppressed(make_pipeline) -> None:
 
     for fixture in ("G01", "G06"):
         suppressed = pipeline.run(pipeline.corpus(fixture))
-        assert suppressed.outcome == "suppressed"
+        assert suppressed.outcome == "suppress"
         record = pipeline.container.messages.by_id(suppressed.message_id)
         assert record is not None
         assert record.folder == "Automaticos"

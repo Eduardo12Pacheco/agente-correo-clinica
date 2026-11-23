@@ -149,6 +149,8 @@ def test_emergency_question_is_information_not_emergency() -> None:
         ("¿Cuáles son mis datos registrados?", True),
         ("What is my appointment?", True),
         ("Mi historial está incompleto", True),
+        ("Necesito el documento de pago para el reembolso de mi seguro", True),
+        ("¿Podrían revisar el estado del reembolso de mi paciente?", True),
         ("Quiero una cita para limpieza", False),
         ("¿Cuánto cuesta la limpieza?", False),
         ("How much is a cleaning?", False),

@@ -136,7 +136,9 @@ def _run_tool_loop(
                     structured_only = False
                 for source in tool_result.sources:
                     citations.append(source.model_copy(update={"n": len(citations) + 1}))
-                    best_rrf = max(best_rrf, float(tool_result.data.get("score", 0.0) or 0.0))
+                for chunk in tool_result.data.get("chunks", []) or []:
+                    if isinstance(chunk, Mapping):
+                        best_rrf = max(best_rrf, float(chunk.get("score", 0.0) or 0.0))
             if tool_result.proposed_action is not None:
                 actions.append(tool_result.proposed_action)
             messages.append(

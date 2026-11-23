@@ -66,7 +66,7 @@ def make(deps: GraphDeps) -> NodeFn:
                 citations=len(draft.get("citations", [])),
                 grounding_ok="ungrounded_fact" not in [flag.value for flag in flags_tuple],
                 output_filter_ok="output_blocked" not in [flag.value for flag in flags_tuple],
-                recipients=1,
+                recipients=len(email.to) + len(email.cc),
                 attachments=len(email.attachments),
                 thread_status=ThreadStatus(str(state.get("thread", {}).get("status", "bot"))),
                 auth_failed=auth_failed,

@@ -39,6 +39,8 @@ def make(deps: GraphDeps) -> NodeFn:
         clearance = deps.clearance(patient_id=identity.patient_id, guardian_of=identity.guardian_of)
         verdict = deps.output_filter.check(body, clearance=clearance)
         new_flags = list(state.get("risk_flags", []))
+        if len(email.to) + len(email.cc) > 1:
+            new_flags = _merge(new_flags, RiskFlag.MULTIPLE_RECIPIENTS)
         if not verdict.allowed:
             body = verdict.safe_body
             new_flags = _merge(new_flags, RiskFlag.OUTPUT_BLOCKED)
