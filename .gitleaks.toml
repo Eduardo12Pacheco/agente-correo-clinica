@@ -1,0 +1,9 @@
+# Gitleaks configuration for the portfolio repository.
+# The default rule set stays active; only the synthetic canary used by the
+# redaction and OpenAI adapter tests is allowlisted (it is not a real key).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic fake-model test canary (never a real credential)"
+regexes = ['''sk-test-canary-[A-Za-z0-9]+''']
