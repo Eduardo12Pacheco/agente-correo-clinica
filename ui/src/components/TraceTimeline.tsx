@@ -76,7 +76,7 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
                 </span>
               </button>
               {isOpen ? (
-                <pre className="max-h-[240px] overflow-auto border-t border-border p-3 font-mono text-caption text-text-muted scrollbar-thin">
+                <pre tabIndex={0} className="max-h-[240px] overflow-auto border-t border-border p-3 font-mono text-caption text-text-muted scrollbar-thin">
                   {JSON.stringify(span.detail ?? {}, null, 2)}
                 </pre>
               ) : null}

@@ -294,7 +294,7 @@ export function EvaluacionPage() {
               ) : null}
             </div>
             <p className="text-caption text-text-muted">{t("evaluacion.detailSteps")}</p>
-            <pre className="max-h-[480px] overflow-auto rounded-[6px] border border-border bg-surface-2 p-3 font-mono text-caption text-text scrollbar-thin">
+            <pre tabIndex={0} className="max-h-[480px] overflow-auto rounded-[6px] border border-border bg-surface-2 p-3 font-mono text-caption text-text scrollbar-thin">
               {JSON.stringify(selected.detail, null, 2)}
             </pre>
           </div>

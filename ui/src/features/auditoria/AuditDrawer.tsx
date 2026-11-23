@@ -54,7 +54,7 @@ export function AuditDrawer({
           <div className="flex flex-col gap-2">
             <h3 className="text-h3 text-text">{t("auditoria.detailsPayload")}</h3>
             <p className="text-caption text-text-muted">{t("auditoria.detailsRedacted")}</p>
-            <pre className="max-h-[420px] overflow-auto rounded-[6px] border border-border bg-surface-2 p-3 font-mono text-caption text-text scrollbar-thin">
+            <pre tabIndex={0} className="max-h-[420px] overflow-auto rounded-[6px] border border-border bg-surface-2 p-3 font-mono text-caption text-text scrollbar-thin">
               {JSON.stringify(event.payload, null, 2)}
             </pre>
           </div>
