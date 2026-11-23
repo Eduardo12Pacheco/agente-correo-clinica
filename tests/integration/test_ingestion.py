@@ -239,3 +239,37 @@ def test_uidvalidity_change_resets_the_cursor(tmp_path: Path) -> None:
         assert state.last_uid == 1
     finally:
         harness.close()
+
+
+def test_duplicate_oversized_and_suppressed_messages_are_handled(tmp_path: Path) -> None:
+    harness = Harness(tmp_path)
+    try:
+        duplicate_uid = harness.deliver(_corpus("A02"))
+        harness.messages.mark_processed("sim", f"ref:1:{duplicate_uid}")
+        harness.deliver(_corpus("G01"))
+        original = harness.mailbox.fetch_new
+
+        def fetch_new(
+            folder: str = "INBOX",
+            *,
+            since_uid: int | None = None,
+            since: datetime | None = None,
+            limit: int = 100,
+        ) -> list[RawMessage]:
+            items = original(folder, since_uid=since_uid, since=since, limit=limit)
+            items.append(
+                RawMessage(
+                    ref=MessageRef(account_id="sim", folder="INBOX", uidvalidity=1, uid=99),
+                    raw=b"",
+                    internal_date=DEMO_NOW,
+                    size=1,
+                )
+            )
+            return items
+
+        harness.mailbox.fetch_new = fetch_new  # type: ignore[method-assign]
+        report = harness.poll()
+        assert (report.fetched, report.processed, report.skipped, report.failed) == (3, 1, 2, 0)
+        assert len(original("Automaticos", limit=10)) == 1
+    finally:
+        harness.close()
