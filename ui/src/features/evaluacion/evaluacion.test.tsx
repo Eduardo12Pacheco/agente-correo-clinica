@@ -71,9 +71,10 @@ function renderPage() {
 }
 
 function mock(runs: EvalRun[], withDetail = true) {
-  return installApi(({ url }) => {
+  return installApi(({ url, method }) => {
     const path = urlPath(url);
     if (path === "/api/v1/auth/me") return json(ME);
+    if (path === "/api/v1/eval/runs" && method === "POST") return json(run(), 202);
     if (path === "/api/v1/eval/runs") return json({ items: runs });
     if (path === "/api/v1/eval/runs/run-1" && withDetail) return json(detail());
     return undefined;
@@ -93,15 +94,21 @@ describe("Evaluación", () => {
     expect(screen.getByText(/clinic-mail eval/)).toBeInTheDocument();
   });
 
-  it("disables the run button and explains why with a tooltip", async () => {
-    mock([]);
+  it("starts a run from the enabled admin button and confirms it", async () => {
+    const calls = mock([]);
     renderPage();
+    await screen.findByText("Todavía no hay evaluaciones");
     const button = await screen.findByRole("button", { name: "Ejecutar evaluación" });
-    expect(button).toBeDisabled();
-    await userEvent.hover(button);
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
     expect(
-      await screen.findByText("Disponible tras ejecutar `clinic-mail eval`"),
+      await screen.findByText("Evaluación iniciada; los resultados aparecerán al terminar."),
     ).toBeInTheDocument();
+    expect(
+      calls.some(
+        (call) => call.method === "POST" && urlPath(call.url) === "/api/v1/eval/runs",
+      ),
+    ).toBe(true);
   });
 
   it("shows the admin-only tooltip for non-admin operators", async () => {

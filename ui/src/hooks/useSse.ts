@@ -39,7 +39,7 @@ export function useSse(enabled = true): void {
       "model.status": () => invalidate([["status"]]),
       "mailbox.status": () => invalidate([["status"]]),
       "audit.appended": () => invalidate([["audit"]]),
-      "eval.progress": () => invalidate([["eval", "runs"]]),
+      "eval.progress": () => invalidate([["eval", "runs"], ["eval", "run"]]),
     };
 
     const listeners: Array<[string, EventListener]> = [];

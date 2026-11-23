@@ -646,6 +646,8 @@ export const es = {
     run: "Ejecutar evaluación",
     runDisabled: "Disponible tras ejecutar `clinic-mail eval`",
     runAdminOnly: "Solo el administrador puede ejecutar evaluaciones",
+    runStarted: "Evaluación iniciada; los resultados aparecerán al terminar.",
+    runError: "No se pudo iniciar la evaluación.",
     download: "Descargar reporte",
     emptyTitle: "Todavía no hay evaluaciones",
     emptyText:

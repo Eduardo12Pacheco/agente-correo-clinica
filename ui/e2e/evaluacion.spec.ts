@@ -5,21 +5,22 @@ import {
   test,
 } from "./fixtures";
 
-test("Evaluación shows the empty state and the disabled run button with a tooltip", async ({
-  page,
-}) => {
+test("Evaluación starts a fake-model run and shows the 60 scenarios", async ({ page }) => {
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, "admin");
   await page.goto("/evaluacion");
 
   await expect(page.getByText("Todavía no hay evaluaciones")).toBeVisible();
   const run = page.getByRole("button", { name: "Ejecutar evaluación" });
-  await expect(run).toBeDisabled();
-  const trigger = page.getByTitle("Disponible tras ejecutar `clinic-mail eval`");
-  await expect(trigger).toBeVisible();
-  await trigger.hover();
-  await expect(page.getByText("Disponible tras ejecutar `clinic-mail eval`").first()).toBeVisible();
+  await expect(run).toBeEnabled();
   await expectNoSeriousViolations(page);
+  await run.click();
+
+  await expect(page.getByText("SC-001").first()).toBeVisible({ timeout: 240_000 });
+  await expect(page.getByText("SC-060").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Tasa de éxito").first()).toBeVisible();
+  await expect(page.getByText("Todavía no hay evaluaciones")).toHaveCount(0);
 
   await page.setViewportSize({ width: 1280, height: 800 });
   const overflow = await page.evaluate(

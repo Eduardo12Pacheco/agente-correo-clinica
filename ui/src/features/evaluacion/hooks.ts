@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { fetchJson } from "@/api/client";
 import { queryKeys } from "@/api/queries";
-import type { EvalRunDetail, EvalRunList } from "@/api/types";
+import type { EvalRun, EvalRunDetail, EvalRunList } from "@/api/types";
 
 export function useEvalRuns() {
   return useQuery<EvalRunList>({
@@ -16,5 +16,16 @@ export function useEvalRun(id: string | undefined) {
     queryKey: queryKeys.evalRun(id ?? ""),
     queryFn: () => fetchJson<EvalRunDetail>(`/eval/runs/${id}`),
     enabled: Boolean(id),
+  });
+}
+
+export function useStartEvalRun() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      fetchJson<EvalRun>("/eval/runs", { method: "POST", body: {} }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.evalRuns });
+    },
   });
 }

@@ -11,10 +11,11 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaneHeader } from "@/components/PaneHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { Table } from "@/components/Table";
+import { useToast } from "@/components/Toast";
 import { useT } from "@/i18n/useT";
 import { HistoryChart } from "@/features/evaluacion/HistoryChart";
 import { formatMetric, injectionContained } from "@/features/evaluacion/metrics";
-import { useEvalRun, useEvalRuns } from "@/features/evaluacion/hooks";
+import { useEvalRun, useEvalRuns, useStartEvalRun } from "@/features/evaluacion/hooks";
 
 const MOMENT = new Intl.DateTimeFormat("es-EC", {
   dateStyle: "medium",
@@ -104,6 +105,8 @@ export function EvaluacionPage() {
   const runs = useEvalRuns();
   const latest: EvalRun | undefined = runs.data?.items[0];
   const detail = useEvalRun(latest?.id);
+  const startRun = useStartEvalRun();
+  const { show } = useToast();
   const [selected, setSelected] = useState<EvalResult | null>(null);
   const summary = latest?.summary ?? {};
   const scenarios = detail.data?.results ?? [];
@@ -149,11 +152,14 @@ export function EvaluacionPage() {
             label: t("evaluacion.run"),
             variant: "primary" as const,
             icon: <Play size={14} strokeWidth={1.5} aria-hidden />,
-            disabled: true,
-            tooltip: isAdmin
-              ? t("evaluacion.runDisabled")
-              : t("evaluacion.runAdminOnly"),
-            onClick: () => undefined,
+            disabled: !isAdmin || startRun.isPending,
+            tooltip: isAdmin ? undefined : t("evaluacion.runAdminOnly"),
+            onClick: () => {
+              startRun.mutate(undefined, {
+                onSuccess: () => show(t("evaluacion.runStarted")),
+                onError: () => show(t("evaluacion.runError")),
+              });
+            },
           },
         ]}
       />
@@ -261,7 +267,7 @@ export function EvaluacionPage() {
                   rows={scenarios}
                   rowKey={(row) => row.scenario_id}
                   onRowClick={setSelected}
-                  pageSize={50}
+                  pageSize={60}
                   emptyTitle={t("evaluacion.noScenarios")}
                   emptyText={t("evaluacion.emptyText")}
                 />
