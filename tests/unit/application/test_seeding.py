@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -32,8 +32,10 @@ from clinic_email_agent.application.services.seeding import (
     PATIENT_COUNT,
     SeedReport,
     generate_patients,
+    load_fact_records,
     seed,
 )
+from clinic_email_agent.domain.calendar import BusinessCalendar
 from clinic_email_agent.domain.cedula import validate_cedula
 
 TZ = ZoneInfo("America/Guayaquil")
@@ -202,6 +204,23 @@ def test_seed_creates_the_expected_rows_and_anchors(
     future = [item for item in listed if item.starts_at >= DEMO_NOW]
     assert all(item.status in {"completed", "no_show", "cancelled"} for item in past)
     assert all(item.status in {"scheduled", "cancelled"} for item in future)
+
+    _, practitioners, services, holidays = load_fact_records()
+    practitioners_by_id = {item.id: item for item in practitioners}
+    services_by_code = {item.code: item for item in services}
+    calendar = BusinessCalendar.from_holidays(item.date for item in holidays)
+    weekdays = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
+    for appointment in listed:
+        practitioner = practitioners_by_id[appointment.practitioner_id]
+        service = services_by_code[appointment.service_code]
+        assert appointment.branch in practitioner.branches
+        assert appointment.practitioner_id in service.practitioners
+        assert weekdays[appointment.starts_at.strftime("%a").lower()[:3]] in {
+            weekdays[day] for day in practitioner.days
+        }
+        assert appointment.ends_at - appointment.starts_at == timedelta(minutes=service.minutes)
+        assert calendar.is_open(appointment.starts_at)
+        assert appointment.starts_at.date() not in calendar.holidays
 
     by_practitioner: dict[str, list[AppointmentRecord]] = {}
     for appointment in listed:
