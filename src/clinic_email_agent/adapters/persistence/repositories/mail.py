@@ -187,14 +187,19 @@ class SqlMessageRepo:
             )
             return _message(row) if row is not None else None
 
-    def by_uid(self, account_id: str, uid: int) -> MessageRecord | None:
+    def by_uid(
+        self, account_id: str, uid: int, *, folder: str | None = None
+    ) -> MessageRecord | None:
         with self._sessions() as session:
-            row = session.scalar(
-                select(MailMessageRow).where(
-                    MailMessageRow.account_id == account_id,
-                    MailMessageRow.uid == uid,
-                )
+            statement = select(MailMessageRow).where(
+                MailMessageRow.account_id == account_id,
+                MailMessageRow.uid == uid,
             )
+            if folder is not None:
+                row = session.scalar(statement.where(MailMessageRow.folder == folder))
+                if row is not None:
+                    return _message(row)
+            row = session.scalar(statement.order_by(MailMessageRow.received_at.desc()))
             return _message(row) if row is not None else None
 
     def list_folder(
@@ -215,9 +220,7 @@ class SqlMessageRepo:
             )
             if since is not None:
                 statement = statement.where(MailMessageRow.received_at >= since)
-            rows = session.scalars(
-                statement.order_by(MailMessageRow.uid).limit(limit)
-            ).all()
+            rows = session.scalars(statement.order_by(MailMessageRow.uid).limit(limit)).all()
             return [_message(row) for row in rows]
 
     def set_flags(self, message_id: str, flags: list[str]) -> None:

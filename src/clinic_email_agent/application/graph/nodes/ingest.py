@@ -48,7 +48,16 @@ def make(deps: GraphDeps) -> NodeFn:
         if message_id:
             existing = deps.messages.by_message_id_header(message_id)
             if existing is not None and existing.status != "failed":
-                return {"duplicate": True, "outcome": {"status": "duplicate"}}
+                already_processed = deps.messages.is_processed(account, f"raw:{digest}")
+                if existing.status != "received" or already_processed:
+                    return {"duplicate": True, "outcome": {"status": "duplicate"}}
+                # A mailbox delivery already stored the row: reuse it so the
+                # simulator and the ingestion service share one message record.
+                return {
+                    "message_id": existing.id,
+                    "duplicate": False,
+                    "received_at": deps.clock.now().isoformat(),
+                }
             if existing is not None:
                 return {
                     "message_id": existing.id,

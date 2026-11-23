@@ -63,7 +63,7 @@ def test_deliver_persists_a_uid_that_survives_a_new_instance(tmp_path: Path) -> 
     reopened = env.mailbox()
     fetched = reopened.fetch_new("INBOX", limit=10)
     assert [item.ref.uid for item in fetched] == [first.uid, second.uid]
-    assert env.accounts.get_sync_state("sim", "INBOX").last_uid == second.uid
+    assert env.accounts.get_sync_state("sim", "__uid__:INBOX").last_uid == second.uid
 
 
 def test_deliver_parses_headers_and_wakes_watchers(tmp_path: Path) -> None:

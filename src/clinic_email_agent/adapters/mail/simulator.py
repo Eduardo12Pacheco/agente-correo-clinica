@@ -67,13 +67,14 @@ class SimulatorSender:
         existing = self._messages.list_folder(account_id, folder, limit=10_000)
         uid = max((item.uid for item in existing), default=0) + 1
         if self._accounts is not None and self._accounts.get(account_id) is not None:
-            state = self._accounts.get_sync_state(account_id, folder)
+            key = f"__uid__:{folder}"
+            state = self._accounts.get_sync_state(account_id, key)
             self._accounts.set_sync_state(
                 SyncStateRecord(
                     account_id=account_id,
-                    folder=folder,
+                    folder=key,
                     uidvalidity=state.uidvalidity if state else 1,
-                    last_uid=uid,
+                    last_uid=max(state.last_uid if state else 0, uid),
                     updated_at=self._clock.now(),
                 )
             )
@@ -192,23 +193,17 @@ class SimulatorMailbox:
 
     # -------------------------------------------------------------- helpers
     def _allocate_uid(self, folder: str, *, current_uid: int = 0) -> int:
+        # ``mail_sync_state.last_uid`` is also the ingestion cursor, so the uid
+        # sequence lives under a separate key instead of stealing the cursor.
+        key = f"__uid__:{folder}"
         with self._uid_lock:
-            state = self._accounts.get_sync_state(self.account_id, folder)
-            if state is None:
-                existing = self._messages.list_folder(
-                    self.account_id, folder, since_uid=0, limit=10_000
-                )
-                state_uid = max((item.uid for item in existing), default=0)
-            else:
-                state_uid = state.last_uid
-            uid = max(state_uid, current_uid) + 1
-            existing_state = state
-            uidvalidity = existing_state.uidvalidity if existing_state else 1
+            state = self._accounts.get_sync_state(self.account_id, key)
+            uid = max(state.last_uid if state else 0, current_uid) + 1
             self._accounts.set_sync_state(
                 SyncStateRecord(
                     account_id=self.account_id,
-                    folder=folder,
-                    uidvalidity=uidvalidity,
+                    folder=key,
+                    uidvalidity=state.uidvalidity if state else 1,
                     last_uid=uid,
                     updated_at=self._clock.now(),
                 )
@@ -276,6 +271,18 @@ class SimulatorMailbox:
                     updated_at=self._clock.now(),
                 )
             )
+        sequence = self._accounts.get_sync_state(self.account_id, f"__uid__:{name}")
+        if sequence is None:
+            existing = self._messages.list_folder(self.account_id, name, since_uid=0, limit=10_000)
+            self._accounts.set_sync_state(
+                SyncStateRecord(
+                    account_id=self.account_id,
+                    folder=f"__uid__:{name}",
+                    uidvalidity=1,
+                    last_uid=max((item.uid for item in existing), default=0),
+                    updated_at=self._clock.now(),
+                )
+            )
 
     def fetch_new(
         self,
@@ -320,9 +327,9 @@ class SimulatorMailbox:
         flagged: bool | None = None,
         answered: bool | None = None,
     ) -> None:
-        record = self._messages.by_uid(self.account_id, ref.uid)
+        record = self._messages.by_uid(self.account_id, ref.uid, folder=ref.folder)
         if record is None:
-            raise KeyError(f"{ref.account_id}/{ref.uid}")
+            return
         flags = set(record.flags)
         for flag, value in (
             ("\\Seen", seen),
@@ -336,9 +343,16 @@ class SimulatorMailbox:
         self._messages.set_flags(record.id, sorted(flags))
 
     def move(self, ref: MessageRef, dest_folder: str) -> MessageRef:
-        record = self._messages.by_uid(self.account_id, ref.uid)
+        record = self._messages.by_uid(self.account_id, ref.uid, folder=ref.folder)
         if record is None:
-            raise KeyError(f"{ref.account_id}/{ref.uid}")
+            # The pipeline may have relocated the same row already (send_auto
+            # and the terminals own the business copy), so there is nothing to do.
+            return MessageRef(
+                account_id=self.account_id,
+                folder=dest_folder,
+                uidvalidity=1,
+                uid=ref.uid,
+            )
         if record.folder == dest_folder:
             return MessageRef(
                 account_id=self.account_id,

@@ -39,6 +39,10 @@ class ChannelDisabled(DomainError):
     """A real mail account was requested while the channel is disabled."""
 
 
+class AuthFailed(DomainError):
+    """The mail server rejected the configured credentials (D39)."""
+
+
 class LlmError(DomainError):
     """The configured chat or embedding provider failed; the message is redacted."""
 
