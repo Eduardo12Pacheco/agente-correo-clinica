@@ -27,9 +27,9 @@ from clinic_email_agent.adapters.persistence.repositories.tickets import SqlTick
 
 __all__ = [
     "SqlAccountRepo",
-    "SqlAuditRepo",
     "SqlAnalysisRepo",
     "SqlAppointmentRepo",
+    "SqlAuditRepo",
     "SqlAutoSendLogRepo",
     "SqlDraftRepo",
     "SqlEvalRepo",

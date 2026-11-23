@@ -192,6 +192,21 @@ class SqlMessageRepo:
             session.commit()
         return hashes
 
+    def count_for_patient(self, patient_id: str) -> int:
+        with self._sessions() as session:
+            patient = session.get(PatientRow, patient_id)
+            if patient is None:
+                return 0
+            address = patient.email.lower()
+            rows = session.scalars(select(MailMessageRow)).all()
+            return sum(
+                1
+                for row in rows
+                if row.from_addr.lower() == address
+                or any(item.lower() == address for item in row.to_json)
+                or any(item.lower() == address for item in row.cc_json)
+            )
+
     def raw_hashes_for_patient(self, patient_id: str) -> list[str]:
         with self._sessions() as session:
             patient = session.get(PatientRow, patient_id)

@@ -241,6 +241,17 @@ class SqlAutoSendLogRepo:
             )
             session.commit()
 
+    def count_since_any(self, kind: str, since: datetime) -> int:
+        with self._sessions() as session:
+            return int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(AutoSendLogRow)
+                    .where(AutoSendLogRow.kind == kind, AutoSendLogRow.ts >= since)
+                )
+                or 0
+            )
+
     def count_since(self, recipient_hash: str, kind: str, since: datetime) -> int:
         with self._sessions() as session:
             return int(
