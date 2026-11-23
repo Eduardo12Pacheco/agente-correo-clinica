@@ -1,0 +1,63 @@
+[importlinter]
+root_packages =
+    clinic_email_agent
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Hexagonal layers: adapters -> application -> domain
+type = layers
+layers =
+    clinic_email_agent.adapters
+    clinic_email_agent.application
+    clinic_email_agent.domain
+
+[importlinter:contract:domain-pure]
+name = Domain depends only on the standard library and pydantic
+type = forbidden
+source_modules =
+    clinic_email_agent.domain
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    starlette
+    httpx
+    typer
+    rich
+    langchain_core
+    langchain_ollama
+    langchain_openai
+    langgraph
+    imapclient
+    bs4
+    tinycss2
+    pypdf
+    yaml
+    keyring
+    structlog
+    argon2
+    alembic
+    sqlite_vec
+    platformdirs
+
+[importlinter:contract:application-ports-only]
+name = Application depends only on the domain, its ports and LangGraph
+type = forbidden
+source_modules =
+    clinic_email_agent.application
+forbidden_modules =
+    sqlalchemy
+    fastapi
+    starlette
+    httpx
+    typer
+    rich
+    imapclient
+    bs4
+    tinycss2
+    pypdf
+    keyring
+    argon2
+    alembic
+    sqlite_vec
+    langchain_ollama
+    langchain_openai

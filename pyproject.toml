@@ -1,0 +1,126 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agente-correo-clinica"
+version = "0.1.0.dev0"
+description = "Email-handling AI agent for the fictional Clinica Dental Ceibo (portfolio demo)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "Eduardo Pacheco" }]
+keywords = ["ai-agent", "langgraph", "email", "rag", "clinic"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "langgraph==1.2.24",
+  "langgraph-checkpoint-sqlite==3.1.3",
+  "langchain-core==1.8.4",
+  "langchain-ollama==1.1.0",
+  "pydantic>=2.14.4,<3",
+  "pydantic-settings>=2.16.3,<3",
+  "fastapi>=0.165.0,<1",
+  "uvicorn>=0.54.0,<1",
+  "python-multipart>=0.0.34,<1",
+  "sqlalchemy>=2.1.9,<2.2",
+  "alembic>=1.20.1,<2",
+  "typer>=0.29.2,<1",
+  "rich>=15.0.0,<16",
+  "structlog>=26.1.0,<27",
+  "platformdirs>=4.14.8,<5",
+  "httpx>=0.28.1,<1",
+  "sqlite-vec==0.1.9",
+  "argon2-cffi>=25.1.0,<26",
+  "beautifulsoup4>=4.15.0,<5",
+  "tinycss2>=1.5.1,<2",
+  "pypdf>=7.1.1,<8",
+  "imapclient>=4.3.0,<5",
+  "keyring>=25.7.0,<26",
+  "pyyaml>=6.0.4,<7",
+]
+
+[project.optional-dependencies]
+openai = ["langchain-openai==1.8.5"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "hypothesis>=6.170.17",
+  "pytest-timeout>=2.4.0",
+  "respx>=0.23.1",
+  "ruff>=0.17.6",
+  "mypy>=2.4.1",
+  "import-linter>=2.17",
+  "pip-audit>=2.10.1",
+  "reportlab>=5.1.0",
+  "types-pyyaml",
+  "types-reportlab",
+  "faker>=40.63.0",
+  "imageio-ffmpeg>=0.8.1",
+]
+packaging = [
+  "pyinstaller==6.22.3",
+  "pyinstaller-hooks-contrib>=2026.10",
+]
+
+[project.scripts]
+clinic-mail = "clinic_email_agent.adapters.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clinic_email_agent"]
+artifacts = ["src/clinic_email_agent/web/static/**"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"corpus" = "clinic_email_agent/sample_data/corpus"
+"evals" = "clinic_email_agent/sample_data/evals"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF", "S", "C4", "PT", "TID", "ASYNC", "DTZ"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004", "PLR0913"]
+"src/clinic_email_agent/adapters/cli/commands/ui.py" = ["S603", "S607"]
+"src/clinic_email_agent/adapters/mail/auth.py" = ["S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["imapclient.*", "sqlite_vec.*", "tinycss2.*", "argon2.*", "keyring.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "unit: fast pure tests",
+  "integration: tests across adapters and application services",
+  "contract: port contract tests shared by adapters",
+  "e2e: end-to-end tests that spawn processes or browsers",
+  "docker: tests that need local Docker services",
+  "slow: tests that take a long time",
+]
+addopts = "-ra -m 'not e2e and not docker'"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["clinic_email_agent"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
