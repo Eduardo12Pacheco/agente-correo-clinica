@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
 import { fetchJson } from "@/api/client";
-import { queryKeys, useMe } from "@/api/queries";
+import { queryKeys } from "@/api/queries";
 import type {
   ClinicalView,
   DraftDetail,
@@ -77,11 +77,10 @@ export function usePatient(id: string | null | undefined) {
 }
 
 export function useClinical(id: string | null | undefined, enabled: boolean) {
-  const { data: me } = useMe();
   return useQuery<ClinicalView>({
     queryKey: ["patient", id ?? "", "clinical"] as const,
     queryFn: () => fetchJson<ClinicalView>(`/patients/${id}/clinical`),
-    enabled: Boolean(id) && enabled && me?.role === "clinician",
+    enabled: Boolean(id) && enabled,
   });
 }
 

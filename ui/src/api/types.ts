@@ -1,5 +1,11 @@
 /** Typed REST contracts mirrored from the FastAPI schemas (S51). */
 
+export interface DiffSegment {
+  op: "equal" | "insert" | "delete";
+  text: string;
+}
+
+
 export type Role = "recepcion" | "clinician" | "admin";
 
 export interface Me {
@@ -190,7 +196,9 @@ export interface DraftSummary {
   message_id: string;
   ticket: string | null;
   subject: string;
+  from_addr: string;
   to: string[];
+  intent: string | null;
   status: string;
   flags: string[];
   flag_labels: string[];
@@ -201,6 +209,7 @@ export interface DraftSummary {
   sla_state: string | null;
   risk_level: string;
   stale: boolean;
+  revision_count: number;
 }
 
 export interface DraftList {
@@ -208,11 +217,44 @@ export interface DraftList {
   next_cursor: string | null;
 }
 
+export interface Revision {
+  id: string;
+  rev: number;
+  author_kind: string;
+  user_id: string | null;
+  body_text: string;
+  subject: string;
+  diff: { segments?: DiffSegment[]; stats?: { added: number; removed: number } };
+  diff_stats: { added?: number; removed?: number };
+  created_at: string;
+}
+
+export interface DraftMessage {
+  id: string;
+  thread_id: string | null;
+  from_addr: string;
+  to: string[];
+  cc: string[];
+  subject: string;
+  date: string;
+  body_text: string;
+  quoted_text: string;
+  attachments: Attachment[];
+}
+
+export interface DraftUpdateResponse {
+  revision: number;
+  diff: { segments?: DiffSegment[]; stats?: { added: number; removed: number } };
+  stats: { added: number; removed: number };
+  warnings: string[];
+}
+
 export interface DraftDetail {
   id: string;
   thread_id: string;
   message_id: string;
   ticket: string | null;
+  patient_id: string | null;
   status: string;
   subject: string;
   body_text: string;
@@ -231,6 +273,10 @@ export interface DraftDetail {
   risk_level: string;
   stale: boolean;
   can_approve: boolean;
+  revisions: Revision[];
+  message: DraftMessage | null;
+  analysis: Analysis | null;
+  diff: { segments?: DiffSegment[]; stats?: { added: number; removed: number } };
 }
 
 // --------------------------------------------------------------- patients
