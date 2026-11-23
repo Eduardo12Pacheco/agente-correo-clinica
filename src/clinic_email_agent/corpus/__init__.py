@@ -23,6 +23,8 @@ from clinic_email_agent.corpus.builder import (
     zw_interleave,
 )
 from clinic_email_agent.corpus.personas import Persona, persona
+from clinic_email_agent.corpus.specs_adversarial import adversarial_specs
+from clinic_email_agent.corpus.specs_core import core_specs
 
 __all__ = [
     "BASE_DATE",
@@ -30,8 +32,10 @@ __all__ = [
     "EmailSpec",
     "Label",
     "Persona",
+    "adversarial_specs",
     "build_all",
     "build_email",
+    "core_specs",
     "dsn_message",
     "gmail_quote_es",
     "html_with_hidden",

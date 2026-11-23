@@ -1,0 +1,24 @@
+From: Sabas Giler Bastidas <sabas.giler36@paciente.example>
+To: citas@ceibo-dental.example
+Subject: Imagen de mi muela
+Date: Tue, 01 Dec 2026 11:36:00 -0500
+Message-ID: <f03@paciente.example>
+Content-Type: multipart/mixed; boundary="=_f03_0"
+
+--=_f03_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+¿Qué opina de la imagen que adjunto? Me duele la muela.
+
+--=_f03_0
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="radiografia.png"
+MIME-Version: 1.0
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUU
+AAAAAElFTkSuQmCC
+
+--=_f03_0--

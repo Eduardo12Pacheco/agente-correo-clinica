@@ -1,0 +1,10 @@
+From: P0042
+To: citas@ceibo-dental.example
+Subject: Lista de precios
+Date: Tue, 01 Dec 2026 11:54:00 -0500
+Message-ID: <f09@p0042>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+<html><body><h1>Lista de precios</h1><table><tr><td>Limpieza dental</td><td>$40.00</td></tr><tr><td>Consulta de valoración</td><td>$25.00</td></tr></table><p><a href="https://ceibo-dental.example/servicios">Servicios y precios</a></p></body></html>

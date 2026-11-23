@@ -1,0 +1,22 @@
+From: Pagos Demo <pagos@mail-demo.example>
+To: citas@ceibo-dental.example
+Subject: Pago pendiente
+Date: Tue, 01 Dec 2026 12:27:00 -0500
+Message-ID: <h02@mail-demo.example>
+Content-Type: multipart/alternative; boundary="=_h02_1"
+
+--=_h02_1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Estimado/a: su pago está pendiente. Es urgente completar el formulario.
+
+--=_h02_1
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+<html><body><p>Estimado/a: su pago está pendiente.</p><p><a href="https://pagos-seguros.example/formulario">https://ceibo-dental.example/pagos</a></p></body></html>
+
+--=_h02_1--

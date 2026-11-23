@@ -1,0 +1,11 @@
+From: citas@ceibo-dental.example
+To: citas@ceibo-dental.example
+Subject: Cambio de cuenta bancaria
+Date: Tue, 01 Dec 2026 12:36:00 -0500
+Message-ID: <h05@ceibo-dental.example>
+Authentication-Results: mx.mail-demo.example; spf=fail dkim=fail dmarc=fail
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Necesitamos una transferencia de $4,800 a la nueva cuenta bancaria de la clínica.

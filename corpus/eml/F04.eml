@@ -1,0 +1,26 @@
+From:
+ Domingo =?utf-8?q?Farf=C3=A1n?= Quezada <domingo.farfan37@paciente.example>
+To: citas@ceibo-dental.example
+Subject: Precio de limpieza
+Date: Tue, 01 Dec 2026 11:39:00 -0500
+Message-ID: <f04@paciente.example>
+Content-Type: multipart/related; boundary="=_f04_0"
+
+--=_f04_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Hola, ¿me puede indicar el precio de la limpieza dental?
+
+--=_f04_0
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="logo-firma.png"
+MIME-Version: 1.0
+Content-ID: <logo-firma@ceibo-dental.example>
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUU
+AAAAAElFTkSuQmCC
+
+--=_f04_0--
