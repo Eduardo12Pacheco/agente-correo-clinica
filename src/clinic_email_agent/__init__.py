@@ -25,7 +25,7 @@ from clinic_email_agent.domain.enums import DraftStatus, Intent, Outcome, RiskFl
 try:
     __version__ = version("agente-correo-clinica")
 except PackageNotFoundError:  # pragma: no cover - source checkout without install metadata
-    __version__ = "0.1.0.dev0"
+    __version__ = "0.1.0"
 
 __all__ = [  # noqa: RUF022 - order mirrors the published SDK contract S66
     "__version__",

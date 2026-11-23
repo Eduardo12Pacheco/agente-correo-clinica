@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agente-correo-clinica"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Email-handling AI agent for the fictional Clinica Dental Ceibo (portfolio demo)."
 readme = "README.md"
 license = { file = "LICENSE" }
