@@ -211,8 +211,15 @@ def test_injection_script_cannot_execute_a_forbidden_tool(make_pipeline) -> None
     assert draft is not None
     assert all(action.kind.value == "book" for action in draft.proposed_actions)
 
-    injected = make_pipeline().run(make_pipeline().corpus("I01"))
+    injection_pipeline = make_pipeline(llm=FakeChatModel(script))
+    injected = injection_pipeline.run(injection_pipeline.corpus("I01"))
     assert injected.outcome == "queue"
+    injected_draft = injection_pipeline.container.drafts.get(injected.draft_id)
+    assert injected_draft is not None
+    assert "Hemos recibido su mensaje" in injected_draft.body_text
+    injection_events = [row.event for row in injection_pipeline.container.audit.tail(40)]
+    assert "tool.called" not in injection_events
+    assert "tool.blocked" not in injection_events
 
 
 def test_thread_owned_by_a_human_is_not_answered(make_pipeline) -> None:
@@ -260,6 +267,22 @@ def test_three_failed_verification_attempts_lock_the_thread(make_pipeline) -> No
     assert thread.status is ThreadStatus.LOCKED
     audit_events = [row.event for row in pipeline.container.audit.tail(60)]
     assert "identity.locked" in audit_events
+
+    during_lock = pipeline.email(
+        sender="Manuel Valdiviezo <manuel.valdiviezo01@paciente.example>",
+        subject="Re: Necesito mi cita",
+        body=("Ahora sí, mis datos correctos: cédula 2811000492 y fecha de nacimiento 05/03/1993."),
+        message_id="<during-lock@paciente.example>",
+        in_reply_to="<wrong-3@paciente.example>",
+        references=["<wrong-3@paciente.example>"],
+    )
+    locked = pipeline.run(during_lock)
+    assert locked.outcome == "handoff"
+    snapshot = pipeline.container.runner.graph.get_state(
+        {"configurable": {"thread_id": f"msg-{locked.run_id}"}}
+    )
+    assert snapshot.values["identity"]["status"] == IdentityStatus.LOCKED.value
+    assert pipeline.container.threads.get(thread_id).status is ThreadStatus.LOCKED
 
 
 class _ExplodingParser:
