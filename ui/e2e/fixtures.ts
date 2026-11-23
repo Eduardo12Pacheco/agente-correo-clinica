@@ -1,0 +1,143 @@
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ChildProcess } from "node:child_process";
+
+import { expect, test as base } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const PORT = 23090;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+export const E2E_PASSWORD = "e2e-demo-password-123";
+
+interface ServerHandle {
+  home: string;
+  process: ChildProcess;
+}
+
+async function waitForReady(timeoutMs = 90_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastError = "";
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${BASE_URL}/api/v1/ready`);
+      if (response.ok) {
+        return;
+      }
+      lastError = `${response.status} ${await response.text()}`;
+    } catch (error) {
+      lastError = String(error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  throw new Error(`Server did not become ready: ${lastError}`);
+}
+
+async function startServer(): Promise<ServerHandle> {
+  const home = mkdtempSync(join(tmpdir(), "clinic-mail-e2e-"));
+  const env = {
+    ...process.env,
+    CLINIC_HOME: home,
+    CLINIC_ADMIN_PASSWORD: E2E_PASSWORD,
+    CLINIC_EMBED_PROVIDER: "fake",
+    E2E_PASSWORD,
+  };
+  const seed = spawnSync(
+    "uv",
+    ["run", "clinic-mail", "seed", "--demo-users", "--password-env", "E2E_PASSWORD"],
+    { cwd: REPO_ROOT, env, encoding: "utf8", timeout: 180_000 },
+  );
+  if (seed.status !== 0) {
+    throw new Error(`seed failed (${seed.status}): ${seed.stderr || seed.stdout}`);
+  }
+
+  const child = spawn("uv", ["run", "clinic-mail", "serve", "--port", String(PORT), "--model", "fake"], {
+    cwd: REPO_ROOT,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+  let output = "";
+  child.stdout?.on("data", (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  child.stderr?.on("data", (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  try {
+    await waitForReady();
+  } catch (error) {
+    await stopServer({ home, process: child });
+    throw new Error(`${String(error)}\n--- server output ---\n${output}`, { cause: error });
+  }
+  return { home, process: child };
+}
+
+async function stopServer(server: ServerHandle): Promise<void> {
+  const { process: child, home } = server;
+  if (child.pid && !child.killed) {
+    try {
+      process.kill(-child.pid, "SIGTERM");
+    } catch {
+      child.kill("SIGTERM");
+    }
+    await Promise.race([
+      new Promise((resolve) => child.once("exit", resolve)),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]);
+    if (child.exitCode === null) {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    }
+  }
+  rmSync(home, { recursive: true, force: true });
+}
+
+export const test = base.extend<object, { freshServer: ServerHandle }>({
+  // One server per spec file (Playwright worker) with a fresh seeded CLINIC_HOME.
+  freshServer: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      const server = await startServer();
+      try {
+        await use(server);
+      } finally {
+        await stopServer(server);
+      }
+    },
+    { scope: "worker", auto: true },
+  ],
+});
+
+export { expect };
+
+export async function login(page: Page, username = "recepcion"): Promise<void> {
+  await page.goto("/login");
+  await page.getByLabel("Usuario").fill(username);
+  await page.getByLabel("Contraseña").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await expect(page).toHaveURL(/\/bandeja$/);
+}
+
+export async function expectNoSeriousViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  const serious = results.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    serious.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      nodes: violation.nodes.map((node) => ({ target: node.target, summary: node.failureSummary, html: node.html, data: node.any.map((check) => check.data) })),
+    })),
+  ).toEqual([]);
+}
