@@ -9,7 +9,7 @@ import { expect, test as base } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+export const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PORT = 23090;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 export const E2E_PASSWORD = "e2e-demo-password-123";
@@ -44,6 +44,7 @@ async function startServer(): Promise<ServerHandle> {
     CLINIC_HOME: home,
     CLINIC_ADMIN_PASSWORD: E2E_PASSWORD,
     CLINIC_EMBED_PROVIDER: "fake",
+    PYTHON_KEYRING_BACKEND: "keyring.backends.fail.Keyring",
     E2E_PASSWORD,
   };
   const seed = spawnSync(
