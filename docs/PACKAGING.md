@@ -56,15 +56,16 @@ real con `curl` a `/api/v1/health` y `/`. Windows usa el gemelo
 Archivos de release: `clinic-mail-<ver>-windows-x64.zip`,
 `clinic-mail-<ver>-linux-x64.tar.gz`, `clinic-mail-<ver>-macos-arm64.tar.gz`.
 
-**Estado de verificación (2026-11-23):** Linux x64 construido y verificado
-localmente con el humo completo (152 MB de bundle, 64 MB el `.tar.gz`); los
-bundles de Windows x64 y macOS arm64 quedan `unverified (no runner)` porque los
-runners de GitHub están bloqueados por la facturación de la cuenta. La matriz de
-CI los reconstruye y ejecuta el humo en cuanto la cuenta vuelva a estar
-operativa. El humo de un escenario usa `--no-gate` a propósito: las puertas de
-D43 exigen el conjunto completo de 60 escenarios y ≥ 8 auto-envíos, por lo que
-ejecutar `--only SC-001` con puertas fallaría por diseño; el humo comprueba que
-el escenario empaquetado se ejecuta (`1/1`) y que los datos están presentes.
+**Estado de verificación (2026-11-23, T24):** Linux x64 se reconstruyó desde un
+clon limpio en la versión `0.1.0` y volvió a pasar el humo completo (152 MB de
+bundle, 64 MB el `.tar.gz`); `version` imprime `clinic-mail 0.1.0`. Los bundles
+de Windows x64 y macOS arm64 quedan `unverified (no runner)` porque los runners
+de GitHub están bloqueados por la facturación de la cuenta. La matriz de CI los
+reconstruye y ejecuta el humo en cuanto la cuenta vuelva a estar operativa. El
+humo de un escenario usa `--no-gate` a propósito: las puertas de D43 exigen el
+conjunto completo de 60 escenarios y ≥ 8 auto-envíos, por lo que ejecutar
+`--only SC-001` con puertas fallaría por diseño; el humo comprueba que el
+escenario empaquetado se ejecuta (`1/1`) y que los datos están presentes.
 
 ## 3. Instaladores
 
@@ -88,6 +89,14 @@ el instalador nunca pregunta.
 `scripts/serve_release_dir.py --directory <dir> --port 23092` sirve un
 directorio local para probar el instalador sin red; es el mismo mecanismo que
 usa `tests/e2e/test_installer_local.py`.
+
+**Verificación T24 (2026-11-23):** desde un clon limpio y con un `HOME`
+temporal, `install.sh --check` pasó, la instalación real de
+`clinic-mail-0.1.0-linux-x64.tar.gz` desde el servidor local dejó el lanzador en
+`clinic-mail 0.1.0`, la segunda ejecución respondió `already installed` y
+`--uninstall` eliminó lanzador y directorio. Los permisos de ejecución de
+`packaging/install.sh` y `scripts/smoke_bundle.sh` se corrigieron para que las
+órdenes de esta guía funcionen en un clon recién descargado.
 
 ### Windows
 
@@ -156,13 +165,19 @@ gh workflow view release.yml
 gh workflow run release.yml -f tag=v0.1.0 -f dry_run=true
 ```
 
-**Estado de CI (2026-11-23):** el run 45147997551 falló en 2–5 s con todos los
-jobs en 0 pasos y la anotación de GitHub «The job was not started because recent
-account payments have failed or your spending limit needs to be increased».
-`CI blocked by billing; verified locally`: lint, tipos, tests, UI, evaluación,
-seguridad, Docker y el bundle de Linux se ejecutaron a mano con los resultados
-del Log de T22. No se creó tag ni release. `PENDING (external): CI green on
-windows-x64 / macos-arm64 bundles and installers (no runner)`.
+**Estado de CI (2026-11-23, T24):** el run 45154431035 (push de
+`chore(release): prepare v0.1.0`) volvió a fallar en 13 s con los once jobs en 0
+pasos y la anotación de GitHub «The job was not started because recent account
+payments have failed or your spending limit needs to be increased». Los runs
+anteriores 45147997551 y 45152124358 muestran el mismo bloqueo.
+`CI blocked by billing; verified locally`: lint, tipos, tests en Linux, UI
+(vitest y Playwright), evaluación, seguridad, Docker/GreenMail, rueda, bundle
+Linux, instalador y Compose se ejecutaron a mano desde un clon limpio con los
+resultados del Log de T24. La versión `0.1.0` y el `CHANGELOG.md` están
+preparados, pero **no se creó el tag ni la release**.
+`PENDING (external): CI green on all three OS + tag v0.1.0 + nine release
+assets` (incluye los bundles de Windows x64 y macOS arm64, no verificables sin
+runner).
 
 ## 6. Verificación local reproducible
 
