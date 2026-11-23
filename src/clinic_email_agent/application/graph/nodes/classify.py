@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import Any
 
 from clinic_email_agent.application.graph.deps import GraphDeps
@@ -16,6 +16,7 @@ from clinic_email_agent.application.graph.traced import NodeFn
 from clinic_email_agent.application.ports.llm import ChatMessage
 from clinic_email_agent.application.prompts.es import system_prompt, untrusted_block
 from clinic_email_agent.domain.clock import ensure_aware
+from clinic_email_agent.domain.dates_es import parse_dates_es
 from clinic_email_agent.domain.enums import (
     Intent,
     Language,
@@ -141,6 +142,18 @@ def make(deps: GraphDeps) -> NodeFn:  # noqa: PLR0915 - one explicit branch per 
         medical = detect_medical_advice(text)
         if medical is not None:
             new_flags = list(dict.fromkeys([*new_flags, RiskFlag.MEDICAL_ADVICE_REQUEST.value]))
+
+        if label in {Intent.CANCELAR, Intent.REPROGRAMAR}:
+            now = deps.clock.now()
+            for parsed_date in parse_dates_es(text, now):
+                when = datetime.combine(
+                    parsed_date.date,
+                    parsed_date.time or time(0, 0),
+                    tzinfo=now.tzinfo,
+                )
+                if timedelta(0) <= when - now <= timedelta(hours=24):
+                    new_flags = list(dict.fromkeys([*new_flags, RiskFlag.HIGH_RISK_ACTION.value]))
+                    break
 
         personal_flow = personal or label in _PERSONAL_INTENTS
         if (

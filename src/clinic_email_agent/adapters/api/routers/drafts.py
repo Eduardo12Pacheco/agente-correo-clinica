@@ -83,9 +83,27 @@ def _message(container: Container, draft: DraftRecord) -> MessageRecord | None:
     return container.messages.by_id(draft.message_id)
 
 
+def _reply_recipients(message: MessageRecord | None) -> list[str]:
+    """A reply goes to the inbound sender, not to the clinic mailbox."""
+    if message is None:
+        return []
+    if message.direction == "in":
+        return [message.from_addr] if message.from_addr else []
+    return list(message.to)
+
+
+def _reply_cc(message: MessageRecord | None) -> list[str]:
+    """Replies do not keep the clinic mailbox in Cc."""
+    if message is None or message.direction == "in":
+        return []
+    return list(message.cc)
+
+
 def _summary(container: Container, draft: DraftRecord) -> DraftSummary:
     message = _message(container, draft)
     ticket = ticket_for_message(container, message)
+    analysis = analysis_for(container, draft.message_id)
+    revisions = container.drafts.revisions(draft.id)
     now = container.clock.now()
     return DraftSummary(
         id=draft.id,
@@ -93,7 +111,9 @@ def _summary(container: Container, draft: DraftRecord) -> DraftSummary:
         message_id=draft.message_id,
         ticket=ticket.number if ticket is not None else None,
         subject=draft.subject,
-        to=list(message.to) if message is not None else [],
+        from_addr=message.from_addr if message is not None else "",
+        to=_reply_recipients(message),
+        intent=analysis.intent if analysis is not None else None,
         status=draft.status.value,
         flags=[flag.value for flag in draft.flags],
         flag_labels=[RISK_LABELS_ES.get(flag, flag.value) for flag in draft.flags],
@@ -104,6 +124,7 @@ def _summary(container: Container, draft: DraftRecord) -> DraftSummary:
         sla_state=ticket.sla_state.value if ticket is not None else None,
         risk_level=risk_level(list(draft.flags)),
         stale=is_stale(draft.created_at, now, status=draft.status),
+        revision_count=revisions[-1].rev if revisions else 0,
     )
 
 
@@ -128,16 +149,18 @@ def _detail(container: Container, draft: DraftRecord) -> DraftDetail:
     analysis = analysis_for(container, draft.message_id)
     revisions = container.drafts.revisions(draft.id)
     latest_diff = revisions[-1].diff if revisions else {}
+    thread = container.threads.get(draft.thread_id)
     return DraftDetail(
         id=draft.id,
         thread_id=draft.thread_id,
         message_id=draft.message_id,
         ticket=summary.ticket,
+        patient_id=thread.patient_id if thread is not None else None,
         status=draft.status.value,
         subject=draft.subject,
         body_text=draft.body_text,
-        recipients=list(message.to) if message is not None else [],
-        cc=list(message.cc) if message is not None else [],
+        recipients=_reply_recipients(message),
+        cc=_reply_cc(message),
         in_reply_to=message.in_reply_to if message is not None else None,
         references=list(message.references) if message is not None else [],
         flags=summary.flags,

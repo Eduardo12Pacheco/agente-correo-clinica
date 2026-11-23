@@ -56,6 +56,7 @@ def list_threads(
     folder: str | None = None,
     status_filter: str | None = Query(default=None, alias="status"),
     q: str | None = None,
+    patient_id: str | None = None,
     cursor: str | None = None,
     limit: int = Query(default=50, ge=1, le=200),
     container: Container = Depends(get_container),
@@ -80,6 +81,8 @@ def list_threads(
     wanted_folder = normalise_folder(folder)
     term = (q or "").strip().casefold()
     summaries = [thread_summary(container, thread) for thread in threads]
+    if patient_id:
+        summaries = [item for item in summaries if item.patient_id == patient_id]
     if (folder or "").strip().lower() in {"cerrados", "closed"}:
         wanted_folder = None
         summaries = [item for item in summaries if item.status == ThreadStatus.CLOSED.value]

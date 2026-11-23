@@ -199,7 +199,9 @@ class DraftSummary(ApiModel):
     message_id: str
     ticket: str | None = None
     subject: str = Field(json_schema_extra=_cls("P1"))
+    from_addr: str = Field(default="", json_schema_extra=_cls("P1"))
     to: list[str] = Field(default_factory=list, json_schema_extra=_cls("P1"))
+    intent: str | None = None
     status: str
     flags: list[str] = Field(default_factory=list)
     flag_labels: list[str] = Field(default_factory=list)
@@ -210,6 +212,7 @@ class DraftSummary(ApiModel):
     sla_state: str | None = None
     risk_level: str = "low"
     stale: bool = False
+    revision_count: int = 0
 
 
 class DraftList(ApiModel):
@@ -235,6 +238,7 @@ class DraftDetail(ApiModel):
     thread_id: str
     message_id: str
     ticket: str | None = None
+    patient_id: str | None = None
     status: str
     subject: str = Field(json_schema_extra=_cls("P1"))
     body_text: str = Field(json_schema_extra=_cls("P2"))

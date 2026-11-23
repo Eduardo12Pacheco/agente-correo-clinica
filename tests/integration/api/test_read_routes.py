@@ -311,3 +311,55 @@ def test_message_banners_for_phishing_and_injection(logged) -> None:
         item for item in detail["messages"] if item["id"] == injected_sent["message_id"]
     )
     assert any(banner["kind"] == "injection" for banner in injected_message["banners"])
+
+
+def test_draft_summary_exposes_queue_columns_and_operator_revisions(logged) -> None:
+    sent = _send_fixture(logged, "B01")
+    draft = _wait_draft(logged, sent["message_id"])
+
+    def summary() -> dict[str, Any]:
+        items = logged.client.get("/api/v1/drafts", params={"status": "pending"}).json()["items"]
+        return next(item for item in items if item["id"] == draft["id"])
+
+    row = summary()
+    assert row["from_addr"]
+    assert row["intent"] == "agendar"
+    assert row["revision_count"] == 0
+
+    detail = logged.client.get(f"/api/v1/drafts/{draft['id']}").json()
+    assert detail["patient_id"] == "P0007"
+    patient = logged.container.patients.by_id("P0007")
+    assert patient is not None
+    assert detail["recipients"] == [patient.email]
+
+    saved = logged.client.put(
+        f"/api/v1/drafts/{draft['id']}",
+        json={"body_text": detail["body_text"] + " Gracias por su mensaje."},
+        headers=logged.csrf(),
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["revision"] == 1
+    assert summary()["revision_count"] == 1
+
+
+def test_threads_filter_by_patient_id(logged) -> None:
+    sent = _send_fixture(logged, "B01")
+    draft = _wait_draft(logged, sent["message_id"])
+
+    linked = logged.client.get("/api/v1/threads", params={"patient_id": "P0007"})
+    assert linked.status_code == 200, linked.text
+    items = linked.json()["items"]
+    assert any(item["id"] == draft["thread_id"] for item in items)
+    assert all(item["patient_id"] == "P0007" for item in items)
+
+    empty = logged.client.get("/api/v1/threads", params={"patient_id": "P9999"})
+    assert empty.status_code == 200
+    assert empty.json()["items"] == []
+
+
+def test_cancellation_within_24h_is_flagged_high_risk(logged) -> None:
+    sent = _send_fixture(logged, "B07")
+    draft = _wait_draft(logged, sent["message_id"])
+    detail = logged.client.get(f"/api/v1/drafts/{draft['id']}").json()
+    assert "high_risk_action" in detail["flags"]
+    assert detail["risk_level"] == "high"
