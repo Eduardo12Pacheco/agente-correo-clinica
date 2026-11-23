@@ -22,8 +22,14 @@ export function useSse(enabled = true): void {
     };
 
     const handlers: Record<string, () => void> = {
+      "pipeline.step": () => undefined,
+      "pipeline.finished": () =>
+        invalidate([["simulador", "mailbox"], ["threads"], ["drafts"], ["status"]]),
+      "mail.auto_sent": () =>
+        invalidate([["simulador", "mailbox"], ["threads"], ["status"]]),
       "mail.received": () => invalidate([["threads"], ["status"]]),
       "thread.updated": () => invalidate([["threads"], ["thread"]]),
+      "policy.decided": () => invalidate([["threads"], ["drafts"], ["status"]]),
       "draft.created": () => invalidate([["drafts"], ["status"], ["threads"]]),
       "draft.updated": () => invalidate([["drafts"], ["draft"]]),
       "draft.sent": () => invalidate([["drafts"], ["threads"], ["status"]]),
@@ -38,7 +44,19 @@ export function useSse(enabled = true): void {
 
     const listeners: Array<[string, EventListener]> = [];
     for (const [type, handler] of Object.entries(handlers)) {
-      const listener: EventListener = () => handler();
+      const listener: EventListener = (event: Event) => {
+        handler();
+        let data: Record<string, unknown> = {};
+        const payload = (event as MessageEvent).data;
+        if (typeof payload === "string" && payload.length > 0) {
+          try {
+            data = JSON.parse(payload) as Record<string, unknown>;
+          } catch {
+            data = {};
+          }
+        }
+        window.dispatchEvent(new CustomEvent("clinic:sse", { detail: { type, data } }));
+      };
       source.addEventListener(type, listener);
       listeners.push([type, listener]);
     }

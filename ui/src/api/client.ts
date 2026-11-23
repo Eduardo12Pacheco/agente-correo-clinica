@@ -98,3 +98,20 @@ export async function me(): Promise<Me> {
   setCsrfToken(result.csrf_token);
   return result;
 }
+
+/** Fetch a plain-text endpoint (message source) with the session cookie. */
+export async function fetchText(path: string): Promise<string> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: "GET",
+    headers: { Accept: "text/plain" },
+    credentials: "same-origin",
+  });
+  if (response.status === 401) {
+    emitAuthExpired();
+    throw new ApiError(401, await parseProblem(response));
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, await parseProblem(response));
+  }
+  return response.text();
+}

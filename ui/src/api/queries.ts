@@ -6,7 +6,7 @@ import type { Me, Status } from "@/api/types";
 export const queryKeys = {
   me: ["me"] as const,
   status: ["status"] as const,
-  threads: (filters: Record<string, unknown> = {}) => ["threads", filters] as const,
+  threads: (filters: object = {}) => ["threads", filters] as const,
   thread: (id: string) => ["thread", id] as const,
   drafts: (filters: Record<string, unknown> = {}) => ["drafts", filters] as const,
   draft: (id: string) => ["draft", id] as const,
