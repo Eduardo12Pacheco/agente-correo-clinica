@@ -82,6 +82,14 @@ class HandleResult(BaseModel):
     outcome: str = ""
     draft_id: str | None = None
     interrupted: bool = False
+    subject: str = ""
+    from_addr: str = ""
+    category: str = ""
+    intent: str = ""
+    language: str = ""
+    confidence: float = 0.0
+    flags: list[str] = Field(default_factory=list)
+    sla_due_at: str | None = None
     events: list[AgentEvent] = Field(default_factory=list)
 
 
@@ -93,6 +101,7 @@ class DraftView(BaseModel):
     id: str
     thread_id: str
     ticket_id: str | None = None
+    ticket_number: str | None = None
     message_id: str
     status: DraftStatus
     subject: str = ""
@@ -103,10 +112,11 @@ class DraftView(BaseModel):
     proposed_actions: list[dict[str, Any]] = Field(default_factory=list)
     policy: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+    sla_due_at: datetime | None = None
     stale: bool = False
 
 
-def _draft_view(record: Any, *, now: datetime) -> DraftView:
+def _draft_view(record: Any, *, now: datetime, ticket: Any | None = None) -> DraftView:
     created = ensure_aware(record.created_at)
     stale = (
         record.status is DraftStatus.PENDING
@@ -116,6 +126,7 @@ def _draft_view(record: Any, *, now: datetime) -> DraftView:
         id=record.id,
         thread_id=record.thread_id,
         ticket_id=record.ticket_id,
+        ticket_number=ticket.number if ticket is not None else None,
         message_id=record.message_id,
         status=record.status,
         subject=record.subject,
@@ -126,6 +137,9 @@ def _draft_view(record: Any, *, now: datetime) -> DraftView:
         proposed_actions=[item.model_dump(mode="json") for item in record.proposed_actions],
         policy=dict(record.policy),
         created_at=created,
+        sla_due_at=ensure_aware(ticket.sla_due_at)
+        if ticket is not None and ticket.sla_due_at
+        else None,
         stale=stale,
     )
 
@@ -189,6 +203,14 @@ class ClinicMailAgent:
             outcome=result.outcome,
             draft_id=result.draft_id,
             interrupted=result.interrupted,
+            subject=result.subject,
+            from_addr=result.from_addr,
+            category=result.category,
+            intent=result.intent,
+            language=result.language,
+            confidence=result.confidence,
+            flags=result.flags,
+            sla_due_at=result.sla_due_at,
             events=events,
         )
 
@@ -201,16 +223,32 @@ class ClinicMailAgent:
     def list_drafts(self, status: DraftStatus | None = None) -> list[DraftView]:
         """Return queued drafts, newest first, optionally filtered by status."""
         now = self._container.clock.now()
-        return [
-            _draft_view(record, now=now) for record in self._container.drafts.list(status=status)
+        views = [
+            _draft_view(
+                record,
+                now=now,
+                ticket=(
+                    self._container.tickets.get(record.ticket_id) if record.ticket_id else None
+                ),
+            )
+            for record in self._container.drafts.list(status=status, limit=500)
         ]
+        views.sort(
+            key=lambda view: (
+                view.sla_due_at is None,
+                view.sla_due_at or view.created_at,
+                view.created_at,
+            )
+        )
+        return views
 
     def get_draft(self, draft_id: str) -> DraftView:
         """Return one draft or raise ``KeyError`` when it does not exist."""
         record = self._container.drafts.get(draft_id)
         if record is None:
             raise KeyError(draft_id)
-        return _draft_view(record, now=self._container.clock.now())
+        ticket = self._container.tickets.get(record.ticket_id) if record.ticket_id else None
+        return _draft_view(record, now=self._container.clock.now(), ticket=ticket)
 
     def approve_draft(
         self, draft_id: str, operator: str, body_text: str | None = None

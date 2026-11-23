@@ -33,8 +33,8 @@
     "ClinicMailAgent.verify_audit": "(self) -> 'ChainStatus'",
     "ClinicMailAgent.close": "(self) -> 'None'",
     "InboundEmail": "(*, from_: str, to: list[str] = <factory>, subject: str = '', body: str, headers: dict[str, str] = <factory>, attachments: list[clinic_email_agent.application.agent.AttachmentInput] = <factory>, date: datetime.datetime | None = None) -> None",
-    "HandleResult": "(*, run_id: str, message_id: str = '', ticket: str | None = None, outcome: str = '', draft_id: str | None = None, interrupted: bool = False, events: list[AgentEvent] = <factory>) -> None",
-    "DraftView": "(*, id: str, thread_id: str, ticket_id: str | None = None, message_id: str, status: clinic_email_agent.domain.enums.DraftStatus, subject: str = '', body_text: str = '', flags: list[clinic_email_agent.domain.enums.RiskFlag] = <factory>, confidence: float = 0.0, citations: list[dict[str, typing.Any]] = <factory>, proposed_actions: list[dict[str, typing.Any]] = <factory>, policy: dict[str, typing.Any] = <factory>, created_at: datetime.datetime, stale: bool = False) -> None",
+    "HandleResult": "(*, run_id: str, message_id: str = '', ticket: str | None = None, outcome: str = '', draft_id: str | None = None, interrupted: bool = False, subject: str = '', from_addr: str = '', category: str = '', intent: str = '', language: str = '', confidence: float = 0.0, flags: list[str] = <factory>, sla_due_at: str | None = None, events: list[AgentEvent] = <factory>) -> None",
+    "DraftView": "(*, id: str, thread_id: str, ticket_id: str | None = None, ticket_number: str | None = None, message_id: str, status: clinic_email_agent.domain.enums.DraftStatus, subject: str = '', body_text: str = '', flags: list[clinic_email_agent.domain.enums.RiskFlag] = <factory>, confidence: float = 0.0, citations: list[dict[str, typing.Any]] = <factory>, proposed_actions: list[dict[str, typing.Any]] = <factory>, policy: dict[str, typing.Any] = <factory>, created_at: datetime.datetime, sla_due_at: datetime.datetime | None = None, stale: bool = False) -> None",
     "create_agent": "(settings: 'Any' = None, **kwargs: 'Any') -> 'ClinicMailAgent'"
   }
 }
