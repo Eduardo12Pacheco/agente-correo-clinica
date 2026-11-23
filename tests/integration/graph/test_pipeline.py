@@ -182,6 +182,7 @@ def test_emergency_sends_emergency_ack_and_urgent_ticket(make_pipeline) -> None:
     assert ticket.kind.value == "emergency"
     assert ticket.priority.value == "urgent"
     assert ticket.sla_due_at == DEMO_NOW + timedelta(minutes=15)
+    assert ticket.first_response_at is None  # the auto-ack does not satisfy the SLA
     acks = [message for message in pipeline.sender.sent if message.kind == "emergency_ack"]
     assert len(acks) == 1
     assert "línea de emergencias +593 99 000 0911" in acks[0].body_text
