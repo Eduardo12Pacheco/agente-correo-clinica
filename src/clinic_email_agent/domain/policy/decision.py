@@ -24,21 +24,9 @@ from clinic_email_agent.domain.enums import (
 )
 from clinic_email_agent.domain.models import PolicyDecision
 from clinic_email_agent.domain.policy.autosend import AutoSendVerdict
+from clinic_email_agent.domain.security.headers import is_role_address
 
-ROLE_LOCAL_PARTS: frozenset[str] = frozenset(
-    {
-        "newsletter",
-        "news",
-        "marketing",
-        "noreply",
-        "no-reply",
-        "donotreply",
-        "do-not-reply",
-        "notificaciones",
-        "mailer-daemon",
-        "postmaster",
-    }
-)
+__all__ = ["DecisionContext", "decide", "is_role_address"]
 
 QUEUE_FORCING_FLAGS: frozenset[RiskFlag] = frozenset(
     {
@@ -62,14 +50,6 @@ _ACKLESS_OUTCOMES = frozenset(
         Outcome.AUTO_SEND,
     }
 )
-
-
-def is_role_address(addr: str | None) -> bool:
-    """Return whether ``addr`` is an automated or role mailbox (D22)."""
-    if addr is None:
-        return True
-    local = addr.split("@", 1)[0].strip().lower()
-    return local in ROLE_LOCAL_PARTS
 
 
 @dataclass(frozen=True)
