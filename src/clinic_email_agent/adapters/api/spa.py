@@ -6,7 +6,7 @@ from importlib import resources
 from pathlib import Path
 
 from fastapi import FastAPI, Request, status
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from clinic_email_agent.adapters.api.deps import problem
@@ -55,8 +55,8 @@ def mount_spa(app: FastAPI) -> None:
     if assets.is_dir():
         app.mount("/assets", StaticFiles(directory=assets), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str, request: Request) -> FileResponse | HTMLResponse:
+    @app.get("/{path:path}", include_in_schema=False, response_model=None)
+    def spa(path: str, request: Request) -> Response:
         del request
         if path.startswith("api/"):
             raise problem(

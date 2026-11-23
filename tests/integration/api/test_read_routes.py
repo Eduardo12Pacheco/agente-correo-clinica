@@ -234,15 +234,20 @@ def test_mail_accounts_crud_and_test(logged) -> None:
     assert "demo-only-secret" not in secret.text
 
 
-def test_root_serves_the_spa_fallback_when_ui_is_not_built(app) -> None:
+def test_root_serves_the_spa_fallback_when_ui_is_not_built(monkeypatch) -> None:
+    from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    with TestClient(app) as client:
+    from clinic_email_agent.adapters.api import spa
+
+    monkeypatch.setattr(spa, "static_dir", lambda: None)
+    isolated = FastAPI()
+    spa.mount_spa(isolated)
+    with TestClient(isolated) as client:
         response = client.get("/")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
         assert "clinic-mail ui build" in response.text
-        assert client.get("/api/v1/health").status_code == 200
 
 
 def test_thread_lifecycle_take_release_and_close(logged) -> None:
