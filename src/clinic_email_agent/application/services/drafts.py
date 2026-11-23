@@ -165,7 +165,13 @@ class DraftService:
         )
         self._events.publish(
             "draft.created",
-            {"draft_id": draft.id, "thread_id": thread_id, "flags": [f.value for f in draft.flags]},
+            {
+                "draft_id": draft.id,
+                "thread_id": thread_id,
+                "message_id": message_id,
+                "ticket_id": ticket_id or "",
+                "flags": [f.value for f in draft.flags],
+            },
         )
         return draft
 

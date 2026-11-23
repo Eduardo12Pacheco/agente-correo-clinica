@@ -54,7 +54,14 @@ def make(deps: GraphDeps) -> NodeFn:
                 {"reason": str(approval.get("reason", "")), "operator": operator},
                 ts=now,
             )
-            deps.events.publish("draft.rejected", {"draft_id": draft_id})
+            deps.events.publish(
+                "draft.rejected",
+                {
+                    "draft_id": draft_id,
+                    "operator": operator,
+                    "reason": str(approval.get("reason", "")),
+                },
+            )
             return {"outcome": {"status": "rejected"}}
 
         subject, body = _final_content(deps, draft_id)
@@ -155,6 +162,7 @@ def make(deps: GraphDeps) -> NodeFn:
             {"sent_message_id": receipt.message_id, "ticket": ticket.get("number", "")},
             ts=now,
         )
+        deps.events.publish("draft.approved", {"draft_id": draft_id, "operator": operator})
         deps.events.publish(
             "draft.sent", {"draft_id": draft_id, "sent_message_id": receipt.message_id}
         )

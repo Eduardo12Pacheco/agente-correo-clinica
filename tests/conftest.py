@@ -37,3 +37,13 @@ def _block_non_loopback_network(monkeypatch: pytest.MonkeyPatch) -> None:
 def _isolated_clinic_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Point every test at a throwaway data directory (D49)."""
     monkeypatch.setenv("CLINIC_HOME", str(tmp_path / "clinic-home"))
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register the snapshot-update flag used by the public API test (T14)."""
+    parser.addoption(
+        "--snapshot-update",
+        action="store_true",
+        default=False,
+        help="Rewrite tests/fixtures/public_api.json from the current API.",
+    )

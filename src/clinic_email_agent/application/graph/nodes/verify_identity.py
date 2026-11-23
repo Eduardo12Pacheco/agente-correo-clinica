@@ -149,6 +149,10 @@ def make(deps: GraphDeps) -> NodeFn:
 
         if factors.complete and updated.status is IdentityStatus.VERIFIED:
             _verify_through_gate(deps, state, updated, factors)
+        deps.events.publish(
+            "identity.checked",
+            {"message_id": state["message_id"], "status": updated.status.value},
+        )
         return {
             "identity": updated.model_dump(mode="json"),
             "risk_flags": [flag.value for flag in new_flags],

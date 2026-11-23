@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "all": [
+    "__version__",
+    "ClinicMailAgent",
+    "AgentSettings",
+    "InboundEmail",
+    "HandleResult",
+    "DraftView",
+    "Outcome",
+    "Intent",
+    "RiskFlag",
+    "DraftStatus",
+    "AgentEvent",
+    "ChatModelPort",
+    "EmbeddingPort",
+    "MailboxPort",
+    "SenderPort",
+    "Clock",
+    "FixedClock",
+    "create_agent"
+  ],
+  "signatures": {
+    "ClinicMailAgent.__init__": "(self, container: 'Any', *, mailbox: 'MailboxPort | None' = None) -> 'None'",
+    "ClinicMailAgent.from_settings": "(settings: 'Any', *, llm: 'Any' = None, embeddings: 'Any' = None, mailbox: 'MailboxPort | None' = None, sender: 'SenderPort | None' = None, clock: 'Clock | None' = None) -> 'ClinicMailAgent'",
+    "ClinicMailAgent.handle_email": "(self, email: 'bytes | InboundEmail', *, account_id: 'str' = 'sim') -> 'HandleResult'",
+    "ClinicMailAgent.stream_email": "(self, email: 'bytes | InboundEmail', *, account_id: 'str' = 'sim') -> 'Iterator[AgentEvent]'",
+    "ClinicMailAgent.list_drafts": "(self, status: 'DraftStatus | None' = None) -> 'list[DraftView]'",
+    "ClinicMailAgent.get_draft": "(self, draft_id: 'str') -> 'DraftView'",
+    "ClinicMailAgent.approve_draft": "(self, draft_id: 'str', operator: 'str', body_text: 'str | None' = None) -> 'DraftView'",
+    "ClinicMailAgent.reject_draft": "(self, draft_id: 'str', operator: 'str', reason: 'str', handoff: 'bool' = False) -> 'DraftView'",
+    "ClinicMailAgent.process_directory": "(self, path: 'str | Path') -> 'list[HandleResult]'",
+    "ClinicMailAgent.verify_audit": "(self) -> 'ChainStatus'",
+    "ClinicMailAgent.close": "(self) -> 'None'",
+    "InboundEmail": "(*, from_: str, to: list[str] = <factory>, subject: str = '', body: str, headers: dict[str, str] = <factory>, attachments: list[clinic_email_agent.application.agent.AttachmentInput] = <factory>, date: datetime.datetime | None = None) -> None",
+    "HandleResult": "(*, run_id: str, message_id: str = '', ticket: str | None = None, outcome: str = '', draft_id: str | None = None, interrupted: bool = False, events: list[AgentEvent] = <factory>) -> None",
+    "DraftView": "(*, id: str, thread_id: str, ticket_id: str | None = None, message_id: str, status: clinic_email_agent.domain.enums.DraftStatus, subject: str = '', body_text: str = '', flags: list[clinic_email_agent.domain.enums.RiskFlag] = <factory>, confidence: float = 0.0, citations: list[dict[str, typing.Any]] = <factory>, proposed_actions: list[dict[str, typing.Any]] = <factory>, policy: dict[str, typing.Any] = <factory>, created_at: datetime.datetime, stale: bool = False) -> None",
+    "create_agent": "(settings: 'Any' = None, **kwargs: 'Any') -> 'ClinicMailAgent'"
+  }
+}

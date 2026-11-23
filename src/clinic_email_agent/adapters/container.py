@@ -63,6 +63,7 @@ from clinic_email_agent.application.services.ack import AckService
 from clinic_email_agent.application.services.drafts import DraftService
 from clinic_email_agent.application.services.guarded_sender import GuardedSender
 from clinic_email_agent.application.services.ratelimit import RateLimiter
+from clinic_email_agent.application.services.sla import SlaService
 from clinic_email_agent.application.services.tracing import TracingService
 from clinic_email_agent.application.tools.facts import (
     calendar_from_facts,
@@ -120,6 +121,7 @@ class Container:
     gate: ToolGate
     sender: SenderPort
     ack: AckService
+    sla: SlaService
     draft_service: DraftService
     output_filter: OutputFilter
     deps: GraphDeps
@@ -290,6 +292,15 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         from_addr="citas@ceibo-dental.example",
     )
     drafts_service = DraftService(drafts=drafts, audit=audit, clock=clock)
+    sla_service = SlaService(
+        tickets=tickets,
+        audit=audit,
+        events=_NullBus(),
+        clock=clock,
+        calendar=calendar,
+        first_response_minutes=settings.sla_first_response_minutes,
+        emergency_minutes=settings.sla_emergency_minutes,
+    )
     pipeline_settings = PipelineSettings(
         auto_send_enabled=settings.autosend_enabled,
         auto_send_threshold=settings.autosend_threshold,
@@ -364,6 +375,7 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         gate=gate,
         sender=guarded,
         ack=ack,
+        sla=sla_service,
         draft_service=drafts_service,
         output_filter=output_filter,
         deps=deps,

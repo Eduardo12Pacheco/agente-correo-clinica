@@ -200,7 +200,13 @@ def make(deps: GraphDeps) -> NodeFn:  # noqa: PLR0915 - one explicit branch per 
         )
         deps.events.publish(
             "intent.classified",
-            {"message_id": state["message_id"], "intent": label.value, "language": language.value},
+            {
+                "message_id": state["message_id"],
+                "intent": label.value,
+                "language": language.value,
+                "confidence": round(confidence, 2),
+                "source": source,
+            },
         )
         return {
             "language": language.value,

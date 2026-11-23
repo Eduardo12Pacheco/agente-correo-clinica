@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import timedelta
 from typing import Any
 
@@ -14,6 +15,7 @@ from clinic_email_agent.application.graph.nodes._common import (
 )
 from clinic_email_agent.application.graph.state import MailState
 from clinic_email_agent.application.graph.traced import NodeFn
+from clinic_email_agent.application.ports.repositories import AnalysisRecord
 from clinic_email_agent.domain.enums import (
     DataClass,
     IdentityStatus,
@@ -91,6 +93,23 @@ def make(deps: GraphDeps) -> NodeFn:
                 ack_enabled=bool(settings.get("ack_enabled", True)),
             )
         )
+        deps.analyses.create(
+            AnalysisRecord(
+                id=str(uuid.uuid4()),
+                message_id=state["message_id"],
+                language=str(state.get("language", "es")),
+                category=str(security.get("category", "request")),
+                intent=intent.value,
+                intent_confidence=float(state.get("intent", {}).get("confidence", 0.0)),
+                intent_source=str(state.get("intent", {}).get("source", "rule")),
+                risk_flags=flags_tuple,
+                security=dict(security),
+                entities=dict(state.get("entities", {})),
+                identity=dict(state.get("identity", {})),
+                policy=policy_dict(decision),
+                created_at=now,
+            )
+        )
         deps.audit.append(
             f"agent:{state['run_id']}",
             "policy.decision",
@@ -105,6 +124,15 @@ def make(deps: GraphDeps) -> NodeFn:
                 "confidence": round(confidence, 2),
             },
             ts=now,
+        )
+        deps.events.publish(
+            "policy.decided",
+            {
+                "message_id": state["message_id"],
+                "outcome": decision.outcome.value,
+                "rule_id": decision.rule_id,
+                "reasons": list(decision.reasons),
+            },
         )
         thread_status = state.get("thread", {}).get("status", "bot")
         if (

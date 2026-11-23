@@ -12,9 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_committed_graph_matches_the_compiled_pipeline(tmp_path: Path) -> None:
-    settings = AgentSettings(
-        home=tmp_path / "home", llm_provider="fake", embed_provider="fake"
-    )
+    settings = AgentSettings(home=tmp_path / "home", llm_provider="fake", embed_provider="fake")
     container = build_container(settings)
     try:
         rendered = export(container.runner.graph)

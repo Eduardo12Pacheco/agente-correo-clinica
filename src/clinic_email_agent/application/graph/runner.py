@@ -58,7 +58,25 @@ class RunResult(BaseModel):
     ticket: str | None = None
     draft_id: str | None = None
     interrupted: bool = False
+    subject: str = ""
+    from_addr: str = ""
+    to: list[str] = Field(default_factory=list)
+    cc: list[str] = Field(default_factory=list)
+    category: str = ""
+    intent: str = ""
+    language: str = ""
+    confidence: float = 0.0
+    flags: list[str] = Field(default_factory=list)
+    sla_due_at: str | None = None
     events: list[tuple[str, dict[str, Any]]] = Field(default_factory=list)
+
+
+def _addresses(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [
+        str(item.get("addr", "")) for item in value if isinstance(item, dict) and item.get("addr")
+    ]
 
 
 @dataclass
@@ -178,13 +196,28 @@ class PipelineRunner:
         interrupts = output.get("__interrupt__") or ()
         interrupted = bool(interrupts)
         outcome = str((output.get("outcome") or {}).get("status", ""))
+        parsed = output.get("parsed") or {}
+        security = output.get("security") or {}
+        intent = output.get("intent") or {}
+        ticket = output.get("ticket") or {}
+        sender = parsed.get("from_") or {}
         return RunResult(
             run_id=run_id,
             message_id=str(output.get("message_id", "")),
             outcome=outcome,
-            ticket=(output.get("ticket") or {}).get("number"),
+            ticket=ticket.get("number"),
             draft_id=output.get("draft_id"),
             interrupted=interrupted,
+            subject=str(parsed.get("subject", "")),
+            from_addr=str(sender.get("addr", "")) if isinstance(sender, dict) else "",
+            to=_addresses(parsed.get("to")),
+            cc=_addresses(parsed.get("cc")),
+            category=str(security.get("category", "")),
+            intent=str(intent.get("label", "")),
+            language=str(output.get("language", "")),
+            confidence=float(intent.get("confidence", 0.0) or 0.0),
+            flags=[str(item) for item in output.get("risk_flags", []) or []],
+            sla_due_at=ticket.get("sla_due_at"),
             events=events,
         )
 

@@ -32,6 +32,16 @@ def make(deps: GraphDeps) -> NodeFn:
             },
             ts=received_at,
         )
+        deps.events.publish(
+            "mail.parsed",
+            {
+                "message_id": state["message_id"],
+                "subject": email.subject[:200],
+                "attachments": len(email.attachments),
+                "hidden_segments": len(email.hidden_segments),
+                "body_chars": len(email.body_new),
+            },
+        )
         return {"parsed": email.model_dump(mode="json")}
 
     return node
