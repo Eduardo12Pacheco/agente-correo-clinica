@@ -186,3 +186,81 @@ export async function waitForThread(
   }
   throw new Error(`thread not found; last=${JSON.stringify(last)}`);
 }
+
+/** GET a JSON endpoint with the logged-in session and return the parsed body. */
+export async function getJson<T>(page: Page, path: string): Promise<T> {
+  const response = await page.request.get(path);
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as T;
+}
+
+export interface PatientRow {
+  id: string;
+  full_name: string;
+  email: string;
+}
+
+export async function patientById(page: Page, id: string): Promise<PatientRow> {
+  const body = await getJson<{ items: PatientRow[] }>(page, "/api/v1/patients?limit=200");
+  const patient = body.items.find((item) => item.id === id);
+  if (!patient) {
+    throw new Error(`patient ${id} not found`);
+  }
+  return patient;
+}
+
+export interface DraftRow {
+  id: string;
+  thread_id: string;
+  subject: string;
+  status: string;
+  flags: string[];
+  flag_labels: string[];
+  risk_level: string;
+}
+
+/** Poll the draft queue until a predicate matches. */
+export async function waitForDraft(
+  page: Page,
+  predicate: (draft: DraftRow) => boolean,
+  params: Record<string, string> = { status: "pending" },
+): Promise<DraftRow> {
+  const query = new URLSearchParams(params).toString();
+  const deadline = Date.now() + 20_000;
+  let last: unknown = null;
+  while (Date.now() < deadline) {
+    const response = await page.request.get(`/api/v1/drafts?${query}`);
+    if (response.ok()) {
+      const body = (await response.json()) as { items: DraftRow[] };
+      const found = body.items.find(predicate);
+      if (found) {
+        return found;
+      }
+      last = body.items;
+    }
+    await page.waitForTimeout(300);
+  }
+  throw new Error(`draft not found; last=${JSON.stringify(last)}`);
+}
+
+/** Poll a thread detail until it holds at least `count` messages. */
+export async function waitForMessages(
+  page: Page,
+  threadId: string,
+  count: number,
+): Promise<void> {
+  const deadline = Date.now() + 20_000;
+  let last = 0;
+  while (Date.now() < deadline) {
+    const response = await page.request.get(`/api/v1/threads/${threadId}`);
+    if (response.ok()) {
+      const body = (await response.json()) as { messages: unknown[] };
+      last = body.messages.length;
+      if (last >= count) {
+        return;
+      }
+    }
+    await page.waitForTimeout(300);
+  }
+  throw new Error(`thread ${threadId} never reached ${count} messages (last=${last})`);
+}
