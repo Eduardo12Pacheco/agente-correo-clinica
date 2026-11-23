@@ -3,6 +3,7 @@
 import typer
 
 from clinic_email_agent import __version__
+from clinic_email_agent.adapters.cli.commands.seed import seed_command
 
 app = typer.Typer(
     name="clinic-mail",
@@ -15,6 +16,9 @@ app = typer.Typer(
 @app.callback()
 def _root() -> None:
     """Clinica Dental Ceibo email agent."""
+
+
+app.command("seed")(seed_command)
 
 
 @app.command()
