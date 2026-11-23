@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 
 from clinic_email_agent.adapters.config import render_config_doc
+from clinic_email_agent.application.eval.report import EvalReport, render_markdown
 
 _REPO_ROOT = Path(__file__).resolve().parents[5]
 
@@ -47,6 +48,48 @@ def docs_config(
 
 
 __all__ = ["docs_app"]
+
+
+def docs_eval_path() -> Path:
+    """Return the committed evaluation document path."""
+    return _REPO_ROOT / "docs" / "EVAL.md"
+
+
+def _report_path(name: str) -> Path:
+    return _REPO_ROOT / "evals" / "reports" / name
+
+
+@docs_app.command("eval")
+def docs_eval(
+    check: bool = typer.Option(False, "--check", help="Fail when docs/EVAL.md is out of date."),
+    out: Path | None = typer.Option(  # noqa: B008 - Typer call in a default is idiomatic
+        None, "--out", metavar="FILE", help="Write to FILE instead of docs/EVAL.md."
+    ),
+) -> None:
+    """Generate docs/EVAL.md from the committed fake and Ollama reports."""
+    fake_path = _report_path("fake-ci.json")
+    if not fake_path.is_file():
+        typer.echo(f"Missing fake report: {fake_path}", err=True)
+        raise typer.Exit(code=1)
+    fake = EvalReport.model_validate_json(fake_path.read_text(encoding="utf-8"))
+    ollama_path = _report_path("ollama-qwen2.5-7b-instruct.json")
+    ollama = (
+        EvalReport.model_validate_json(ollama_path.read_text(encoding="utf-8"))
+        if ollama_path.is_file()
+        else None
+    )
+    rendered = render_markdown(fake, ollama)
+    target = out or docs_eval_path()
+    if check:
+        current = target.read_text(encoding="utf-8") if target.is_file() else ""
+        if current != rendered:
+            typer.echo(f"Evaluation documentation is out of date: {target}", err=True)
+            raise typer.Exit(code=1)
+        typer.echo(f"Evaluation documentation is up to date: {target}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(rendered, encoding="utf-8")
+    typer.echo(f"Wrote {target}")
 
 
 def docs_graph_path() -> Path:

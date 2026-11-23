@@ -9,6 +9,7 @@ from clinic_email_agent.adapters.cli.commands.corpus import corpus_app
 from clinic_email_agent.adapters.cli.commands.docs import docs_app
 from clinic_email_agent.adapters.cli.commands.doctor import doctor_command
 from clinic_email_agent.adapters.cli.commands.drafts import drafts_app
+from clinic_email_agent.adapters.cli.commands.eval import eval_command
 from clinic_email_agent.adapters.cli.commands.graph import graph_command
 from clinic_email_agent.adapters.cli.commands.kb import kb_app
 from clinic_email_agent.adapters.cli.commands.mail import mail_app
@@ -37,6 +38,7 @@ app.command("chat")(chat_command)
 app.command("process")(process_command)
 app.command("watch")(watch_command)
 app.command("serve")(serve_command)
+app.command("eval")(eval_command)
 app.add_typer(drafts_app, name="drafts")
 app.command("graph")(graph_command)
 app.add_typer(audit_app, name="audit")
