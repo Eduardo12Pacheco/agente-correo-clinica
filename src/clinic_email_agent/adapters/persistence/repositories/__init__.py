@@ -22,6 +22,7 @@ from clinic_email_agent.adapters.persistence.repositories.platform import (
     SqlTraceRepo,
     SqlUserRepo,
 )
+from clinic_email_agent.adapters.persistence.repositories.seed import SqlSeedStore
 from clinic_email_agent.adapters.persistence.repositories.threads import SqlThreadRepo
 from clinic_email_agent.adapters.persistence.repositories.tickets import SqlTicketRepo
 
@@ -35,6 +36,7 @@ __all__ = [
     "SqlEvalRepo",
     "SqlMessageRepo",
     "SqlPatientRepo",
+    "SqlSeedStore",
     "SqlSettingsRepo",
     "SqlThreadRepo",
     "SqlTicketRepo",
