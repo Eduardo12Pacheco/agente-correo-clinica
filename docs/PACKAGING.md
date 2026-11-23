@@ -156,6 +156,14 @@ gh workflow view release.yml
 gh workflow run release.yml -f tag=v0.1.0 -f dry_run=true
 ```
 
+**Estado de CI (2026-11-23):** el run 45147997551 falló en 2–5 s con todos los
+jobs en 0 pasos y la anotación de GitHub «The job was not started because recent
+account payments have failed or your spending limit needs to be increased».
+`CI blocked by billing; verified locally`: lint, tipos, tests, UI, evaluación,
+seguridad, Docker y el bundle de Linux se ejecutaron a mano con los resultados
+del Log de T22. No se creó tag ni release. `PENDING (external): CI green on
+windows-x64 / macos-arm64 bundles and installers (no runner)`.
+
 ## 6. Verificación local reproducible
 
 ```bash
