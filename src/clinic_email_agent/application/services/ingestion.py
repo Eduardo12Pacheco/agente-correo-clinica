@@ -235,6 +235,8 @@ class IngestionService:
         answered: bool = False,
     ) -> None:
         record = self._messages.by_id(message_id) if message_id else None
+        with contextlib.suppress(KeyError, ValueError):
+            mailbox.ensure_folder(destination)
         if record is not None:
             flags = set(record.flags)
             flags.add("\\Seen")
@@ -242,16 +244,18 @@ class IngestionService:
                 flags.add("\\Answered")
             with contextlib.suppress(KeyError):
                 self._messages.set_flags(record.id, sorted(flags))
-            if record.folder == destination:
-                return
         else:
             with contextlib.suppress(KeyError, ValueError):
                 mailbox.mark(item.ref, seen=True, answered=answered)
+        # The simulator may have relocated the row already (the pipeline owns
+        # the business copy); its move is then a no-op. IMAP always needs the
+        # server-side move even when the business row already changed folder.
+        moved = item.ref
         with contextlib.suppress(KeyError, ValueError):
-            mailbox.move(item.ref, destination)
+            moved = mailbox.move(item.ref, destination)
         if message_id:
             with contextlib.suppress(KeyError):
-                self._messages.move(message_id, destination)
+                self._messages.set_location(message_id, folder=destination, uid=moved.uid)
 
     def _mark_ref(self, account_id: str, key: str) -> None:
         with contextlib.suppress(AlreadyProcessed):

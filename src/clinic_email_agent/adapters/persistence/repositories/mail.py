@@ -197,8 +197,7 @@ class SqlMessageRepo:
             )
             if folder is not None:
                 row = session.scalar(statement.where(MailMessageRow.folder == folder))
-                if row is not None:
-                    return _message(row)
+                return _message(row) if row is not None else None
             row = session.scalar(statement.order_by(MailMessageRow.received_at.desc()))
             return _message(row) if row is not None else None
 

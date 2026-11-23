@@ -20,6 +20,7 @@ from clinic_email_agent.adapters.persistence.repositories import (
     SqlPatientRepo,
     SqlSeedStore,
 )
+from clinic_email_agent.application.ports.mail import MessageRef, RawMessage
 from clinic_email_agent.application.ports.repositories import AccountRecord
 from clinic_email_agent.application.services.ingestion import (
     IngestionService,
@@ -200,5 +201,41 @@ def test_poll_once_with_since_reads_the_mailbox_in_uid_order(tmp_path: Path) -> 
         assert report.processed == 2
         records = harness.messages.list_folder("sim", "Procesados", limit=20)
         assert [record.subject for record in records]  # populated subjects
+    finally:
+        harness.close()
+
+
+def test_uidvalidity_change_resets_the_cursor(tmp_path: Path) -> None:
+    harness = Harness(tmp_path)
+    try:
+        harness.deliver(_corpus("A01"))
+        assert harness.poll().processed == 1
+        messages = harness.mailbox.fetch_new("INBOX", limit=10)
+        assert messages == []
+        raw = _corpus("A05")
+
+        def fetch_new(
+            folder: str = "INBOX",
+            *,
+            since_uid: int | None = None,
+            since: datetime | None = None,
+            limit: int = 100,
+        ) -> list[RawMessage]:
+            del folder, since, limit, since_uid
+            return [
+                RawMessage(
+                    ref=MessageRef(account_id="sim", folder="INBOX", uidvalidity=2, uid=1),
+                    raw=raw,
+                    internal_date=DEMO_NOW,
+                    size=len(raw),
+                )
+            ]
+
+        harness.mailbox.fetch_new = fetch_new  # type: ignore[method-assign]
+        report = harness.poll()
+        assert report.processed == 1
+        state = harness.accounts.get_sync_state("sim", "INBOX")
+        assert state.uidvalidity == 2
+        assert state.last_uid == 1
     finally:
         harness.close()

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import threading
+import time
+
 from tests.contract.conftest import MailContract, _message
 
 
@@ -54,8 +57,17 @@ def test_ensure_folder_is_idempotent(mail_contract: MailContract) -> None:
 def test_watch_times_out_on_silence_and_wakes_after_delivery(mail_contract: MailContract) -> None:
     mail_contract.mailbox.fetch_new("INBOX", limit=10)
     assert mail_contract.mailbox.watch("INBOX", timeout_s=0.05) == "timeout"
+    result: dict[str, str] = {}
+
+    def observe() -> None:
+        result["signal"] = mail_contract.mailbox.watch("INBOX", timeout_s=5.0)
+
+    watcher = threading.Thread(target=observe, daemon=True)
+    watcher.start()
+    time.sleep(0.25)
     mail_contract.deliver(_message())
-    assert mail_contract.mailbox.watch("INBOX", timeout_s=2.0) == "new_mail"
+    watcher.join(timeout=5.0)
+    assert result.get("signal") == "new_mail"
 
 
 def test_status_reports_the_connected_mode(mail_contract: MailContract) -> None:

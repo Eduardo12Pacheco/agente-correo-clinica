@@ -260,7 +260,11 @@ class ImapMailbox:
                     ),
                     raw=raw,
                     flags=frozenset(flags),
-                    internal_date=ensure_aware(internal),
+                    internal_date=(
+                        internal
+                        if internal.tzinfo is not None and internal.utcoffset() is not None
+                        else internal.replace(tzinfo=CLINIC_TZ)
+                    ),
                     size=size or len(raw),
                 )
             )
@@ -313,12 +317,11 @@ class ImapMailbox:
         return cast(MessageRef, self._call(relocate))
 
     def watch(self, folder: str = "INBOX", *, timeout_s: float) -> Literal["new_mail", "timeout"]:
-        del folder
-
         def wait(client: Any) -> Literal["new_mail", "timeout"]:
             if not client.has_capability("IDLE"):
                 self._sleep(min(float(self._poll_interval_s), max(0.0, timeout_s)))
                 return "timeout"
+            client.select_folder(folder)
             client.idle()
             try:
                 responses = client.idle_check(
