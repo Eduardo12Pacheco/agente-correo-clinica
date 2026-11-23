@@ -185,6 +185,7 @@ class IdentityState(DomainModel):
     locked_until: datetime | None = None
     factors_found: list[str] = Field(default_factory=list)
     signals: list[str] = Field(default_factory=list)
+    public_reason: str | None = None
 
 
 class Citation(DomainModel):
