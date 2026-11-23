@@ -37,6 +37,7 @@ _CEDULA_CANDIDATE_RE = re.compile(
     r"(?<!\d)(?:\d[\s\u00a0\u200b\u200c\u200d\u2060\ufeff.-]*){9}\d(?!\d)",
 )
 _DATE_LIKE_RE = re.compile(r"^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})")
+_TICKET_RE = re.compile(r"\bCEI-\d{4}-\d{6}\b")
 _URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
 _SECRET_RE = re.compile(r"sk-[A-Za-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 _BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
@@ -398,8 +399,11 @@ class OutputFilter:
         occupied: list[tuple[int, int]],
     ) -> list[Violation]:
         found: list[Violation] = []
+        ticket_spans = [(match.start(), match.end()) for match in _TICKET_RE.finditer(body)]
         for match in _CEDULA_CANDIDATE_RE.finditer(body):
             if _overlaps(match.start(), match.end(), occupied):
+                continue
+            if _overlaps(match.start(), match.end(), ticket_spans):
                 continue
             literal = match.group(0)
             if _DATE_LIKE_RE.match(literal):
