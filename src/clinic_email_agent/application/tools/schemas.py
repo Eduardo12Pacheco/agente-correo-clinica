@@ -277,7 +277,7 @@ TOOL_RESULT_MODELS: dict[str, type[_Result]] = {
     "report_emergency": ReportEmergencyResult,
 }
 
-_DESCRIPTIONS: dict[str, str] = {
+TOOL_DESCRIPTIONS: dict[str, str] = {
     "search_knowledge": "Search the public clinic knowledge base and return cited chunks.",
     "get_clinic_info": "Return public hours, branches, contacts or policy information.",
     "list_services": "List the clinic services, duration and public price.",
@@ -297,7 +297,7 @@ _DESCRIPTIONS: dict[str, str] = {
 def _spec(name: str) -> ToolSpec:
     return ToolSpec(
         name=name,
-        description=_DESCRIPTIONS[name],
+        description=TOOL_DESCRIPTIONS[name],
         parameters=TOOL_ARG_MODELS[name].model_json_schema(),
     )
 
@@ -306,6 +306,7 @@ TOOL_SPECS: dict[str, ToolSpec] = {name: _spec(name) for name in TOOL_ARG_MODELS
 
 __all__ = [
     "TOOL_ARG_MODELS",
+    "TOOL_DESCRIPTIONS",
     "TOOL_RESULT_MODELS",
     "TOOL_SPECS",
     "AppointmentInfo",
