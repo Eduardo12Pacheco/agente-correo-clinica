@@ -6,6 +6,7 @@ from clinic_email_agent import __version__
 from clinic_email_agent.adapters.cli.commands.corpus import corpus_app
 from clinic_email_agent.adapters.cli.commands.docs import docs_app
 from clinic_email_agent.adapters.cli.commands.doctor import doctor_command
+from clinic_email_agent.adapters.cli.commands.kb import kb_app
 from clinic_email_agent.adapters.cli.commands.seed import seed_command
 
 app = typer.Typer(
@@ -24,6 +25,7 @@ def _root() -> None:
 app.command("seed")(seed_command)
 app.command("doctor")(doctor_command)
 app.add_typer(corpus_app, name="corpus")
+app.add_typer(kb_app, name="kb")
 app.add_typer(docs_app, name="docs")
 
 

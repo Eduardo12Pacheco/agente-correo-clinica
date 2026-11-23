@@ -96,6 +96,8 @@ select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF", "S", "C4", "PT", "TID", 
 "src/clinic_email_agent/adapters/cli/commands/ui.py" = ["S603", "S607"]
 "src/clinic_email_agent/domain/language.py" = ["SIM905"]
 "src/clinic_email_agent/adapters/mail/auth.py" = ["S603", "S607"]
+"src/clinic_email_agent/adapters/rag/**" = ["S608"]
+"tests/unit/adapters/rag/test_indexer.py" = ["S608"]
 
 [tool.mypy]
 strict = true

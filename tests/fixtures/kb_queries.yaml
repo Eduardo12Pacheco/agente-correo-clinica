@@ -1,0 +1,66 @@
+version: 1
+queries:
+  - query: "¿Cuánto cuesta la limpieza dental (profilaxis)?"
+    expected: [servicios-y-precios, preguntas-frecuentes]
+  - query: "precio de la endodoncia multirradicular"
+    expected: [servicios-y-precios, preguntas-frecuentes]
+  - query: "costo del blanqueamiento en consultorio"
+    expected: [servicios-y-precios, blanqueamiento-faq]
+  - query: "valoración de ortodoncia precio y duración"
+    expected: [ortodoncia-faq, servicios-y-precios]
+  - query: "consulta odontopediátrica para menores de 14 años"
+    expected: [odontopediatria, servicios-y-precios]
+  - query: "horario de atención los sábados"
+    expected: [horarios-y-sedes, preguntas-frecuentes]
+  - query: "dirección de la sede Urdesa"
+    expected: [horarios-y-sedes, como-llegar]
+  - query: "cómo llegar a Samborondón Plaza Demo local 4"
+    expected: [como-llegar]
+  - query: "cancelar cita con menos de 24 horas"
+    expected: [politica-cancelacion, preguntas-frecuentes]
+  - query: "si llego 15 minutos tarde a mi cita"
+    expected: [politica-cancelacion, preguntas-frecuentes]
+  - query: "qué debo llevar a mi primera visita"
+    expected: [primera-visita, preguntas-frecuentes]
+  - query: "preparación antes de una endodoncia"
+    expected: [preparacion-endodoncia, preguntas-frecuentes]
+  - query: "cuidados después de una extracción simple"
+    expected: [cuidados-post-extraccion, preguntas-frecuentes]
+  - query: "el blanqueamiento duele o causa sensibilidad"
+    expected: [blanqueamiento-faq]
+  - query: "blanqueamiento en menores de 16 años"
+    expected: [blanqueamiento-faq, servicios-y-precios]
+  - query: "ortodoncia brackets y alineadores"
+    expected: [ortodoncia-faq]
+  - query: "control de ortodoncia cada cuatro semanas"
+    expected: [ortodoncia-faq]
+  - query: "menores de edad deben asistir con representante legal"
+    expected: [politica-cancelacion, primera-visita, preguntas-frecuentes]
+  - query: "formas de pago efectivo tarjeta de crédito transferencia"
+    expected: [seguros-y-pagos, preguntas-frecuentes, servicios-y-precios]
+  - query: "seguros Andinos Demo y Salud Pacífico reembolso"
+    expected: [seguros-y-pagos, preguntas-frecuentes]
+  - query: "solicitar factura para reembolso del seguro"
+    expected: [seguros-y-pagos, preguntas-frecuentes]
+  - query: "privacidad LOPDP acceso rectificación eliminación de datos"
+    expected: [privacidad-lopdp]
+  - query: "datos clínicos por correo electrónico"
+    expected: [privacidad-lopdp, preguntas-frecuentes]
+  - query: "emergencia sangrado abundante e hinchazón con fiebre"
+    expected: [emergencias, cuidados-post-extraccion, preguntas-frecuentes]
+  - query: "línea de emergencias disponible 24 horas"
+    expected: [emergencias]
+  - query: "especialista en periodoncia e implantes"
+    expected: [especialistas]
+  - query: "Dra. Camila Rivas ortodoncia Samborondón"
+    expected: [especialistas, ortodoncia-faq]
+  - query: "qué especialistas atienden en la clínica"
+    expected: [especialistas, preguntas-frecuentes]
+  - query: "diagnóstico médico por correo"
+    expected: [preguntas-frecuentes, privacidad-lopdp, preparacion-endodoncia]
+  - query: "feriados nacionales permanecemos cerrados"
+    expected: [horarios-y-sedes]
+  - query: "endodoncia requiere consulta previa o referencia profesional"
+    expected: [preparacion-endodoncia, servicios-y-precios, preguntas-frecuentes]
+  - query: "limpieza dental y blanqueamiento son procedimientos distintos"
+    expected: [blanqueamiento-faq, servicios-y-precios]
