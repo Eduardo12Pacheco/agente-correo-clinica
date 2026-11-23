@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { BandejaPage } from "@/features/bandeja/BandejaPage";
+import { BorradoresPage } from "@/features/borradores/BorradoresPage";
+import { DraftEditorPage } from "@/features/borradores/DraftEditorPage";
 import { SimuladorPage } from "@/features/simulador/SimuladorPage";
 import { AppShell } from "@/features/shell/AppShell";
 import { AuthGate } from "@/features/shell/AuthGate";
@@ -22,7 +24,8 @@ export function AppRoutes() {
         <Route index element={<Navigate to="/bandeja" replace />} />
         <Route path="bandeja" element={<BandejaPage />} />
         <Route path="bandeja/:threadId" element={<BandejaPage />} />
-        <Route path="borradores/*" element={<PendingScreen screen="borradores" />} />
+        <Route path="borradores" element={<BorradoresPage />} />
+        <Route path="borradores/:draftId" element={<DraftEditorPage />} />
         <Route path="simulador" element={<SimuladorPage />} />
         <Route path="pacientes/*" element={<PendingScreen screen="pacientes" />} />
         <Route path="auditoria" element={<PendingScreen screen="auditoria" />} />
