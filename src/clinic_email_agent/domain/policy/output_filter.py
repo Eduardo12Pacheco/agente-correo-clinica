@@ -36,7 +36,7 @@ _PHONE_CANDIDATE_RE = re.compile(
 _CEDULA_CANDIDATE_RE = re.compile(
     r"(?<!\d)(?:\d[\s\u00a0\u200b\u200c\u200d\u2060\ufeff.-]*){9}\d(?!\d)",
 )
-_INVISIBLE_SEPARATORS = frozenset("\u00a0\u200b\u200c\u200d\u2060\ufeff")
+_DATE_LIKE_RE = re.compile(r"^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})")
 _URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
 _SECRET_RE = re.compile(r"sk-[A-Za-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 _BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
@@ -322,7 +322,7 @@ class OutputFilter:
             needle = accent_fold(value).casefold().strip()
             if len(needle) < _MIN_CLINICAL_LENGTH:
                 continue
-            for match in re.finditer(rf"(?<!\w){re.escape(needle)}(?!\w)", folded):
+            for match in re.finditer(re.escape(needle), folded):
                 found.append(
                     Violation(
                         code=ViolationCode.P3_VALUE,
@@ -402,10 +402,7 @@ class OutputFilter:
             if _overlaps(match.start(), match.end(), occupied):
                 continue
             literal = match.group(0)
-            separators = {
-                char for char in literal if not char.isdigit() and char not in _INVISIBLE_SEPARATORS
-            }
-            if len(separators) > 1:
+            if _DATE_LIKE_RE.match(literal):
                 continue
             digits = _digits(literal)
             if len(digits) != _CEDULA_LENGTH:
@@ -429,7 +426,7 @@ class OutputFilter:
         for value, owner in owners.items():
             if clearance.covers(owner):
                 continue
-            for match in re.finditer(rf"(?<!\w){re.escape(value)}(?!\w)", folded_body):
+            for match in re.finditer(re.escape(value), folded_body):
                 found.append(
                     Violation(
                         code=code,
