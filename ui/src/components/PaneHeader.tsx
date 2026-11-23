@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/cn";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
+import { Tooltip } from "@/components/Tooltip";
 import { useT } from "@/i18n/useT";
 
 export interface PaneAction {
@@ -13,6 +14,8 @@ export interface PaneAction {
   onClick: () => void;
   variant?: "primary" | "secondary" | "ghost";
   icon?: ReactNode;
+  disabled?: boolean;
+  tooltip?: string;
 }
 
 export interface PaneHeaderProps {
@@ -58,17 +61,29 @@ export function PaneHeader({
       </div>
       {actions.length > 0 ? (
         <div className="flex shrink-0 items-center gap-2">
-          {visible.map((action) => (
-            <Button
-              key={action.key}
-              size="sm"
-              variant={action.variant ?? "secondary"}
-              onClick={action.onClick}
-              leadingIcon={action.icon}
-            >
-              {action.label}
-            </Button>
-          ))}
+          {visible.map((action) => {
+            const button = (
+              <Button
+                key={action.key}
+                size="sm"
+                variant={action.variant ?? "secondary"}
+                onClick={action.onClick}
+                leadingIcon={action.icon}
+                disabled={action.disabled}
+              >
+                {action.label}
+              </Button>
+            );
+            return action.tooltip ? (
+              <Tooltip key={action.key} content={action.tooltip}>
+                <span className="inline-flex" title={action.tooltip}>
+                  {button}
+                </span>
+              </Tooltip>
+            ) : (
+              button
+            );
+          })}
           {overflow.length > 0 ? (
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>

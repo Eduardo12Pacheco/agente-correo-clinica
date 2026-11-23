@@ -17,6 +17,7 @@ export const queryKeys = {
   traces: ["traces"] as const,
   trace: (id: string) => ["trace", id] as const,
   evalRuns: ["eval", "runs"] as const,
+  evalRun: (id: string) => ["eval", "run", id] as const,
   settings: ["settings"] as const,
   accounts: ["mail", "accounts"] as const,
   policy: ["policy"] as const,

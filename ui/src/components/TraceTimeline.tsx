@@ -62,6 +62,8 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-[999px] bg-surface-2">
                   <span
+                    data-testid="trace-bar"
+                    data-duration={span.duration_ms}
                     className={cn(
                       "block h-full rounded-[999px]",
                       ok ? "bg-accent" : "bg-danger",

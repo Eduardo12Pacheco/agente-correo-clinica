@@ -69,7 +69,11 @@ export function Table<T>({
         className,
       )}
     >
-      <div className="max-h-[560px] overflow-auto scrollbar-thin">
+      <div
+        className="max-h-[560px] overflow-auto scrollbar-thin"
+        tabIndex={0}
+        aria-label={caption ?? t("common.actions")}
+      >
         <table className="w-full border-collapse text-left">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="sticky top-0 z-10 bg-surface">

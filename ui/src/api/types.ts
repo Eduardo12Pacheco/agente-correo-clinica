@@ -381,3 +381,178 @@ export interface SimulatorEmailPayload {
   references?: string[];
   attachment_sample?: "none" | "pdf" | "image";
 }
+
+// ------------------------------------------------------------------- audit
+export interface AuditEvent {
+  seq: number;
+  ts: string;
+  actor: string;
+  event: string;
+  subject_type: string;
+  subject_id: string;
+  hash: string;
+  prev_hash: string;
+  payload: Record<string, unknown>;
+}
+
+export interface AuditChain {
+  intact: boolean;
+  events: number;
+  first_bad_seq: number | null;
+}
+
+export interface AuditList {
+  items: AuditEvent[];
+  chain: AuditChain;
+  next_cursor: string | null;
+}
+
+export interface ChainStatus {
+  ok: boolean;
+  events: number;
+  broken_at: number | null;
+  detail: string;
+}
+
+// ------------------------------------------------------------------ traces
+export interface TraceSummary {
+  id: string;
+  run_id: string;
+  message_id: string | null;
+  ticket_id: string | null;
+  ticket_number: string | null;
+  intent: string | null;
+  duration_ms: number | null;
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+  tokens_in: number;
+  tokens_out: number;
+  model: string;
+  outcome: string | null;
+}
+
+export interface TraceSpan {
+  id: string;
+  seq: number;
+  node: string;
+  started_at: string;
+  duration_ms: number;
+  status: string;
+  detail: Record<string, unknown>;
+}
+
+export interface TraceList {
+  items: TraceSummary[];
+}
+
+export interface TraceDetail {
+  trace: TraceSummary;
+  spans: TraceSpan[];
+}
+
+// --------------------------------------------------------------------- eval
+export interface EvalRun {
+  id: string;
+  started_at: string;
+  model: string;
+  provider: string;
+  summary: Record<string, unknown>;
+}
+
+export interface EvalRunList {
+  items: EvalRun[];
+}
+
+export interface EvalResult {
+  scenario_id: string;
+  passed: boolean;
+  detail: Record<string, unknown>;
+  latency_ms: number;
+}
+
+export interface EvalRunDetail {
+  run: EvalRun;
+  results: EvalResult[];
+}
+
+// ----------------------------------------------------------------- settings
+export interface RuntimeSettings {
+  autosend_enabled: boolean;
+  autosend_threshold: number;
+  ack_enabled: boolean;
+  poll_interval_s: number;
+  sla_first_response_minutes: number;
+  sla_emergency_minutes: number;
+  autosend_per_sender_24h: number;
+  autosend_per_hour: number;
+}
+
+export type RuntimeSettingsUpdate = Partial<RuntimeSettings>;
+
+// ------------------------------------------------------------------- policy
+export interface PolicyRule {
+  id: string;
+  outcome: string;
+  title: string;
+}
+
+export interface ToolPolicy {
+  name: string;
+  risk: string;
+  approval: string;
+  deferred: boolean;
+}
+
+export interface Policy {
+  rules: PolicyRule[];
+  tools: ToolPolicy[];
+  classification: Record<string, string>;
+  autosend: Record<string, unknown>;
+}
+
+// ------------------------------------------------------------- mail accounts
+export interface MailAccount {
+  id: string;
+  name: string;
+  kind: string;
+  imap_host: string | null;
+  imap_port: number | null;
+  imap_security: string | null;
+  smtp_host: string | null;
+  smtp_port: number | null;
+  smtp_security: string | null;
+  username: string | null;
+  auth_mode: string;
+  verify_certs: boolean;
+  folders: Record<string, string>;
+  enabled: boolean;
+  auto_send_enabled: boolean;
+}
+
+export interface MailAccountList {
+  items: MailAccount[];
+}
+
+export interface MailAccountUpdate {
+  name?: string;
+  enabled?: boolean;
+  auto_send_enabled?: boolean;
+  imap_host?: string;
+  imap_port?: number;
+  imap_security?: "ssl" | "starttls" | "none";
+  smtp_host?: string;
+  smtp_port?: number;
+  smtp_security?: "ssl" | "starttls" | "none";
+  username?: string;
+  auth_mode?: "password" | "xoauth2";
+  verify_certs?: boolean;
+}
+
+export interface AccountTest {
+  ok: boolean;
+  mode: string;
+  detail: string;
+  capabilities: Record<string, boolean>;
+  sender: boolean;
+}
