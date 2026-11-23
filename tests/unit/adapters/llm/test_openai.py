@@ -24,10 +24,14 @@ URL = "https://api.openai.com/v1/chat/completions"
 _received: list[dict[str, object]] = []
 
 
+@pytest.fixture(autouse=True)
+def _openai_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", CANARY)
+
+
 def _settings(**overrides: object) -> AgentSettings:
     values: dict[str, object] = {
         "llm_provider": "openai",
-        "openai_api_key": CANARY,
         "openai_model": "gpt-4o-mini",
     }
     values.update(overrides)
@@ -142,9 +146,9 @@ def test_missing_openai_extra_raises_extra_not_installed(monkeypatch: pytest.Mon
     assert "pip install agente-correo-clinica[openai]" in str(excinfo.value)
 
 
-def test_health_without_a_key() -> None:
+def test_health_without_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     settings = AgentSettings(llm_provider="openai")
-    settings.openai_api_key = None
     model = build_openai_chat_model(settings)
     health = model.health()
     assert health.ok is False

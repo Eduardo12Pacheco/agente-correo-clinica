@@ -49,3 +49,7 @@ class LlmUnavailable(LlmError):
 
 class ExtraNotInstalled(DomainError):
     """An optional dependency group (for example ``[openai]``) is missing."""
+
+
+class CredentialError(DomainError):
+    """A credential could not be read, written or produced."""

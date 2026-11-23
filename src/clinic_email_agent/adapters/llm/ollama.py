@@ -52,7 +52,7 @@ class OllamaChatModel(LangChainChatModel):
                 model=self.model,
                 provider="ollama",
             )
-        if self.model not in names:
+        if self.model not in names and f"{self.model}:latest" not in names:
             return ModelHealth(
                 ok=False,
                 detail=(

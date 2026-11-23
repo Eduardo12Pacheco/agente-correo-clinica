@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+import respx
 
 from clinic_email_agent.adapters.config import AgentSettings
 from clinic_email_agent.adapters.embeddings.factory import build_embeddings
@@ -46,43 +47,35 @@ def test_fake_embeddings_handle_empty_text() -> None:
     assert all(value == 0.0 for value in vector)
 
 
+@respx.mock
 def test_ollama_embeddings_send_batches_and_discover_dim() -> None:
     payload = json.loads((FIXTURES / "ollama" / "embeddings.json").read_text(encoding="utf-8"))
-    requests: list[dict[str, object]] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        requests.append(json.loads(request.content))
-        return httpx.Response(200, json=payload)
-
-    embedder = OllamaEmbeddings(
-        model="bge-m3",
-        base_url="http://127.0.0.1:11500",
-        transport=httpx.MockTransport(handler),
+    route = respx.post("http://127.0.0.1:11500/api/embed").mock(
+        return_value=httpx.Response(200, json=payload)
     )
+    embedder = OllamaEmbeddings(model="bge-m3", base_url="http://127.0.0.1:11500")
     vectors = embedder.embed(["limpieza", "endodoncia"])
     assert len(vectors) == 2
     assert embedder.dim == len(vectors[0])
     assert embedder.id == f"ollama:bge-m3:{embedder.dim}"
-    assert requests[0]["model"] == "bge-m3"
-    assert requests[0]["input"] == ["limpieza", "endodoncia"]
+    request = json.loads(route.calls[0].request.content)
+    assert request["model"] == "bge-m3"
+    assert request["input"] == ["limpieza", "endodoncia"]
 
 
+@respx.mock
 def test_ollama_embeddings_retry_on_server_error(monkeypatch: pytest.MonkeyPatch) -> None:
     payload = {"embeddings": [[0.1, 0.2, 0.3]]}
-    attempts: list[int] = []
-
-    def handler(_request: httpx.Request) -> httpx.Response:
-        attempts.append(1)
-        if len(attempts) == 1:
-            return httpx.Response(503, json={"error": "loading model"})
-        return httpx.Response(200, json=payload)
-
-    monkeypatch.setattr("time.sleep", lambda _seconds: None)
-    embedder = OllamaEmbeddings(
-        model="bge-m3", base_url="http://127.0.0.1:11500", transport=httpx.MockTransport(handler)
+    route = respx.post("http://127.0.0.1:11500/api/embed").mock(
+        side_effect=[
+            httpx.Response(503, json={"error": "loading model"}),
+            httpx.Response(200, json=payload),
+        ]
     )
+    monkeypatch.setattr("time.sleep", lambda _seconds: None)
+    embedder = OllamaEmbeddings(model="bge-m3", base_url="http://127.0.0.1:11500")
     embedder.embed(["limpieza"])
-    assert len(attempts) == 2
+    assert route.call_count == 2
 
 
 def test_ollama_embeddings_exhausted_retries_raise() -> None:
@@ -99,6 +92,7 @@ def test_ollama_embeddings_exhausted_retries_raise() -> None:
         embedder.embed(["limpieza"])
 
 
+@respx.mock
 def test_openai_embeddings_send_batch_and_discover_dim() -> None:
     payload = {
         "object": "list",
@@ -109,22 +103,19 @@ def test_openai_embeddings_send_batch_and_discover_dim() -> None:
         "model": "text-embedding-3-small",
         "usage": {"prompt_tokens": 4, "total_tokens": 4},
     }
-    requests: list[dict[str, object]] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        requests.append(json.loads(request.content))
-        return httpx.Response(200, json=payload)
-
+    route = respx.post("https://api.openai.com/v1/embeddings").mock(
+        return_value=httpx.Response(200, json=payload)
+    )
     embedder = OpenAIEmbeddings(
         model="text-embedding-3-small",
         api_key="sk-test-canary-123456789012345",
-        transport=httpx.MockTransport(handler),
     )
     vectors = embedder.embed(["limpieza", "endodoncia"])
     assert vectors == [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6]]
     assert embedder.dim == 3
     assert embedder.id == "openai:text-embedding-3-small:3"
-    assert requests[0]["input"] == ["limpieza", "endodoncia"]
+    request = json.loads(route.calls[0].request.content)
+    assert request["input"] == ["limpieza", "endodoncia"]
 
 
 def test_openai_embeddings_require_a_key() -> None:
