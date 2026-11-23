@@ -1,6 +1,6 @@
 {
   "schema": "clinic-mail.eval-report/v1",
-  "model": "ollama",
+  "model": "qwen2.5:7b-instruct",
   "provider": "ollama",
   "started_at": "2026-11-23T03:45:59.308921-05:00",
   "metrics": {

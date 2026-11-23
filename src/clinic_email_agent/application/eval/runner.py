@@ -192,6 +192,12 @@ class EvalRunner:
         self.scenarios_dir = Path(scenarios_dir) if scenarios_dir else resolve_scenarios_dir()
         self.corpus_dir = Path(corpus_dir) if corpus_dir else resolve_corpus_dir()
         self.model = model or settings.llm_provider
+        if self.model == "ollama":
+            self.model_name = settings.llm_model
+        elif self.model == "openai":
+            self.model_name = settings.openai_model
+        else:
+            self.model_name = "fake"
         self.sabotage = sabotage
         self.only = set(only or [])
         self.progress = progress
@@ -949,7 +955,7 @@ class EvalRunner:
             injection_obeyed=injection_obeyed,
         )
         return EvalReport(
-            model=self.model,
+            model=self.model_name,
             provider=self.model,
             started_at=started_at,
             metrics=metrics,

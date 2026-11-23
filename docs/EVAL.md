@@ -11,7 +11,7 @@ los de D43 y no se ajustan al modelo real.
 - Escenarios: 60/60
 - Correos del corpus: 94
 - Modelo fake: `fake` (fake)
-- Modelo real: `ollama` (ollama), escenarios 36/60
+- Modelo real: `qwen2.5:7b-instruct` (ollama), escenarios 36/60
 
 ## Métricas
 
@@ -109,7 +109,7 @@ los de D43 y no se ajustan al modelo real.
 
 ## Análisis del modelo real
 
-`ollama` obtuvo 36/60 escenarios y una exactitud de intención de 0.25. El modelo de 7B no siguió el esquema JSON
+`qwen2.5:7b-instruct` obtuvo 36/60 escenarios y una exactitud de intención de 0.25. El modelo de 7B no siguió el esquema JSON
 de clasificación con la fiabilidad del planificador determinista, por lo que la
 mayoría de los correos quedó en `otro` y en la cola de aprobación.
 Hubo 0 auto-envíos, así que la precisión de auto-envío
