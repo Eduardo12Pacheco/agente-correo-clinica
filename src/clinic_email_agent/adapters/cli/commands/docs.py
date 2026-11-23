@@ -12,7 +12,13 @@ from clinic_email_agent.application.docs_third_party import (
     refresh_ui_snapshot,
     render_third_party_doc,
 )
-from clinic_email_agent.application.eval.report import EvalReport, render_markdown
+from clinic_email_agent.application.eval.report import (
+    README_EVAL_BEGIN,
+    README_EVAL_END,
+    EvalReport,
+    render_markdown,
+    render_readme_eval_table,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parents[5]
 
@@ -108,6 +114,18 @@ def _report_path(name: str) -> Path:
     return _REPO_ROOT / "evals" / "reports" / name
 
 
+def _readme_paths() -> tuple[Path, Path]:
+    return _REPO_ROOT / "README.md", _REPO_ROOT / "README.en.md"
+
+
+def _replace_eval_block(current: str, block: str) -> str:
+    start = current.find(README_EVAL_BEGIN)
+    end = current.find(README_EVAL_END)
+    if start == -1 or end == -1 or end < start:
+        raise ValueError("README is missing the generated EVAL-TABLE markers")
+    return current[:start] + block + current[end + len(README_EVAL_END) :]
+
+
 @docs_app.command("eval")
 def docs_eval(
     check: bool = typer.Option(False, "--check", help="Fail when docs/EVAL.md is out of date."),
@@ -115,7 +133,7 @@ def docs_eval(
         None, "--out", metavar="FILE", help="Write to FILE instead of docs/EVAL.md."
     ),
 ) -> None:
-    """Generate docs/EVAL.md from the committed fake and Ollama reports."""
+    """Generate docs/EVAL.md and the evaluation blocks of both READMEs."""
     fake_path = _report_path("fake-ci.json")
     if not fake_path.is_file():
         typer.echo(f"Missing fake report: {fake_path}", err=True)
@@ -129,16 +147,33 @@ def docs_eval(
     )
     rendered = render_markdown(fake, ollama)
     target = out or docs_eval_path()
+    readmes = _readme_paths()
+    blocks = {
+        "es": render_readme_eval_table(fake, ollama, language="es"),
+        "en": render_readme_eval_table(fake, ollama, language="en"),
+    }
     if check:
         current = target.read_text(encoding="utf-8") if target.is_file() else ""
         if current != rendered:
             typer.echo(f"Evaluation documentation is out of date: {target}", err=True)
             raise typer.Exit(code=1)
+        for path, language in zip(readmes, ("es", "en"), strict=True):
+            try:
+                expected = _replace_eval_block(path.read_text(encoding="utf-8"), blocks[language])
+            except (FileNotFoundError, ValueError) as error:
+                typer.echo(f"Evaluation documentation is out of date: {error}", err=True)
+                raise typer.Exit(code=1) from error
+            if path.read_text(encoding="utf-8") != expected:
+                typer.echo(f"Evaluation table is out of date: {path}", err=True)
+                raise typer.Exit(code=1)
         typer.echo(f"Evaluation documentation is up to date: {target}")
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(rendered, encoding="utf-8")
-    typer.echo(f"Wrote {target}")
+    for path, language in zip(readmes, ("es", "en"), strict=True):
+        current = path.read_text(encoding="utf-8")
+        path.write_text(_replace_eval_block(current, blocks[language]), encoding="utf-8")
+    typer.echo(f"Wrote {target} and the README evaluation tables")
 
 
 def docs_graph_path() -> Path:

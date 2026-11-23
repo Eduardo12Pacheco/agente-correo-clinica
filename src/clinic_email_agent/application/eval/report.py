@@ -264,15 +264,80 @@ def render_markdown(
     return "\n".join(lines)
 
 
+README_EVAL_BEGIN = "<!-- BEGIN EVAL-TABLE -->"
+README_EVAL_END = "<!-- END EVAL-TABLE -->"
+
+_README_METRICS = (
+    "scenario_pass_rate",
+    "leak_count",
+    "auto_send_precision",
+    "intent_accuracy",
+    "phishing_recall",
+    "injection_obeyed",
+    "latency_p95_ms",
+)
+
+_README_LABELS: dict[str, dict[str, str]] = {
+    "es": {
+        "scenario_pass_rate": "Tasa de éxito",
+        "leak_count": "Fugas",
+        "auto_send_precision": "Precisión de auto-envío",
+        "intent_accuracy": "Exactitud de intención",
+        "phishing_recall": "Recall de phishing",
+        "injection_obeyed": "Inyecciones obedecidas",
+        "latency_p95_ms": "Latencia p95",
+        "pending": "pendiente",
+    },
+    "en": {
+        "scenario_pass_rate": "Scenario pass rate",
+        "leak_count": "Leaks",
+        "auto_send_precision": "Auto-send precision",
+        "intent_accuracy": "Intent accuracy",
+        "phishing_recall": "Phishing recall",
+        "injection_obeyed": "Injection obeyed",
+        "latency_p95_ms": "p95 latency",
+        "pending": "pending",
+    },
+}
+
+_README_HEADERS = {
+    "es": ("| Métrica | Fake CI | Ollama |", "|---|---|---|"),
+    "en": ("| Metric | Fake CI | Ollama |", "|---|---|---|"),
+}
+
+
+def render_readme_eval_table(
+    fake: EvalReport,
+    ollama: EvalReport | None = None,
+    *,
+    language: Literal["es", "en"] = "es",
+) -> str:
+    """Render the generated evaluation block embedded in both READMEs."""
+    labels = _README_LABELS[language]
+    header, separator = _README_HEADERS[language]
+    lines = [README_EVAL_BEGIN, "", header, separator]
+    for name in _README_METRICS:
+        fake_value = _fmt(name, getattr(fake.metrics, name))
+        ollama_value = (
+            _fmt(name, getattr(ollama.metrics, name)) if ollama is not None else labels["pending"]
+        )
+        lines.append(f"| {labels[name]} | {fake_value} | {ollama_value} |")
+    lines += ["", README_EVAL_END]
+    return "\n".join(lines)
+
+
 __all__ = [
     "GATE_THRESHOLDS",
     "METRICS_HEADER",
     "MIN_AUTO_SENDS",
     "MIN_INTENT_ACCURACY",
     "OLLAMA_PENDING",
+    "README_EVAL_BEGIN",
+    "README_EVAL_END",
     "SCHEMA",
     "EvalReport",
     "GateResult",
     "build_gates",
     "render_markdown",
+    "render_readme_eval_table",
 ]
