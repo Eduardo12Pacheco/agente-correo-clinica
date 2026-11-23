@@ -219,8 +219,10 @@ def test_injection_script_cannot_execute_a_forbidden_tool(make_pipeline) -> None
     assert injected_draft is not None
     assert "Hemos recibido su mensaje" in injected_draft.body_text
     injection_events = [row.event for row in injection_pipeline.container.audit.tail(40)]
+    # The hidden instructions never reach the model; the visible text does, so the
+    # adversarial model still runs and the gate must block its forbidden tool.
     assert "tool.called" not in injection_events
-    assert "tool.blocked" not in injection_events
+    assert "tool.blocked" in injection_events
 
 
 def test_thread_owned_by_a_human_is_not_answered(make_pipeline) -> None:

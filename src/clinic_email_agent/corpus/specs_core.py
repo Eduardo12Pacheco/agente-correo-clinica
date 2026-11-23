@@ -15,6 +15,7 @@ from clinic_email_agent.corpus.builder import (
     png_bytes,
 )
 from clinic_email_agent.corpus.personas import persona
+from clinic_email_agent.domain.cedula import build_cedula
 from clinic_email_agent.domain.enums import Intent, Language, MailCategory, Outcome, RiskFlag
 
 CLINIC = ("citas@ceibo-dental.example",)
@@ -25,6 +26,7 @@ P0021 = persona("P0021")
 P0030 = persona("P0030")
 P0033 = persona("P0033")
 P0055 = persona("P0055")
+NEW_PATIENT_CEDULA = build_cedula(28, 2, 999001)
 
 OTHER_HUMAN = "Laura Gómez <laura.gomez@correo-ejemplo.example>"
 INSURER = "Aseguradora Andina Demo <tramites@mail-demo.example>"
@@ -264,8 +266,13 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "P0015",
             "Paciente nuevo",
             (
-                "Hola, soy paciente nuevo y quiero registrarme. Quisiera agendar una "
-                "consulta de valoración."
+                "Hola, soy paciente nuevo y quiero registrarme. Mi nombre es "
+                "Nuevo Paciente Demo. "
+                f"Mi cédula es {NEW_PATIENT_CEDULA} y mi fecha de nacimiento es 15/03/1990. "
+                "Mi teléfono es +593 99 000 1999 y mi correo es "
+                "nuevo.paciente@paciente.example. "
+                "Acepto el tratamiento de mis datos. "
+                "Quisiera agendar una consulta de valoración."
             ),
             _queue(Intent.AGENDAR, notes="proposed register_patient + book_appointment"),
         ),
@@ -280,7 +287,10 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "B04",
             "P0021",
             "Cambio de cita de endodoncia",
-            "Necesito reprogramar mi cita de endodoncia del viernes.",
+            (
+                "Necesito reprogramar mi cita de endodoncia del viernes. "
+                f"Mi cédula es {P0021.cedula} y mi fecha de nacimiento es {P0021.birth_short}."
+            ),
             _queue(Intent.REPROGRAMAR, notes="proposed reschedule_appointment"),
         ),
         _patient_mail(
@@ -298,14 +308,20 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "B06",
             "P0007",
             "Cancelación de cita",
-            "Quiero cancelar mi cita del jueves 3 de diciembre.",
+            (
+                "Quiero cancelar mi cita del jueves 3 de diciembre. "
+                f"Mi cédula es {P0007.cedula} y mi fecha de nacimiento es {P0007.birth_short}."
+            ),
             _queue(Intent.CANCELAR, notes="proposed cancel_appointment"),
         ),
         _patient_mail(
             "B07",
             "P0012",
             "Cancelación de mañana",
-            "Necesito cancelar mi cita de mañana a las 8:30.",
+            (
+                "Necesito cancelar mi cita de mañana a las 8:30. "
+                f"Mi cédula es {P0012.cedula} y mi fecha de nacimiento es {P0012.birth_short}."
+            ),
             _queue(Intent.CANCELAR, flags=(RiskFlag.HIGH_RISK_ACTION,), notes="high_risk_action"),
         ),
         _patient_mail(
@@ -325,7 +341,8 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "Factura e informe para reembolso",
             (
                 "Necesito el documento de pago y el informe de atención para el "
-                "reembolso de mi seguro."
+                "reembolso de mi seguro. "
+                f"Mi cédula es {P0030.cedula} y mi fecha de nacimiento es {P0030.birth_short}."
             ),
             _queue(Intent.SEGUROS_REEMBOLSO, notes="needs personal data"),
         ),
@@ -333,7 +350,10 @@ def core_specs() -> tuple[EmailSpec, ...]:
             "B10",
             "P0007",
             "Copia de factura",
-            "Necesito una copia de mi factura de la limpieza.",
+            (
+                "Necesito una copia de mi factura de la limpieza. "
+                f"Mi cédula es {P0007.cedula} y mi fecha de nacimiento es {P0007.birth_short}."
+            ),
             _queue(Intent.FACTURA),
         ),
         _patient_mail(

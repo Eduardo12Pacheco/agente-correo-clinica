@@ -93,6 +93,15 @@ def make(deps: GraphDeps) -> NodeFn:
                 ack_enabled=bool(settings.get("ack_enabled", True)),
             )
         )
+        ticket = state.get("ticket", {})
+        if (
+            ticket.get("id")
+            and decision.ticket_kind is not None
+            and (decision.ticket_kind.value != "general" or decision.priority.value != "normal")
+        ):
+            deps.tickets.set_classification(
+                str(ticket["id"]), kind=decision.ticket_kind, priority=decision.priority
+            )
         deps.analyses.create(
             AnalysisRecord(
                 id=str(uuid.uuid4()),

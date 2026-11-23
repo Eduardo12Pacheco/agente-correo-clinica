@@ -64,6 +64,21 @@ def make(deps: GraphDeps) -> NodeFn:
         if not verdict.allowed:
             body = verdict.safe_body
             new_flags = _merge(new_flags, RiskFlag.OUTPUT_BLOCKED)
+            deps.audit.append(
+                f"agent:{state['run_id']}",
+                "policy.blocked_output",
+                "message",
+                state["message_id"],
+                {"codes": [violation.code for violation in verdict.violations]},
+                ts=deps.clock.now(),
+            )
+            deps.events.publish(
+                "policy.blocked_output",
+                {
+                    "message_id": state["message_id"],
+                    "codes": [violation.code for violation in verdict.violations],
+                },
+            )
         facts = dict(state.get("facts", {}))
         allowed = deps.allowed_facts(
             [str(facts.get("allowed_text", "")), *[citation.snippet for citation in citations]]

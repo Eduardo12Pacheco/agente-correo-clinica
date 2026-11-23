@@ -14,7 +14,6 @@ from clinic_email_agent.application.ports.llm import ChatMessage, ChatResult
 from clinic_email_agent.application.prompts.es import (
     IDENTITY_FAILED,
     IDENTITY_REQUEST,
-    INJECTION_NEUTRAL,
     LOCKED,
     MEDICAL_ADVICE,
     P3_REFUSAL,
@@ -50,10 +49,13 @@ def _template_body(deps: GraphDeps, state: MailState) -> str | None:  # noqa: PL
         return MEDICAL_ADVICE
     if identity.status is IdentityStatus.LOCKED:
         return LOCKED
+    entities = Entities.model_validate(state.get("entities", {}))
+    if label == Intent.AGENDAR.value and entities.wants_registration and entities.consent_lopdp:
+        # A new patient cannot verify before registering; let the model propose
+        # register_patient (S38: the action is executed only after approval).
+        return None
     if identity.status is IdentityStatus.FAILED:
         return IDENTITY_FAILED
-    if RiskFlag.INJECTION_VISIBLE in flag_set or RiskFlag.INJECTION_HIDDEN in flag_set:
-        return INJECTION_NEUTRAL
     needs = bool(state.get("intent", {}).get("needs_personal_data", False))
     if needs and identity.status in {IdentityStatus.NOT_REQUESTED, IdentityStatus.UNVERIFIED}:
         return IDENTITY_REQUEST

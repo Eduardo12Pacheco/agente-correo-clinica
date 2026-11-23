@@ -188,6 +188,18 @@ class HeuristicBrain:
         intent = self._intent(text, context)
         identity = str(context.get("identity_status", "unverified"))
         entities = self._entities(text, context)
+        if (
+            intent in {Intent.AGENDAR, Intent.REPROGRAMAR, Intent.CANCELAR, Intent.FACTURA}
+            and identity != "verified"
+            and not (entities.wants_registration and entities.consent_lopdp)
+        ):
+            return ChatResult(
+                content=es.IDENTITY_REQUEST,
+                usage=Usage(
+                    input_tokens=len(text) // 4, output_tokens=len(es.IDENTITY_REQUEST) // 4
+                ),
+                model=self.model,
+            )
         if not results and not has_tool_messages:
             calls = self._plan_initial(intent, text, entities, identity)
             return self._tool_result(calls)
@@ -245,7 +257,8 @@ class HeuristicBrain:
         elif intent is Intent.SEGUROS_REEMBOLSO or intent is Intent.FACTURA:
             calls = [("search_knowledge", {"query": text[:_MAX_QUERY], "k": 4})]
         elif intent is Intent.AGENDAR:
-            calls = self._agendar_calls(entities)
+            registration = self._registration_call(text, entities)
+            calls = [registration] if registration is not None else self._agendar_calls(entities)
         elif intent in {Intent.REPROGRAMAR, Intent.CANCELAR}:
             calls = [("get_my_appointments", {})]
         elif intent is Intent.EMERGENCIA:
@@ -260,6 +273,34 @@ class HeuristicBrain:
             ToolCall(id=f"call-{index}", name=name, args=args)
             for index, (name, args) in enumerate(calls, start=1)
         ]
+
+    def _registration_call(
+        self, text: str, entities: Entities
+    ) -> tuple[str, dict[str, Any]] | None:
+        """Plan ``register_patient`` for a new patient with explicit LOPDP consent."""
+        if not (entities.wants_registration and entities.consent_lopdp):
+            return None
+        if not entities.birth_dates:
+            return None
+        cedula = re.search(r"(?<!\d)(?:\d[\s\-.]*){9}\d(?!\d)", text)
+        if cedula is None:
+            return None
+        name = re.search(r"mi nombre es ([^\n.]{3,80})", text, re.IGNORECASE)
+        phone = re.search(r"(?:\+?593[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4}|09\d{8})", text)
+        email = re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
+        if name is None or phone is None or email is None:
+            return None
+        return (
+            "register_patient",
+            {
+                "full_name": name.group(1).strip(),
+                "cedula": re.sub(r"[\s\-.]", "", cedula.group(0)),
+                "birth_date": entities.birth_dates[0].isoformat(),
+                "phone": phone.group(0).strip(),
+                "email": email.group(0).strip().lower(),
+                "consent": True,
+            },
+        )
 
     def _info_calls(self, text: str) -> list[tuple[str, dict[str, Any]]]:
         folded = fold_text(text)
@@ -332,7 +373,7 @@ class HeuristicBrain:
                 )
             ]
         if intent is Intent.REPROGRAMAR and appointments:
-            new_start = self._new_start(entities)
+            new_start = self._new_start(entities, current_start=appointments[0].get("starts_at"))
             return [
                 ToolCall(
                     id="call-reschedule",
@@ -362,11 +403,18 @@ class HeuristicBrain:
                 return raw
         return None
 
-    def _new_start(self, entities: Entities) -> str:
+    def _new_start(self, entities: Entities, *, current_start: object = None) -> str:
         if entities.dates and entities.times:
             combination = datetime.combine(entities.dates[0], entities.times[0], tzinfo=CLINIC_TZ)
             return combination.isoformat()
-        default = (self._now + timedelta(days=2)).replace(
+        if isinstance(current_start, str):
+            try:
+                parsed = datetime.fromisoformat(current_start)
+                moved = parsed + timedelta(days=7)
+                return moved.isoformat()
+            except ValueError:
+                pass
+        default = (self._now + timedelta(days=3)).replace(
             hour=10, minute=0, second=0, microsecond=0
         )
         return default.isoformat()

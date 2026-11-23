@@ -66,6 +66,8 @@ class RunResult(BaseModel):
     intent: str = ""
     language: str = ""
     confidence: float = 0.0
+    identity_status: str = ""
+    identity_patient_id: str | None = None
     flags: list[str] = Field(default_factory=list)
     sla_due_at: str | None = None
     events: list[tuple[str, dict[str, Any]]] = Field(default_factory=list)
@@ -200,6 +202,7 @@ class PipelineRunner:
         parsed = output.get("parsed") or {}
         security = output.get("security") or {}
         intent = output.get("intent") or {}
+        identity = output.get("identity") or {}
         ticket = output.get("ticket") or {}
         sender = parsed.get("from_") or {}
         return RunResult(
@@ -217,6 +220,10 @@ class PipelineRunner:
             intent=str(intent.get("label", "")),
             language=str(output.get("language", "")),
             confidence=float(intent.get("confidence", 0.0) or 0.0),
+            identity_status=str(identity.get("status", "")),
+            identity_patient_id=(
+                str(identity.get("patient_id")) if identity.get("patient_id") else None
+            ),
             flags=[str(item) for item in output.get("risk_flags", []) or []],
             sla_due_at=ticket.get("sla_due_at"),
             events=events,
