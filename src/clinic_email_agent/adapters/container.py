@@ -54,6 +54,7 @@ from clinic_email_agent.application.ports.embeddings import EmbeddingPort
 from clinic_email_agent.application.ports.knowledge import KnowledgePort, Retrieved
 from clinic_email_agent.application.ports.llm import ChatModelPort
 from clinic_email_agent.application.ports.mail import SenderPort
+from clinic_email_agent.application.ports.repositories import AccountRecord
 from clinic_email_agent.application.prompts.es import (
     BLOCKED_FALLBACK,
     CLASSIFY_SYSTEM,
@@ -242,6 +243,15 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
     drafts = SqlDraftRepo(sessions)
     analyses = SqlAnalysisRepo(sessions)
     accounts = SqlAccountRepo(sessions)
+    if accounts.get(settings.default_account) is None:
+        accounts.upsert(
+            AccountRecord(
+                id=settings.default_account,
+                name="Simulador",
+                kind="simulator",
+                auto_send_enabled=True,
+            )
+        )
     app_settings = SqlSettingsRepo(sessions)
     users = SqlUserRepo(sessions)
     traces = SqlTraceRepo(sessions)
