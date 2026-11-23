@@ -1,0 +1,17 @@
+{
+  "id": "chatcmpl-text-1",
+  "object": "chat.completion",
+  "created": 1764675600,
+  "model": "gpt-4o-mini",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "La limpieza dental (profilaxis) tiene un costo de $40.00 y dura 45 minutos."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20}
+}

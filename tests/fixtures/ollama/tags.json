@@ -1,0 +1,6 @@
+{
+  "models": [
+    {"name": "qwen2.5:7b-instruct", "model": "qwen2.5:7b-instruct", "modified_at": "2026-11-22T00:00:00Z", "size": 4683087332, "digest": "845dbda0ea48", "details": {"family": "qwen2", "parameter_size": "7.6B", "quantization_level": "Q4_K_M"}},
+    {"name": "bge-m3:latest", "model": "bge-m3:latest", "modified_at": "2026-11-22T00:00:00Z", "size": 1161527296, "digest": "790764642607", "details": {"family": "bert", "parameter_size": "567M", "quantization_level": "F16"}}
+  ]
+}

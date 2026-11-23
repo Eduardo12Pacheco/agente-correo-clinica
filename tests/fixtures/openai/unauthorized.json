@@ -1,0 +1,8 @@
+{
+  "error": {
+    "message": "Incorrect API key provided: sk-test-canary-123456789012345.",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_api_key"
+  }
+}

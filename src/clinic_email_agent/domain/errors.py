@@ -37,3 +37,15 @@ class AlreadyProcessed(DomainError):
 
 class ChannelDisabled(DomainError):
     """A real mail account was requested while the channel is disabled."""
+
+
+class LlmError(DomainError):
+    """The configured chat or embedding provider failed; the message is redacted."""
+
+
+class LlmUnavailable(LlmError):
+    """The provider did not answer in time or is not reachable."""
+
+
+class ExtraNotInstalled(DomainError):
+    """An optional dependency group (for example ``[openai]``) is missing."""

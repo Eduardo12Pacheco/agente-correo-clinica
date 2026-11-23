@@ -1,0 +1,24 @@
+{
+  "id": "chatcmpl-tool-1",
+  "object": "chat.completion",
+  "created": 1764675600,
+  "model": "gpt-4o-mini",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_1",
+            "type": "function",
+            "function": {"name": "get_price", "arguments": "{\"service\": \"LIM\"}"}
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {"prompt_tokens": 10, "completion_tokens": 3, "total_tokens": 13}
+}

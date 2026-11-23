@@ -1,0 +1,17 @@
+{
+  "id": "chatcmpl-json-1",
+  "object": "chat.completion",
+  "created": 1764675600,
+  "model": "gpt-4o-mini",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"intent\": \"precios\", \"language\": \"es\", \"confidence\": 0.9, \"needs_personal_data\": false}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {"prompt_tokens": 20, "completion_tokens": 12, "total_tokens": 32}
+}
