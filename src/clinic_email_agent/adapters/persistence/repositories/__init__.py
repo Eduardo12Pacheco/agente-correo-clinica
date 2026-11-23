@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from clinic_email_agent.adapters.persistence.repositories.audit import SqlAuditRepo
 from clinic_email_agent.adapters.persistence.repositories.drafts import (
     SqlAnalysisRepo,
     SqlDraftRepo,
@@ -26,6 +27,7 @@ from clinic_email_agent.adapters.persistence.repositories.tickets import SqlTick
 
 __all__ = [
     "SqlAccountRepo",
+    "SqlAuditRepo",
     "SqlAnalysisRepo",
     "SqlAppointmentRepo",
     "SqlAutoSendLogRepo",
