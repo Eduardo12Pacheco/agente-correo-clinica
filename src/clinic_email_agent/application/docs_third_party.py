@@ -177,6 +177,10 @@ def python_license_rows() -> list[dict[str, str]]:
         project_urls = metadata.get_all("Project-URL") or []
         if not url and project_urls:
             url = project_urls[0].split(",", 1)[-1].strip()
+        if not url or "TODO" in url.upper():
+            # Some upstream metadata ships placeholder home pages (sqlite-vec is
+            # one); fall back to the canonical PyPI page instead of publishing it.
+            url = f"https://pypi.org/project/{metadata.get('Name') or name}/"
         rows.append(
             {
                 "name": metadata.get("Name") or name,

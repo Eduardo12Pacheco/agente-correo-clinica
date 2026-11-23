@@ -425,7 +425,7 @@
       "name": "sqlite-vec",
       "version": "0.1.9",
       "license": "MIT License, Apache License, Version 2.0",
-      "url": "https://TODO.com"
+      "url": "https://pypi.org/project/sqlite-vec/"
     },
     {
       "name": "starlette",
