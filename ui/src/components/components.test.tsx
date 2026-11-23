@@ -347,6 +347,21 @@ describe("Tabs, Switch, Dialog, Drawer", () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
+  it("keeps keyboard focus inside an open dialog", async () => {
+    renderWithProviders(
+      <Dialog open onOpenChange={vi.fn()} title="Confirmar envío">
+        <button type="button">Primero</button>
+        <button type="button">Segundo</button>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
   it("closes a drawer with Escape", async () => {
     const onOpenChange = vi.fn();
     renderWithProviders(
