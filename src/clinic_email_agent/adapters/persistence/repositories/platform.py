@@ -252,6 +252,17 @@ class SqlAutoSendLogRepo:
                 or 0
             )
 
+    def has_for_ticket(self, ticket_id: str, kind: str) -> bool:
+        with self._sessions() as session:
+            return (
+                session.scalar(
+                    select(AutoSendLogRow.id)
+                    .where(AutoSendLogRow.ticket_id == ticket_id, AutoSendLogRow.kind == kind)
+                    .limit(1)
+                )
+                is not None
+            )
+
     def count_since(self, recipient_hash: str, kind: str, since: datetime) -> int:
         with self._sessions() as session:
             return int(

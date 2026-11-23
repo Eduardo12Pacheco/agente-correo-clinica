@@ -85,3 +85,11 @@ def test_record_persists_an_entry(limiter: RateLimiter) -> None:
     entry = limiter.record(recipient, "auto", ticket_id="tk1")
     assert entry.recipient_hash == recipient
     assert limiter.repo.count_since(recipient, "auto", NOW - timedelta(hours=1)) == 1
+
+
+def test_has_for_ticket_persists_the_acknowledgement_guard(limiter: RateLimiter) -> None:
+    recipient = limiter.hash_recipient("ana@example.com")
+    limiter.record(recipient, "ack", ticket_id="tk-1")
+    assert limiter.repo.has_for_ticket("tk-1", "ack") is True
+    assert limiter.repo.has_for_ticket("tk-1", "auto") is False
+    assert limiter.repo.has_for_ticket("tk-2", "ack") is False
