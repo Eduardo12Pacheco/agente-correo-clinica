@@ -80,6 +80,13 @@ class SimulatorSender:
             )
         return uid
 
+    def _thread_id(self, message: OutgoingMessage) -> str | None:
+        """Resolve the thread of a reply from the message it answers (S15)."""
+        if not message.in_reply_to:
+            return None
+        original = self._messages.by_message_id_header(message.in_reply_to)
+        return original.thread_id if original is not None else None
+
     def _store(
         self,
         message: OutgoingMessage,
@@ -89,6 +96,7 @@ class SimulatorSender:
         digest: str,
         now: datetime,
     ) -> None:
+        thread_id = self._thread_id(message)
         for recipient in message.to:
             account_id = f"persona:{recipient.lower()}"
             self._messages.add(
@@ -110,6 +118,7 @@ class SimulatorSender:
                     received_at=now,
                     raw_sha256=digest,
                     size=len(raw),
+                    thread_id=thread_id,
                 )
             )
         self._messages.add(

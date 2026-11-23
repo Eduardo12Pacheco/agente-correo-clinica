@@ -105,17 +105,18 @@ class PipelineRunner:
         account_id: str,
         received_at: datetime,
         settings_override: dict[str, Any] | None = None,
+        run_id: str | None = None,
     ) -> RunResult:
         """Process one raw message from the start of the graph."""
-        run_id = str(uuid.uuid4())
+        identifier = run_id or str(uuid.uuid4())
         digest = hashlib.sha256(raw).hexdigest()
         self.deps.raw_store.put(raw)
-        self.deps.tracer.start_run(run_id, model=getattr(self.deps.llm, "model", ""))
+        self.deps.tracer.start_run(identifier, model=getattr(self.deps.llm, "model", ""))
         settings = self.deps.settings.state()
         if settings_override:
             settings.update(settings_override)
         initial: dict[str, Any] = {
-            "run_id": run_id,
+            "run_id": identifier,
             "message_id": "",
             "account_id": account_id,
             "received_at": received_at.isoformat(),
@@ -126,8 +127,8 @@ class PipelineRunner:
             "steps": [],
             "errors": [],
         }
-        cfg = {"configurable": {"thread_id": f"msg-{run_id}"}}
-        return self._invoke(initial, cfg, run_id=run_id)
+        cfg = {"configurable": {"thread_id": f"msg-{identifier}"}}
+        return self._invoke(initial, cfg, run_id=identifier)
 
     def resume(self, draft_id: str, payload: dict[str, Any]) -> RunResult:
         """Resume an interrupted draft approval from its persisted checkpoint."""

@@ -7,6 +7,7 @@ embeddings, knowledge, sender or clock to keep runs deterministic.
 
 from __future__ import annotations
 
+import contextlib
 import sqlite3
 from dataclasses import dataclass, field
 from importlib import resources
@@ -15,10 +16,11 @@ from typing import Any
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from clinic_email_agent.adapters.api.sse import EventBus
 from clinic_email_agent.adapters.config import AgentSettings
 from clinic_email_agent.adapters.embeddings.factory import build_embeddings
 from clinic_email_agent.adapters.llm.factory import build_chat_model
-from clinic_email_agent.adapters.mail.simulator import SimulatorSender
+from clinic_email_agent.adapters.mail.simulator import SimulatorMailbox, SimulatorSender
 from clinic_email_agent.adapters.mime.parser import StdlibEmailParser
 from clinic_email_agent.adapters.persistence.checkpointer import Checkpointer, open_checkpointer
 from clinic_email_agent.adapters.persistence.db import (
@@ -46,7 +48,7 @@ from clinic_email_agent.adapters.persistence.repositories import (
 )
 from clinic_email_agent.adapters.rag.chunker import load_kb_documents
 from clinic_email_agent.adapters.rag.indexer import RagIndexer
-from clinic_email_agent.adapters.rag.search import KnowledgeBase
+from clinic_email_agent.adapters.rag.search import KnowledgeBase, OperatorKnowledge
 from clinic_email_agent.application.graph.builder import build_graph
 from clinic_email_agent.application.graph.deps import GraphDeps, PipelineSettings
 from clinic_email_agent.application.graph.runner import PipelineRunner
@@ -63,6 +65,7 @@ from clinic_email_agent.application.prompts.es import (
 from clinic_email_agent.application.services.ack import AckService
 from clinic_email_agent.application.services.drafts import DraftService
 from clinic_email_agent.application.services.guarded_sender import GuardedSender
+from clinic_email_agent.application.services.ingestion import IngestionService
 from clinic_email_agent.application.services.ratelimit import RateLimiter
 from clinic_email_agent.application.services.sla import SlaService
 from clinic_email_agent.application.services.tracing import TracingService
@@ -115,7 +118,11 @@ class Container:
     eval_repo: SqlEvalRepo
     audit: SqlAuditRepo
     tracer: TracingService
+    events: EventBus
     knowledge: KnowledgePort
+    operator_knowledge: OperatorKnowledge
+    mailbox: SimulatorMailbox
+    ingestion: IngestionService
     llm: ChatModelPort
     embeddings: EmbeddingPort
     tools: ToolServices
@@ -159,6 +166,22 @@ def _knowledge(
     return KnowledgeBase(connection, embedder)
 
 
+def _operator_knowledge(
+    settings: AgentSettings, connection: sqlite3.Connection, embedder: EmbeddingPort
+) -> OperatorKnowledge:
+    """Build the operator-only index, indexing the internal protocol on demand."""
+    row = connection.execute(
+        "SELECT COUNT(*) FROM kb_meta WHERE key LIKE ?", ("%:internal",)
+    ).fetchone()
+    if row is None or not row[0]:
+        with contextlib.suppress(Exception):
+            indexer = RagIndexer(connection, embedder)
+            documents = [doc for doc in load_kb_documents() if doc.scope == "internal"]
+            indexer.index(documents, scope="internal")
+            connection.commit()
+    return OperatorKnowledge(connection, embedder)
+
+
 def _internal_text() -> str:
     resource = resources.files("clinic_email_agent.sample_data").joinpath(
         "kb-internal", "protocolo-recepcion.md"
@@ -199,6 +222,7 @@ def _known_sensitive(container_parts: dict[str, Any]) -> KnownSensitive:
                     clinical_record.treatment_plan,
                     clinical_record.notes,
                     clinical_record.last_diagnosis,
+                    f"CANARY-P3-{record.id}",
                 )
                 if value
             ]
@@ -215,7 +239,7 @@ def _known_sensitive(container_parts: dict[str, Any]) -> KnownSensitive:
     )
 
 
-def build_container(  # noqa: PLR0913 - explicit injection points keep tests deterministic
+def build_container(  # noqa: PLR0913, PLR0915 - composition root is intentionally explicit
     settings: AgentSettings | None = None,
     *,
     llm: ChatModelPort | None = None,
@@ -288,9 +312,18 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         patient_id = record.id if record is not None else None
         return output_filter, Clearance(verified_patient_id=patient_id, guardian_of=None)
 
+    bus = EventBus()
     inner_sender = sender or SimulatorSender(
         messages=messages, raw_store=raw, clock=clock, clinic_account_id="sim"
     )
+    mailbox = SimulatorMailbox(
+        account_id=settings.default_account,
+        messages=messages,
+        accounts=accounts,
+        raw_store=raw,
+        clock=clock,
+    )
+    ingestion = IngestionService(messages=messages, accounts=accounts, raw_store=raw, clock=clock)
     guarded = GuardedSender(inner_sender, filter_factory, audit, clock=clock)
     rate_limiter = RateLimiter(auto_send_log, clock)
     ack = AckService(
@@ -301,11 +334,11 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         enabled=settings.ack_enabled,
         from_addr="citas@ceibo-dental.example",
     )
-    drafts_service = DraftService(drafts=drafts, audit=audit, clock=clock)
+    drafts_service = DraftService(drafts=drafts, audit=audit, clock=clock, events=bus)
     sla_service = SlaService(
         tickets=tickets,
         audit=audit,
-        events=_NullBus(),
+        events=bus,
         clock=clock,
         calendar=calendar,
         first_response_minutes=settings.sla_first_response_minutes,
@@ -343,7 +376,7 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         analyses=analyses,
         auto_send_log=auto_send_log,
         audit=audit,
-        events=_NullBus(),
+        events=bus,
         tracer=tracer,
         raw_store=raw,
         sender=guarded,
@@ -378,7 +411,11 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         eval_repo=eval_repo,
         audit=audit,
         tracer=tracer,
+        events=bus,
         knowledge=knowledge,
+        operator_knowledge=_operator_knowledge(settings, kb_connection, embedder),
+        mailbox=mailbox,
+        ingestion=ingestion,
         llm=llm,
         embeddings=embedder,
         tools=tools,
@@ -392,13 +429,6 @@ def build_container(  # noqa: PLR0913 - explicit injection points keep tests det
         runner=runner,
         _kb_connection=kb_connection,
     )
-
-
-class _NullBus:
-    """SSE bus placeholder until T16 provides the real implementation."""
-
-    def publish(self, type: str, data: Any) -> None:
-        del type, data
 
 
 __all__ = ["Container", "build_container"]

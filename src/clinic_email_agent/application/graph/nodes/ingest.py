@@ -35,28 +35,60 @@ def _headers(raw: bytes) -> tuple[str | None, str, str, list[str], Any]:
     )
 
 
+def _announce_received(  # noqa: PLR0913, PLR0917 - explicit audit context
+    deps: GraphDeps,
+    state: MailState,
+    message: MessageRecord,
+    account: str,
+    digest: str,
+    received_at: Any,
+) -> None:
+    """Audit and publish ``mail.received`` once per ingested message."""
+    deps.audit.append(
+        f"agent:{state['run_id']}",
+        "mail.received",
+        "message",
+        message.id,
+        {"account_id": account, "raw_sha256": digest, "size": message.size},
+        ts=received_at,
+    )
+    deps.events.publish(
+        "mail.received",
+        {"message_id": message.id, "account_id": account, "raw_sha256": digest},
+    )
+
+
 def make(deps: GraphDeps) -> NodeFn:
     """Build the ingest node."""
 
     def node(state: MailState) -> dict[str, Any]:
         account = state.get("account_id") or deps.settings.clinic_account_id
         digest = state["raw_sha256"]
-        if deps.messages.is_processed(account, f"raw:{digest}"):
+        released = bool((state.get("settings") or {}).get("released_from_quarantine"))
+        if not released and deps.messages.is_processed(account, f"raw:{digest}"):
             return {"duplicate": True, "outcome": {"status": "duplicate"}}
         raw = deps.raw_store.get(digest)
         message_id, sender, subject, to, parsed_date = _headers(raw)
         if message_id:
             existing = deps.messages.by_message_id_header(message_id)
+            if existing is not None and released:
+                return {
+                    "message_id": existing.id,
+                    "duplicate": False,
+                    "received_at": deps.clock.now().isoformat(),
+                }
             if existing is not None and existing.status != "failed":
                 already_processed = deps.messages.is_processed(account, f"raw:{digest}")
                 if existing.status != "received" or already_processed:
                     return {"duplicate": True, "outcome": {"status": "duplicate"}}
                 # A mailbox delivery already stored the row: reuse it so the
                 # simulator and the ingestion service share one message record.
+                received_at = deps.clock.now()
+                _announce_received(deps, state, existing, account, digest, received_at)
                 return {
                     "message_id": existing.id,
                     "duplicate": False,
-                    "received_at": deps.clock.now().isoformat(),
+                    "received_at": received_at.isoformat(),
                 }
             if existing is not None:
                 return {
@@ -85,18 +117,7 @@ def make(deps: GraphDeps) -> NodeFn:
             status="received",
         )
         deps.messages.add(message)
-        deps.audit.append(
-            f"agent:{state['run_id']}",
-            "mail.received",
-            "message",
-            message.id,
-            {"account_id": account, "raw_sha256": digest, "size": len(raw)},
-            ts=received_at,
-        )
-        deps.events.publish(
-            "mail.received",
-            {"message_id": message.id, "account_id": account, "raw_sha256": digest},
-        )
+        _announce_received(deps, state, message, account, digest, received_at)
         return {
             "message_id": message.id,
             "duplicate": False,

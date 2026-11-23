@@ -18,9 +18,12 @@ def make(deps: GraphDeps) -> NodeFn:
     def node(state: MailState) -> dict[str, Any]:
         email = parsed(state)
         assessment = assess(email)
+        released = bool((state.get("settings") or {}).get("released_from_quarantine"))
         sender = email.from_.addr.strip().lower()
         loop = sender.endswith("@ceibo-dental.example")
         flags = add_flags(state, *assessment.flags)
+        if released:
+            flags = add_flags({"risk_flags": flags}, RiskFlag.RELEASED_FROM_QUARANTINE)
         if loop and (
             sender != deps.settings.clinic_from.lower()
             or RiskFlag.SPOOFED_INTERNAL_SENDER in assessment.flags
@@ -51,10 +54,12 @@ def make(deps: GraphDeps) -> NodeFn:
     return node
 
 
-def route(state: MailState) -> str:
+def route(state: MailState) -> str:  # noqa: PLR0911 - one return per routing branch
     """Route after triage: suppress, quarantine, human owned or continue."""
     if state.get("duplicate"):
         return "duplicate"
+    if bool((state.get("settings") or {}).get("released_from_quarantine")):
+        return "continue"
     if state.get("sender_is_clinic"):
         return "suppress"
     category = str(state.get("security", {}).get("category", "request"))

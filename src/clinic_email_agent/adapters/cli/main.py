@@ -14,6 +14,7 @@ from clinic_email_agent.adapters.cli.commands.kb import kb_app
 from clinic_email_agent.adapters.cli.commands.mail import mail_app
 from clinic_email_agent.adapters.cli.commands.process import process_command
 from clinic_email_agent.adapters.cli.commands.seed import seed_command
+from clinic_email_agent.adapters.cli.commands.serve import serve_command
 from clinic_email_agent.adapters.cli.commands.watch import watch_command
 
 app = typer.Typer(
@@ -34,6 +35,7 @@ app.command("doctor")(doctor_command)
 app.command("chat")(chat_command)
 app.command("process")(process_command)
 app.command("watch")(watch_command)
+app.command("serve")(serve_command)
 app.add_typer(drafts_app, name="drafts")
 app.command("graph")(graph_command)
 app.add_typer(audit_app, name="audit")
