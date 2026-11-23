@@ -8,6 +8,7 @@ from typing import Any
 from clinic_email_agent.adapters.api.schemas import (
     AttachmentOut,
     BannerOut,
+    ThreadEventOut,
     ThreadMessageOut,
     ThreadSummary,
     TicketOut,
@@ -263,6 +264,47 @@ def parse_thread_status(value: str | None) -> ThreadStatus | None:
     return _THREAD_STATUS.get(value)
 
 
+def thread_events(
+    container: Container,
+    thread_id: str,
+    message_ids: list[str],
+    *,
+    ticket_id: str | None = None,
+) -> list[ThreadEventOut]:
+    """Audit events belonging to a thread, its messages and their pipeline runs.
+
+    The audit log is the operator-facing system timeline (verification, tool
+    calls, policy decisions, acks, drafts).  Events are correlated through the
+    message/thread/ticket subjects and, for tool calls, through the run actor
+    discovered on the same run's message events.  Returned oldest first.
+    """
+    ids = set(message_ids)
+    all_rows = container.audit.tail(limit=10_000)
+    direct = {
+        row.seq
+        for row in all_rows
+        if (row.subject_type == "message" and row.subject_id in ids)
+        or (row.subject_type == "thread" and row.subject_id == thread_id)
+        or (ticket_id is not None and row.subject_type == "ticket" and row.subject_id == ticket_id)
+        or (row.subject_type == "draft" and row.payload.get("thread_id") == thread_id)
+    }
+    run_actors = {
+        row.actor for row in all_rows if row.seq in direct and row.actor.startswith("agent:")
+    }
+    selected = [row for row in all_rows if row.seq in direct or row.actor in run_actors]
+    selected.sort(key=lambda row: row.seq)
+    return [
+        ThreadEventOut(
+            seq=row.seq,
+            ts=row.ts,
+            actor=row.actor,
+            event=row.event,
+            payload=row.payload,
+        )
+        for row in selected
+    ]
+
+
 def dump_analysis(analysis: AnalysisRecord | None) -> dict[str, Any] | None:
     """JSON-safe analysis summary for thread/draft detail."""
     if analysis is None:
@@ -296,6 +338,7 @@ __all__ = [
     "parse_message",
     "parse_thread_status",
     "risk_level",
+    "thread_events",
     "thread_summary",
     "ticket_for_message",
     "ticket_out",

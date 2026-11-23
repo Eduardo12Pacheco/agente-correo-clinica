@@ -22,6 +22,7 @@ from clinic_email_agent.adapters.api.helpers import (
     message_out,
     normalise_folder,
     parse_thread_status,
+    thread_events,
     thread_summary,
     ticket_out,
 )
@@ -107,11 +108,18 @@ def get_thread(
     messages = [message_out(container, record) for record in records]
     latest = records[-1] if records else None
     analysis = analysis_for(container, latest.id) if latest is not None else None
+    ticket = container.tickets.open_for_thread(thread_id)
     return ThreadDetail(
         thread=thread_summary(container, thread),
         messages=messages,
         analysis=dump_analysis(analysis),
-        ticket=ticket_out(container.tickets.open_for_thread(thread_id)),
+        ticket=ticket_out(ticket),
+        events=thread_events(
+            container,
+            thread_id,
+            [record.id for record in records],
+            ticket_id=ticket.id if ticket is not None else None,
+        ),
     )
 
 

@@ -138,11 +138,20 @@ class ThreadMessageOut(ApiModel):
     category: str | None = None
 
 
+class ThreadEventOut(ApiModel):
+    seq: int
+    ts: datetime
+    actor: str
+    event: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
 class ThreadDetail(ApiModel):
     thread: ThreadSummary
     messages: list[ThreadMessageOut]
     analysis: dict[str, Any] | None = None
     ticket: TicketOut | None = None
+    events: list[ThreadEventOut] = Field(default_factory=list)
 
 
 class ThreadList(ApiModel):

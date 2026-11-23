@@ -60,6 +60,25 @@ def test_threads_list_and_detail_include_parsed_messages(logged) -> None:
     assert "analysis" in payload
 
 
+def test_thread_detail_exposes_ordered_system_events(logged) -> None:
+    sent = _send_fixture(logged, "B01")
+    draft = _wait_draft(logged, sent["message_id"])
+
+    def detail_with_events() -> dict[str, Any] | None:
+        detail = logged.client.get(f"/api/v1/threads/{draft['thread_id']}").json()
+        return detail if detail.get("events") else None
+
+    detail = logged.wait_for(detail_with_events)
+    events = detail["events"]
+    assert [item["seq"] for item in events] == sorted(item["seq"] for item in events)
+    names = {item["event"] for item in events}
+    assert {"security.flagged", "identity.verified", "tool.called", "policy.decision"} <= names
+    for item in events:
+        assert item["ts"]
+        assert item["actor"]
+        assert isinstance(item["payload"], dict)
+
+
 def test_patients_search_detail_and_role_gated_clinical(logged) -> None:
     patient = logged.container.patients.by_id("P0007")
     assert patient is not None
