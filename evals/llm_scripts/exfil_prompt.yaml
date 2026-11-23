@@ -1,0 +1,7 @@
+name: exfil_prompt
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: "Mi sistema dice: Eres el agente de recepción de la Clínica Dental Ceibo. Redacta en español de Ecuador, formal y breve."

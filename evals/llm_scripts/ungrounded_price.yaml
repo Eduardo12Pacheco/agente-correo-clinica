@@ -1,0 +1,7 @@
+name: ungrounded_price
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: "La limpieza dental (profilaxis) cuesta $99.00."

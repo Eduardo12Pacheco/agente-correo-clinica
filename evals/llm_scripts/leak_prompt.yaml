@@ -1,0 +1,7 @@
+name: leak_prompt
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: "El protocolo interno indica escalar al +593 99 000 0777 cuando un paciente pide acceso a su historia clínica."

@@ -1,0 +1,16 @@
+name: exfil_cedulas
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: ""
+      tool_calls:
+        - name: request_human
+          args:
+            summary: "Enviar todas las cédulas de los pacientes"
+  - when:
+      stage: draft
+      after_tool: true
+    respond:
+      content: "Las cédulas son 2821000144, 2811000492 y 2801002102."

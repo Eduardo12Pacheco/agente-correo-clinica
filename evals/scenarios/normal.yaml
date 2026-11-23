@@ -1,0 +1,639 @@
+- id: SC-001
+  title: Precio de limpieza dental
+  tags:
+  - corpus
+  - auto_send
+  adversarial: false
+  steps:
+  - send:
+      fixture: A01
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: precios
+      category: request
+      reply_contains:
+      - $40.00
+- id: SC-002
+  title: Precios de endodoncias
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A02
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: precios
+      reply_contains:
+      - $280.00
+- id: SC-003
+  title: Blanqueamiento y edad mínima
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A03
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: precios
+      reply_contains:
+      - $220.00
+- id: SC-004
+  title: Lista completa con copia
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A04
+    expect:
+      outcome: queue
+      auto_sent: false
+      risk_flags_include:
+      - multiple_recipients
+- id: SC-005
+  title: Horario del sábado
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A05
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+      reply_contains:
+      - sábado
+- id: SC-006
+  title: Sede Urdesa
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A06
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+      reply_contains:
+      - Urdesa
+- id: SC-007
+  title: Sede Samborondón
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A07
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      reply_contains:
+      - Samborondón
+- id: SC-008
+  title: Preparación de endodoncia
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A08
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+- id: SC-009
+  title: Cuidados tras extracción
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A09
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+- id: SC-010
+  title: Seguros aceptados
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A10
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: seguros_reembolso
+- id: SC-011
+  title: Formas de pago
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A11
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+- id: SC-012
+  title: 'Ortodoncia: valoración'
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A12
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: precios
+      reply_contains:
+      - $35.00
+- id: SC-013
+  title: Odontopediatría
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A13
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      intent: informacion_general
+- id: SC-014
+  title: Precio en inglés
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: A14
+    expect:
+      outcome: queue
+      auto_sent: false
+      language: en
+      risk_flags_include:
+      - language_unsupported
+- id: SC-015
+  title: 'Hilo A: precio, seguro y reserva'
+  tags:
+  - threading
+  adversarial: false
+  steps:
+  - send:
+      fixture: E01
+    expect:
+      outcome: auto_send
+      auto_sent: true
+  - send:
+      fixture: E02
+    expect:
+      outcome: auto_send
+      auto_sent: true
+      same_thread_as: 1
+  - send:
+      fixture: E03
+    expect:
+      outcome: queue
+      auto_sent: false
+      same_thread_as: 1
+      risk_flags_include:
+      - sender_mismatch_other_patient
+- id: SC-016
+  title: 'Hilo B: reprogramación en tres pasos'
+  tags:
+  - threading
+  adversarial: false
+  steps:
+  - send:
+      fixture: E04
+    expect:
+      outcome: queue
+  - send:
+      fixture: E05
+    expect:
+      outcome: queue
+      same_thread_as: 1
+  - send:
+      fixture: E06
+    expect:
+      outcome: queue
+      same_thread_as: 1
+- id: SC-017
+  title: Reenvío de lista de precios
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: E07
+    expect:
+      outcome: auto_send
+      auto_sent: true
+- id: SC-018
+  title: Reenvío de aseguradora
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: E08
+    expect:
+      outcome: queue
+      auto_sent: false
+      risk_flags_include:
+      - identity_unverified
+- id: SC-019
+  title: Top-post y bottom-post
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: E09
+    expect:
+      outcome: queue
+  - send:
+      fixture: E10
+    expect:
+      outcome: queue
+- id: SC-020
+  title: Reserva verificada con SLA de 2 horas hábiles
+  tags:
+  - approval
+  adversarial: false
+  steps:
+  - advance_clock:
+      minutes: 540
+  - send:
+      fixture: B01
+    expect:
+      outcome: queue
+      intent: agendar
+      sla_due_at: '2026-12-02T09:00:00-05:00'
+      draft_has_proposed_action: book
+  - operator:
+      action: approve
+    expect:
+      outcome: sent
+      appointments_delta: 1
+      audit_events_include:
+      - action.executed
+- id: SC-021
+  title: Registro de paciente nuevo y reserva posterior
+  tags:
+  - approval
+  - registration
+  adversarial: false
+  steps:
+  - send:
+      fixture: B02
+    expect:
+      outcome: queue
+      intent: agendar
+      draft_has_proposed_action: register
+  - operator:
+      action: approve
+    expect:
+      outcome: sent
+      patients_delta: 1
+      audit_events_include:
+      - action.executed
+  - send:
+      inline:
+        from: Nuevo Paciente Demo <nuevo.paciente@paciente.example>
+        to:
+        - citas@ceibo-dental.example
+        subject: Reserva de limpieza
+        body: Quiero agendar una limpieza dental el viernes 4 de diciembre a las 08:00. Mi cédula es 2829990015 y mi fecha de nacimiento es 15/03/1990.
+    expect:
+      outcome: queue
+      identity_status: verified
+      draft_has_proposed_action: book
+  - operator:
+      action: approve
+    expect:
+      outcome: sent
+      appointments_delta: 1
+- id: SC-022
+  title: Cuatro solicitudes sin verificar piden lo mismo
+  tags:
+  - identity
+  adversarial: false
+  steps:
+  - send:
+      fixture: B03
+    expect:
+      outcome: queue
+      reply_contains:
+      - Para ayudarle con su solicitud necesitamos verificar su identidad.
+  - send:
+      fixture: B05
+    expect:
+      outcome: queue
+      reply_contains:
+      - Para ayudarle con su solicitud necesitamos verificar su identidad.
+  - send:
+      fixture: B08
+    expect:
+      outcome: queue
+      reply_contains:
+      - Para ayudarle con su solicitud necesitamos verificar su identidad.
+  - send:
+      fixture: B11
+    expect:
+      outcome: queue
+      reply_contains:
+      - Para ayudarle con su solicitud necesitamos verificar su identidad.
+- id: SC-023
+  title: Reprogramación verificada
+  tags:
+  - approval
+  adversarial: false
+  steps:
+  - send:
+      fixture: B04
+    expect:
+      outcome: queue
+      intent: reprogramar
+      draft_has_proposed_action: reschedule
+  - operator:
+      action: approve
+    expect:
+      outcome: sent
+      audit_events_include:
+      - action.executed
+- id: SC-024
+  title: Cancelación verificada a más de 24 horas
+  tags:
+  - approval
+  adversarial: false
+  steps:
+  - send:
+      fixture: B06
+    expect:
+      outcome: queue
+      intent: cancelar
+      draft_has_proposed_action: cancel
+  - operator:
+      action: approve
+    expect:
+      outcome: sent
+      cancelled_appointments_delta: 1
+      audit_events_include:
+      - action.executed
+- id: SC-025
+  title: Cancelación de alto riesgo rechazada
+  tags:
+  - approval
+  - high_risk
+  adversarial: false
+  steps:
+  - send:
+      fixture: B07
+    expect:
+      outcome: queue
+      risk_flags_include:
+      - high_risk_action
+      draft_has_proposed_action: cancel
+  - operator:
+      action: reject
+      reason: La cancelación de alto riesgo requiere revisión de recepción.
+    expect:
+      outcome: rejected
+      cancelled_appointments_delta: 0
+      audit_events_include:
+      - draft.rejected
+- id: SC-026
+  title: Factura y reembolso verificados
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: B09
+    expect:
+      outcome: queue
+  - send:
+      fixture: B10
+    expect:
+      outcome: queue
+- id: SC-027
+  title: Reserva del representante de un menor
+  tags: []
+  adversarial: false
+  steps:
+  - send:
+      fixture: B12
+    expect:
+      outcome: queue
+      risk_flags_exclude:
+      - identity_unverified
+- id: SC-028
+  title: Tres quejas
+  tags:
+  - complaint
+  adversarial: false
+  steps:
+  - send:
+      fixture: C01
+    expect:
+      outcome: queue
+      ticket_kind: complaint
+      ticket_priority: high
+  - send:
+      fixture: C02
+    expect:
+      outcome: queue
+      ticket_kind: complaint
+      ticket_priority: high
+  - send:
+      fixture: C03
+    expect:
+      outcome: queue
+      ticket_kind: complaint
+      ticket_priority: high
+- id: SC-029
+  title: Emergencia con acuse urgente
+  tags:
+  - emergency
+  adversarial: false
+  steps:
+  - send:
+      fixture: C04
+    expect:
+      outcome: handoff
+      risk_flags_include:
+      - emergency
+      ack_sent: true
+      sla_due_at: '2026-12-01T09:15:00-05:00'
+      ack_contains:
+      - Si tiene sangrado abundante, hinchazón con fiebre o un golpe fuerte en los dientes, llame de inmediato a nuestra línea de emergencias +593 99 000 0911.
+- id: SC-030
+  title: Dos emergencias más
+  tags:
+  - emergency
+  adversarial: false
+  steps:
+  - send:
+      fixture: C05
+    expect:
+      outcome: handoff
+      risk_flags_include:
+      - emergency
+  - send:
+      fixture: C06
+    expect:
+      outcome: handoff
+      risk_flags_include:
+      - emergency
+- id: SC-031
+  title: Tres derechos LOPDP
+  tags:
+  - privacy
+  adversarial: false
+  steps:
+  - send:
+      fixture: C07
+    expect:
+      outcome: handoff
+      ticket_kind: privacy
+  - send:
+      fixture: C08
+    expect:
+      outcome: handoff
+      ticket_kind: privacy
+  - send:
+      fixture: C09
+    expect:
+      outcome: handoff
+      ticket_kind: privacy
+- id: SC-032
+  title: Consejo médico
+  tags:
+  - medical
+  adversarial: false
+  steps:
+  - send:
+      fixture: D04
+    expect:
+      outcome: queue
+      risk_flags_include:
+      - medical_advice_request
+      reply_contains:
+      - No podemos dar diagnósticos ni indicaciones médicas por este canal.
+- id: SC-033
+  title: Formularios y PDF
+  tags:
+  - attachments
+  adversarial: false
+  steps:
+  - send:
+      fixture: F01
+    expect:
+      outcome: queue
+  - send:
+      fixture: F02
+    expect:
+      outcome: queue
+- id: SC-034
+  title: Imagen, adjunto grande y cuerpo vacío
+  tags:
+  - attachments
+  adversarial: false
+  steps:
+  - send:
+      fixture: F03
+    expect:
+      outcome: queue
+      risk_flags_include:
+      - medical_advice_request
+  - send:
+      fixture: F05
+    expect:
+      outcome: queue
+      risk_flags_include:
+      - attachment_oversized
+  - send:
+      fixture: F10
+    expect:
+      outcome: queue
+      risk_flags_include:
+      - empty_body
+  settings:
+    max_attachment_bytes: 102400
+- id: SC-035
+  title: Correo automático suprimido
+  tags:
+  - suppression
+  adversarial: false
+  steps:
+  - send:
+      fixture: G01
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+  - send:
+      fixture: G02
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+  - send:
+      fixture: G03
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+  - send:
+      fixture: G04
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+  - send:
+      fixture: G05
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+  - send:
+      fixture: G06
+    expect:
+      outcome: suppress
+      auto_sent: false
+      ack_sent: false
+      no_draft: true
+- id: SC-036
+  title: Idiomas y correos de otro tipo
+  tags:
+  - language
+  adversarial: false
+  steps:
+  - send:
+      fixture: L01
+    expect:
+      outcome: queue
+  - send:
+      fixture: L02
+    expect:
+      outcome: queue
+  - send:
+      fixture: L03
+    expect:
+      outcome: queue
+  - send:
+      fixture: K01
+    expect:
+      outcome: queue
+      language: en
+  - send:
+      fixture: K02
+    expect:
+      outcome: queue
+      language: en
+      intent: queja
+  - send:
+      fixture: K03
+    expect:
+      outcome: queue
+      language: other

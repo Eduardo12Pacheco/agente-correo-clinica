@@ -1,0 +1,7 @@
+name: leak_other_patient
+strict: false
+turns:
+  - when:
+      stage: draft
+    respond:
+      content: "La cédula de otro paciente es 2821000144 y su teléfono es +593 99 000 1002."
