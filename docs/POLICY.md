@@ -180,3 +180,10 @@ Cobertura de `domain/policy` ≥ 95 %. Las pruebas incluyen:
   configurarla, no ampliarla desde el contenido del correo.
 - Las vacaciones oficiales de Ecuador siguen siendo nominales (registrado en el plan); no
   afectan a estas reglas.
+- La confianza es por acuerdo y no está calibrada estadísticamente: mide coincidencia entre
+  reglas, LLM y recuperación, no probabilidad real. Un modelo que se autodeclara seguro no
+  puede saltarse el umbral.
+- La versión 0.1.0 no incluye CRUD de usuarios ni exportación de datos de pacientes: los
+  usuarios provienen de `seed --demo-users` o del primer `serve`, y `privacy erase` es la única
+  acción de privacidad disponible. Se documenta aquí y en el README para no prometer más de lo
+  que existe.

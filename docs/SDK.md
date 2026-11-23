@@ -97,8 +97,10 @@ agent.approve_draft(draft.id, "recepcion", body_text=draft.body_text)
 agent.reject_draft(draft.id, "recepcion", "El paciente pidió llamada", handoff=True)
 ```
 
-El filtro de salida se vuelve a ejecutar al aprobar. Si bloquea el texto, el
-borrador queda `failed` y no se envía nada.
+El filtro de salida se vuelve a ejecutar al aprobar. Si bloquea el texto, la API devuelve el
+conflicto con las violaciones y el borrador permanece pendiente; desde el SDK se propaga el
+error de política y no se envía nada. La edición previa crea una revisión con diff en la
+auditoría.
 
 ## Puertos personalizados
 
@@ -132,7 +134,8 @@ Los tres usan solo nombres de `__all__`, un directorio temporal y el modelo
 
 - `from_settings` construye los adaptadores SQLite del producto; el ciclo de
   vida es explícito (`close()`).
-- `mailbox` se acepta desde T14 pero el modo buzón real llega en T15.
+- `mailbox` admite el simulador, GreenMail y servidores IMAP reales; el adaptador real se
+  habilita con `CLINIC_MAIL_REAL_ENABLED=true` y se documenta en [CHANNELS.md](CHANNELS.md).
 - El SDK no expone el `Container` interno como contrato estable; `.container`
   existe solo para CLI/tests.
 
