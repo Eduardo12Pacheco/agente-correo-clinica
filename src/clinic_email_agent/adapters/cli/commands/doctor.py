@@ -167,7 +167,9 @@ def _mailbox_check(settings: AgentSettings) -> Check:
     try:
         connection = sqlite3.connect(f"file:{settings.db_path}?mode=ro", uri=True)
         try:
-            row = connection.execute("SELECT COUNT(*) FROM mail_accounts WHERE enabled = 1").fetchone()
+            row = connection.execute(
+                "SELECT COUNT(*) FROM mail_accounts WHERE enabled = 1"
+            ).fetchone()
         finally:
             connection.close()
     except sqlite3.Error:
