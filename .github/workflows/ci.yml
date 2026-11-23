@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -11,6 +12,11 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "24"
+  PNPM_VERSION: "12.21.0"
 
 jobs:
   lint:
@@ -54,6 +60,74 @@ jobs:
         if: runner.os != 'Linux'
         run: uv run pytest -m "not e2e and not docker" -q
 
+  ui:
+    name: UI (lint, vitest, Playwright + axe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - run: uv sync --frozen
+      - run: pnpm -C ui install --frozen-lockfile
+      - run: pnpm -C ui lint
+      - run: pnpm -C ui typecheck
+      - run: pnpm -C ui test
+      - run: pnpm -C ui build
+      - run: pnpm -C ui exec playwright install --with-deps chromium
+      - run: pnpm -C ui e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            ui/playwright-report
+            ui/test-results
+          retention-days: 7
+
+  docker:
+    name: Docker (GreenMail integration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: CLINIC_RUN_DOCKER_TESTS=1 uv run pytest -m docker -q
+
+  eval:
+    name: Evaluation gates (fake model)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run clinic-mail eval --model fake --report eval-report.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: eval-report
+          path: eval-report.json
+          retention-days: 7
+
   security:
     name: Dependency and secret scan
     runs-on: ubuntu-24.04
@@ -66,9 +140,111 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - run: uv sync --frozen
       - run: uv export --frozen --no-emit-project -o audit.txt
       - run: uvx pip-audit -r audit.txt --disable-pip --no-deps
+      - run: pnpm -C ui audit --prod
       - uses: gitleaks/gitleaks-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  bundle:
+    name: Bundle (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - run: pnpm -C ui install --frozen-lockfile
+      - run: pnpm -C ui build
+      - run: uv sync --frozen --extra openai --group packaging
+      - id: version
+        shell: bash
+        run: >-
+          echo "version=$(uv run python -c 'from clinic_email_agent import __version__; print(__version__)')"
+          >> "$GITHUB_OUTPUT"
+      - run: uv run pyinstaller packaging/clinic-mail.spec --noconfirm
+      - name: Archive bundle (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          case "${{ runner.os }}" in
+            Linux) platform="linux-x64" ;;
+            macOS) platform="macos-arm64" ;;
+          esac
+          tar -C dist -czf "dist/clinic-mail-${version}-${platform}.tar.gz" clinic-mail
+      - name: Archive bundle (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          Compress-Archive -Path dist/clinic-mail `
+            -DestinationPath "dist/clinic-mail-$version-windows-x64.zip"
+      - name: Smoke bundle (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: scripts/smoke_bundle.sh dist/clinic-mail
+      - name: Smoke bundle (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/smoke_bundle.ps1 -BundleDir dist/clinic-mail
+      - name: Wheel and sdist
+        if: runner.os == 'Linux'
+        run: uv build
+      - name: Compose bundle
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          mkdir -p dist/staging-compose/wheel
+          cp Dockerfile docker-compose.yml compose.gpu.yml .env.example dist/staging-compose/
+          cp dist/*.whl dist/staging-compose/wheel/
+          (cd dist/staging-compose && zip -qr "../compose-bundle-${version}.zip" .)
+      - name: Upload bundle
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: bundle-${{ matrix.os }}
+          path: |
+            dist/clinic-mail-*.tar.gz
+            dist/clinic-mail-*.zip
+          retention-days: 7
+      - name: Upload wheel
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: wheel
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          retention-days: 7
+      - name: Upload compose bundle
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: compose
+          path: dist/compose-bundle-*.zip
+          retention-days: 7
