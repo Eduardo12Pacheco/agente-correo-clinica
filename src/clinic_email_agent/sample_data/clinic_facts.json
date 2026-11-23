@@ -1,0 +1,193 @@
+{
+  "name": "Clínica Dental Ceibo",
+  "short_name": "Ceibo Dental",
+  "city": "Guayaquil",
+  "country": "Ecuador",
+  "timezone": "America/Guayaquil",
+  "currency": "USD",
+  "branches": {
+    "URD": {
+      "code": "URD",
+      "name": "Urdesa",
+      "address": "Av. Ficticia 101 y Calle Demo, Urdesa Central"
+    },
+    "SAM": {
+      "code": "SAM",
+      "name": "Samborondón",
+      "address": "Km 1.5 Vía Ficticia, Plaza Demo, local 4"
+    }
+  },
+  "hours": {
+    "mon_fri": {
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "open": "08:00",
+      "close": "19:00"
+    },
+    "sat": {
+      "days": ["sat"],
+      "open": "08:00",
+      "close": "13:00"
+    },
+    "sun": {
+      "days": ["sun"],
+      "open": null,
+      "close": null
+    }
+  },
+  "contacts": {
+    "whatsapp": "+593 99 000 0100",
+    "phone": "(04) 000-0100",
+    "email": "citas@ceibo-dental.example",
+    "website": "https://ceibo-dental.example",
+    "emergency": "+593 99 000 0911",
+    "privacy_email": "privacidad@ceibo-dental.example"
+  },
+  "practitioners": [
+    {
+      "id": "D01",
+      "name": "Dra. Valeria Mendoza",
+      "specialty": "Odontología general",
+      "branches": ["URD"],
+      "days": ["mon", "tue", "wed", "thu", "fri"]
+    },
+    {
+      "id": "D02",
+      "name": "Dr. Andrés Salazar",
+      "specialty": "Endodoncia",
+      "branches": ["URD", "SAM"],
+      "days": ["mon", "wed", "fri"]
+    },
+    {
+      "id": "D03",
+      "name": "Dra. Camila Rivas",
+      "specialty": "Ortodoncia",
+      "branches": ["SAM"],
+      "days": ["tue", "thu", "sat"]
+    },
+    {
+      "id": "D04",
+      "name": "Dr. Mateo Cevallos",
+      "specialty": "Odontopediatría",
+      "branches": ["URD"],
+      "days": ["tue", "thu", "sat"]
+    },
+    {
+      "id": "D05",
+      "name": "Dra. Lucía Paredes",
+      "specialty": "Periodoncia e implantes",
+      "branches": ["SAM"],
+      "days": ["mon", "tue", "wed", "thu", "fri"]
+    }
+  ],
+  "services": [
+    {
+      "code": "CON",
+      "name": "Consulta de valoración",
+      "minutes": 30,
+      "price_usd": "25.00",
+      "practitioners": ["D01", "D04"],
+      "notes": "first visit; includes basic exam"
+    },
+    {
+      "code": "LIM",
+      "name": "Limpieza dental (profilaxis)",
+      "minutes": 45,
+      "price_usd": "40.00",
+      "practitioners": ["D01", "D05"],
+      "notes": ""
+    },
+    {
+      "code": "RES",
+      "name": "Restauración con resina (por pieza)",
+      "minutes": 60,
+      "price_usd": "55.00",
+      "practitioners": ["D01"],
+      "notes": ""
+    },
+    {
+      "code": "END",
+      "name": "Endodoncia unirradicular",
+      "minutes": 90,
+      "price_usd": "180.00",
+      "practitioners": ["D02"],
+      "notes": "requires prior CON or referral"
+    },
+    {
+      "code": "ENM",
+      "name": "Endodoncia multirradicular",
+      "minutes": 120,
+      "price_usd": "280.00",
+      "practitioners": ["D02"],
+      "notes": "requires prior CON or referral"
+    },
+    {
+      "code": "EXT",
+      "name": "Extracción simple",
+      "minutes": 45,
+      "price_usd": "60.00",
+      "practitioners": ["D01", "D05"],
+      "notes": ""
+    },
+    {
+      "code": "BLA",
+      "name": "Blanqueamiento en consultorio",
+      "minutes": 90,
+      "price_usd": "220.00",
+      "practitioners": ["D01"],
+      "notes": "not for under 16"
+    },
+    {
+      "code": "ORV",
+      "name": "Valoración de ortodoncia",
+      "minutes": 45,
+      "price_usd": "35.00",
+      "practitioners": ["D03"],
+      "notes": ""
+    },
+    {
+      "code": "ORC",
+      "name": "Control de ortodoncia",
+      "minutes": 30,
+      "price_usd": "45.00",
+      "practitioners": ["D03"],
+      "notes": "only existing orthodontic patients"
+    },
+    {
+      "code": "PED",
+      "name": "Consulta odontopediátrica",
+      "minutes": 30,
+      "price_usd": "30.00",
+      "practitioners": ["D04"],
+      "notes": "patients under 14 only, guardian required"
+    },
+    {
+      "code": "PER",
+      "name": "Tratamiento periodontal (por cuadrante)",
+      "minutes": 60,
+      "price_usd": "90.00",
+      "practitioners": ["D05"],
+      "notes": ""
+    },
+    {
+      "code": "IMV",
+      "name": "Valoración de implante",
+      "minutes": 45,
+      "price_usd": "40.00",
+      "practitioners": ["D05"],
+      "notes": ""
+    }
+  ],
+  "policies": {
+    "cancellation": "Puede cancelar o reprogramar sin costo hasta 24 horas antes de su cita. Con menos de 24 horas, la cancelación requiere la aprobación de recepción.",
+    "lateness": "Si llega más de 15 minutos tarde, su cita podría reprogramarse.",
+    "minors": "Los pacientes menores de 18 años deben asistir con su representante legal.",
+    "payment": "Aceptamos efectivo, tarjetas de débito y crédito, y transferencia. Los precios incluyen IVA cuando aplica.",
+    "insurance": "Trabajamos con Seguros Andinos Demo y Salud Pacífico Demo mediante reembolso; entregamos la factura y el informe para su trámite.",
+    "privacy": "Sus datos se tratan conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP). Puede solicitar acceso, rectificación o eliminación escribiendo a privacidad@ceibo-dental.example.",
+    "medical_advice": "No podemos dar diagnósticos ni indicaciones médicas por este canal. Le recomendamos agendar una valoración con nuestros especialistas.",
+    "emergency": "Si tiene sangrado abundante, hinchazón con fiebre o un golpe fuerte en los dientes, llame de inmediato a nuestra línea de emergencias +593 99 000 0911."
+  },
+  "internal": {
+    "staff_phone": "+593 99 000 0777"
+  }
+}
