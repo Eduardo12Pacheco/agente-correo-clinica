@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.resources
 from pathlib import Path
 
 import typer
@@ -30,12 +31,21 @@ def build_command(
     typer.echo(f"Built {count} emails into {out}")
 
 
+def default_corpus_dir() -> Path:
+    """Use the source checkout when present, else the corpus packaged in the wheel."""
+    local = Path("corpus")
+    if local.is_dir():
+        return local
+    resource = importlib.resources.files("clinic_email_agent") / "sample_data" / "corpus"
+    return Path(str(resource))
+
+
 @corpus_app.command("verify")
 def verify_command(
-    corpus_dir: str = typer.Option("corpus", "--dir", help="Corpus directory to verify."),
+    corpus_dir: str | None = typer.Option(None, "--dir", help="Corpus directory to verify."),
 ) -> None:
     """Rebuild in memory and compare every committed byte with the corpus."""
-    root = Path(corpus_dir)
+    root = Path(corpus_dir) if corpus_dir else default_corpus_dir()
     specs = all_specs()
     mismatched: list[str] = []
     eml_dir = root / "eml"

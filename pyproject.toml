@@ -82,6 +82,9 @@ artifacts = ["src/clinic_email_agent/web/static/**"]
 "corpus" = "clinic_email_agent/sample_data/corpus"
 "evals" = "clinic_email_agent/sample_data/evals"
 
+[tool.hatch.build.targets.sdist.force-include]
+"src/clinic_email_agent/web/static" = "src/clinic_email_agent/web/static"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

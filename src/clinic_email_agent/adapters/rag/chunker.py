@@ -309,6 +309,11 @@ def _pdf_document(path: Path, doc_id: str) -> KbDocument | None:
 
 
 def _sample_data_root() -> Path:
+    # In a source checkout and inside a PyInstaller bundle the data lives next to
+    # the package itself; resources.files() is the fallback for unusual loaders.
+    candidate = Path(__file__).resolve().parents[2] / "sample_data"
+    if candidate.is_dir():
+        return candidate
     from importlib import resources  # noqa: PLC0415 - only needed for the bundled root
 
     return Path(str(resources.files("clinic_email_agent.sample_data")))
