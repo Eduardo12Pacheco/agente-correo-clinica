@@ -22,6 +22,14 @@ from PyInstaller.utils.hooks import (
 SPEC_DIR = Path(SPECPATH).resolve()
 REPO = SPEC_DIR.parent
 
+def _module_available(name: str) -> bool:
+    """``find_spec`` raises when a parent package is missing (optional extras)."""
+    try:
+        return importlib.util.find_spec(name) is not None
+    except ModuleNotFoundError:
+        return False
+
+
 hiddenimports = (
     collect_submodules("uvicorn")
     + collect_submodules("langgraph")
@@ -38,7 +46,7 @@ hiddenimports = (
         "clinic_email_agent.adapters.persistence.migrations.versions",
     ]
 )
-if importlib.util.find_spec("tiktoken_ext.openai_public") is not None:
+if _module_available("tiktoken") and _module_available("tiktoken_ext.openai_public"):
     hiddenimports.append("tiktoken_ext.openai_public")
 if importlib.util.find_spec("langchain_openai") is not None:
     hiddenimports.extend(collect_submodules("langchain_openai"))
