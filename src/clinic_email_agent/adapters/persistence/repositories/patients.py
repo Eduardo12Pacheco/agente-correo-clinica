@@ -8,9 +8,14 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from clinic_email_agent.adapters.persistence.models import (
+    AnalysisRow,
     AppointmentRow,
     ClinicalRecordRow,
+    DraftRevisionRow,
+    DraftRow,
+    MailMessageRow,
     PatientRow,
+    ThreadRow,
 )
 from clinic_email_agent.adapters.persistence.repositories._base import like_pattern
 from clinic_email_agent.application.ports.repositories import (
@@ -18,6 +23,7 @@ from clinic_email_agent.application.ports.repositories import (
     ClinicalRecord,
     PatientRecord,
 )
+from clinic_email_agent.domain.enums import DraftStatus
 
 ANONYMISED = "[suprimido]"
 
@@ -78,6 +84,86 @@ def _apply_patient(row: PatientRow, patient: PatientRecord) -> None:
     row.guardian_phone = patient.guardian_phone
     row.consent_lopdp_at = patient.consent_lopdp_at
     row.erased_at = patient.erased_at
+
+
+def _anonymise_related(
+    session: Session,
+    patient_id: str,
+    address: str,
+    replacement: str,
+    *,
+    now: datetime,
+) -> None:
+    """Scrub mail, threads, drafts, revisions and analyses tied to one patient."""
+    messages = [
+        message
+        for message in session.scalars(select(MailMessageRow)).all()
+        if message.from_addr.lower() == address
+        or any(item.lower() == address for item in message.to_json)
+        or any(item.lower() == address for item in message.cc_json)
+    ]
+    thread_ids = {message.thread_id for message in messages if message.thread_id}
+    for message in messages:
+        if message.from_addr.lower() == address:
+            message.from_addr = replacement
+        message.to_json = [
+            replacement if item.lower() == address else item for item in message.to_json
+        ]
+        message.cc_json = [
+            replacement if item.lower() == address else item for item in message.cc_json
+        ]
+        message.subject = ANONYMISED
+        if address in message.account_id.lower():
+            message.account_id = replacement
+    patient_threads = session.scalars(
+        select(ThreadRow).where(ThreadRow.patient_id == patient_id)
+    ).all()
+    thread_ids.update(thread.id for thread in patient_threads)
+    for thread in patient_threads:
+        thread.patient_id = None
+    for thread_id in thread_ids:
+        related_thread = session.get(ThreadRow, thread_id)
+        if related_thread is None:
+            continue
+        related_thread.subject_norm = ANONYMISED
+        related_thread.participants_json = [
+            participant
+            for participant in related_thread.participants_json
+            if participant.lower() != address
+        ]
+    message_ids = {message.id for message in messages}
+    drafts = [
+        draft
+        for draft in session.scalars(select(DraftRow)).all()
+        if draft.thread_id in thread_ids or draft.message_id in message_ids
+    ]
+    for draft in drafts:
+        draft.subject = ANONYMISED
+        draft.body_text = ANONYMISED
+        draft.proposed_actions_json = []
+        draft.policy_json = {}
+        draft.action_results_json = []
+        if draft.status == DraftStatus.PENDING.value:
+            draft.status = DraftStatus.SUPERSEDED.value
+            draft.decided_by = "privacy"
+            draft.decided_at = now
+        revisions = session.scalars(
+            select(DraftRevisionRow).where(DraftRevisionRow.draft_id == draft.id)
+        ).all()
+        for revision in revisions:
+            revision.subject = ANONYMISED
+            revision.body_text = ANONYMISED
+            revision.diff_json = {}
+            revision.diff_stats_json = {}
+    if message_ids:
+        analyses = session.scalars(
+            select(AnalysisRow).where(AnalysisRow.message_id.in_(message_ids))
+        ).all()
+        for analysis in analyses:
+            analysis.entities_json = {}
+            analysis.identity_json = {}
+            analysis.security_json = {}
+            analysis.policy_json = {}
 
 
 class SqlPatientRepo:
@@ -165,10 +251,20 @@ class SqlPatientRepo:
             row = session.get(PatientRow, patient_id)
             if row is None:
                 return False
+            address = row.email.lower()
+            replacement = f"erased-{patient_id}@invalid.example"
+            _anonymise_related(session, patient_id, address, replacement, now=now)
+            guardian_rows = session.scalars(
+                select(PatientRow).where(PatientRow.guardian_cedula == row.cedula)
+            ).all()
+            for dependent in guardian_rows:
+                dependent.guardian_name = None
+                dependent.guardian_cedula = None
+                dependent.guardian_phone = None
             suffix = f"[suprimido-{patient_id}]"
             row.full_name = ANONYMISED
             row.cedula = suffix
-            row.email = f"erased-{patient_id}@invalid.example"
+            row.email = replacement
             row.phone = ANONYMISED
             row.birth_date = row.birth_date  # kept for anonymised statistics
             row.sex = ANONYMISED

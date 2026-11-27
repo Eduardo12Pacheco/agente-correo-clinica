@@ -63,9 +63,11 @@ from clinic_email_agent.application.prompts.es import (
     DRAFT_SYSTEM,
 )
 from clinic_email_agent.application.services.ack import AckService
+from clinic_email_agent.application.services.audit import AuditService
 from clinic_email_agent.application.services.drafts import DraftService
 from clinic_email_agent.application.services.guarded_sender import GuardedSender
 from clinic_email_agent.application.services.ingestion import IngestionService
+from clinic_email_agent.application.services.privacy import PrivacyService
 from clinic_email_agent.application.services.ratelimit import RateLimiter
 from clinic_email_agent.application.services.sla import SlaService
 from clinic_email_agent.application.services.tracing import TracingService
@@ -131,6 +133,7 @@ class Container:
     ack: AckService
     sla: SlaService
     draft_service: DraftService
+    privacy: PrivacyService
     output_filter: OutputFilter
     deps: GraphDeps
     runner: PipelineRunner
@@ -335,6 +338,7 @@ def build_container(  # noqa: PLR0913, PLR0915 - composition root is intentional
         from_addr="citas@ceibo-dental.example",
     )
     drafts_service = DraftService(drafts=drafts, audit=audit, clock=clock, events=bus)
+    privacy_service = PrivacyService(patients, messages, raw, AuditService(audit, clock), clock)
     sla_service = SlaService(
         tickets=tickets,
         audit=audit,
@@ -424,6 +428,7 @@ def build_container(  # noqa: PLR0913, PLR0915 - composition root is intentional
         ack=ack,
         sla=sla_service,
         draft_service=drafts_service,
+        privacy=privacy_service,
         output_filter=output_filter,
         deps=deps,
         runner=runner,

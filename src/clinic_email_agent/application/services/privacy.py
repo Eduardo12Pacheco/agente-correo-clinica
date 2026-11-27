@@ -43,13 +43,9 @@ class PrivacyService:
             raise KeyError(patient_id)
         message_count = self._messages.count_for_patient(patient_id)
         raw_hashes = self._messages.raw_hashes_for_patient(patient_id)
-        replacement = f"erased-{patient_id}@invalid.example"
-        changed_hashes = self._messages.anonymise_patient_mail(
-            patient_id, replacement_email=replacement
-        )
         self._patients.erase(patient_id, now=self._clock.now())
         deleted = 0
-        for digest in sorted(set(raw_hashes) | set(changed_hashes)):
+        for digest in sorted(set(raw_hashes)):
             if self._raw_store.exists(digest):
                 self._raw_store.delete(digest)
                 deleted += 1

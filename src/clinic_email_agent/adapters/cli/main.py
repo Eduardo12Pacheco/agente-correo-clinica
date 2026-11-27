@@ -13,6 +13,7 @@ from clinic_email_agent.adapters.cli.commands.eval import eval_command
 from clinic_email_agent.adapters.cli.commands.graph import graph_command
 from clinic_email_agent.adapters.cli.commands.kb import kb_app
 from clinic_email_agent.adapters.cli.commands.mail import mail_app
+from clinic_email_agent.adapters.cli.commands.privacy import privacy_app
 from clinic_email_agent.adapters.cli.commands.process import process_command
 from clinic_email_agent.adapters.cli.commands.seed import seed_command
 from clinic_email_agent.adapters.cli.commands.serve import serve_command
@@ -46,6 +47,7 @@ app.add_typer(corpus_app, name="corpus")
 app.add_typer(kb_app, name="kb")
 app.add_typer(docs_app, name="docs")
 app.add_typer(mail_app, name="mail")
+app.add_typer(privacy_app, name="privacy")
 app.add_typer(ui_app, name="ui")
 
 

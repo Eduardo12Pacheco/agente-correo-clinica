@@ -14,8 +14,6 @@ from clinic_email_agent.adapters.api.deps import (
 )
 from clinic_email_agent.adapters.api.schemas import EraseOut
 from clinic_email_agent.adapters.container import Container
-from clinic_email_agent.application.services.audit import AuditService
-from clinic_email_agent.application.services.privacy import PrivacyService
 from clinic_email_agent.domain.enums import Role
 
 router = APIRouter(tags=["privacy"], dependencies=[Depends(csrf_guard)])
@@ -35,13 +33,7 @@ def erase_patient(
             code="patient_not_found",
             detail=patient_id,
         )
-    service = PrivacyService(
-        container.patients,
-        container.messages,
-        container.raw,
-        AuditService(container.audit, container.clock),
-        container.clock,
-    )
+    service = container.privacy
     result = service.erase(patient_id)
     return EraseOut(
         patient_id=result.patient_id,
