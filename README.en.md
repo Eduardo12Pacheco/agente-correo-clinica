@@ -156,7 +156,8 @@ The analysis, all 60 scenarios and the limitations are in [docs/EVAL.md](docs/EV
 | Drafts | ![Light drafts](docs/assets/screenshots/borrador-editor-light.png) | ![Dark drafts](docs/assets/screenshots/borrador-editor-dark.png) |
 | Simulator | ![Light simulator](docs/assets/screenshots/simulador-light.png) | ![Dark simulator](docs/assets/screenshots/simulador-dark.png) |
 
-All eleven screens are captured in `docs/assets/screenshots/`; the rest of the documentation
+All eleven screens are captured in `docs/assets/screenshots/` (regenerate with
+`pnpm --dir ui capture`, outside the default e2e run); the rest of the documentation
 lives in [`docs/`](docs/ARCHITECTURE.md).
 
 ## Documentation

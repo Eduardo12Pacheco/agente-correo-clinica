@@ -141,8 +141,8 @@ El análisis, los 60 escenarios y las limitaciones están en [docs/EVAL.md](docs
 | Borradores | ![Borradores claro](docs/assets/screenshots/borrador-editor-light.png) | ![Borradores oscuro](docs/assets/screenshots/borrador-editor-dark.png) |
 | Simulador | ![Simulador claro](docs/assets/screenshots/simulador-light.png) | ![Simulador oscuro](docs/assets/screenshots/simulador-dark.png) |
 
-Hay capturas de las once pantallas en `docs/assets/screenshots/` y el resto de la
-documentación en [`docs/`](docs/ARCHITECTURE.md).
+Hay capturas de las once pantallas en `docs/assets/screenshots/` (se regeneran con
+`pnpm --dir ui capture`, fuera del e2e) y el resto de la documentación en [`docs/`](docs/ARCHITECTURE.md).
 
 ## Documentación
 
