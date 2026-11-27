@@ -20,6 +20,7 @@ from clinic_email_agent.adapters.api.sse import EventBus
 from clinic_email_agent.adapters.config import AgentSettings
 from clinic_email_agent.adapters.embeddings.factory import build_embeddings
 from clinic_email_agent.adapters.llm.factory import build_chat_model
+from clinic_email_agent.adapters.mail.factory import create_sender
 from clinic_email_agent.adapters.mail.simulator import SimulatorMailbox, SimulatorSender
 from clinic_email_agent.adapters.mime.parser import StdlibEmailParser
 from clinic_email_agent.adapters.persistence.checkpointer import Checkpointer, open_checkpointer
@@ -65,7 +66,7 @@ from clinic_email_agent.application.prompts.es import (
 from clinic_email_agent.application.services.ack import AckService
 from clinic_email_agent.application.services.audit import AuditService
 from clinic_email_agent.application.services.drafts import DraftService
-from clinic_email_agent.application.services.guarded_sender import GuardedSender
+from clinic_email_agent.application.services.guarded_sender import FilterFactory, GuardedSender
 from clinic_email_agent.application.services.ingestion import IngestionService
 from clinic_email_agent.application.services.privacy import PrivacyService
 from clinic_email_agent.application.services.ratelimit import RateLimiter
@@ -129,6 +130,7 @@ class Container:
     embeddings: EmbeddingPort
     tools: ToolServices
     gate: ToolGate
+    filter_factory: FilterFactory
     sender: SenderPort
     ack: AckService
     sla: SlaService
@@ -148,6 +150,26 @@ class Container:
             if self._kb_connection is not None:
                 self._kb_connection.close()
             self.engine.dispose()
+
+    def sender_for(self, account: AccountRecord) -> SenderPort:
+        """Return the guarded sender for ``account`` (never an unguarded adapter)."""
+        if account.kind == "simulator" and account.id == self.settings.default_account:
+            return self.sender
+        inner = create_sender(
+            account,
+            self.settings,
+            clock=self.clock,
+            messages=self.messages,
+            accounts=self.accounts,
+            raw_store=self.raw,
+        )
+        return GuardedSender(
+            inner,
+            self.filter_factory,
+            self.audit,
+            self.events,
+            clock=self.clock,
+        )
 
 
 def _knowledge(
@@ -424,6 +446,7 @@ def build_container(  # noqa: PLR0913, PLR0915 - composition root is intentional
         embeddings=embedder,
         tools=tools,
         gate=gate,
+        filter_factory=filter_factory,
         sender=guarded,
         ack=ack,
         sla=sla_service,

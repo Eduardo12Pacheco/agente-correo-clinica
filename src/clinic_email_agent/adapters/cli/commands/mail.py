@@ -174,8 +174,13 @@ def accounts_test(
 def send_test(
     to: str = typer.Option(..., "--to", help="Recipient address."),
     account: str = typer.Option("sim", "--account", help="Mail account id."),
+    body: str = typer.Option(
+        "Este es un mensaje de prueba de Clínica Dental Ceibo.",
+        "--body",
+        help="Plain-text body of the test message.",
+    ),
 ) -> None:
-    """Send a plain test message through the account sender."""
+    """Send a test message through the guarded account sender."""
     agent = _agent()
     try:
         container = agent.container  # type: ignore[attr-defined]
@@ -183,21 +188,13 @@ def send_test(
         if account_record is None:
             typer.echo(f"unknown account: {account}", err=True)
             raise typer.Exit(code=1)
-        sender = create_sender(
-            account_record,
-            container.settings,
-            clock=container.clock,
-            messages=container.messages,
-            accounts=container.accounts,
-            raw_store=container.raw,
-        )
-        receipt = sender.send(
+        receipt = container.sender_for(account_record).send(
             OutgoingMessage(
                 from_addr=_CLINIC_ADDRESS,
                 from_name=_CLINIC_NAME,
                 to=[to],
                 subject=(f"Prueba de correo — {container.clock.now().strftime('%Y-%m-%d %H:%M')}"),
-                body_text="Este es un mensaje de prueba de Clínica Dental Ceibo.",
+                body_text=body,
             )
         )
         console.print(f"Sent [bold]{receipt.message_id}[/bold] to {to}.")

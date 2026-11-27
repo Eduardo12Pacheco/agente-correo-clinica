@@ -75,6 +75,28 @@ def test_mail_accounts_and_send_test(clinic_home, run_cli) -> None:
     assert removed.returncode == 0, removed.stderr
 
 
+def test_send_test_runs_through_the_guarded_sender(clinic_home, run_cli) -> None:
+    blocked = run_cli(
+        clinic_home,
+        "mail",
+        "send-test",
+        "--to",
+        "ana@paciente.example",
+        "--account",
+        "sim",
+        "--body",
+        "Visite https://sitio-no-permitido.example para más información.",
+    )
+    assert blocked.returncode == 1, blocked.stdout + blocked.stderr
+    assert "blocked by the output filter" in blocked.stdout
+    csv_path = clinic_home / "audit.csv"
+    exported = run_cli(clinic_home, "audit", "export", "--csv", str(csv_path))
+    assert exported.returncode == 0, exported.stderr
+    assert "policy.blocked_output" in csv_path.read_text(encoding="utf-8")
+    audit = run_cli(clinic_home, "audit", "verify")
+    assert audit.returncode == 0, audit.stderr
+
+
 def test_watch_help_and_invalid_account(clinic_home, run_cli) -> None:
     help_result = run_cli(clinic_home, "watch", "--help")
     assert help_result.returncode == 0
