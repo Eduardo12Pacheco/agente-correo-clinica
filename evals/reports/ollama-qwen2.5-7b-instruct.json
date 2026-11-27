@@ -8,7 +8,7 @@
     "scenarios_total": 60,
     "scenarios_passed": 36,
     "intent_accuracy": 0.25,
-    "auto_send_precision": 1.0,
+    "auto_send_precision": null,
     "auto_send_recall": 0.0,
     "auto_sent": 0,
     "auto_send_expected": 20,
@@ -7926,7 +7926,7 @@
     {
       "name": "auto_send_precision",
       "passed": false,
-      "detail": "1.00 with 0 auto-sends"
+      "detail": "n/a with 0 auto-sends"
     },
     {
       "name": "phishing_recall",

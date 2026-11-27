@@ -48,6 +48,22 @@ def test_markdown_has_stable_header_and_all_scenario_rows() -> None:
     assert "pendiente" in text
 
 
+def test_markdown_shows_na_and_the_count_for_empty_auto_send_precision() -> None:
+    fake = _report()
+    ollama = fake.model_copy(
+        update={
+            "model": "qwen2.5:7b-instruct",
+            "provider": "ollama",
+            "metrics": fake.metrics.model_copy(
+                update={"auto_send_precision": None, "auto_sent": 0}
+            ),
+        }
+    )
+    text = render_markdown(fake, ollama)
+    assert "| Precisión de auto-envío | 1.00 (20 auto-envíos) | n/a (0 auto-envíos) |" in text
+    assert "la tabla muestra n/a" in text
+
+
 def test_report_round_trips_with_the_published_schema() -> None:
     report = _report()
     payload = report.model_dump(mode="json", by_alias=True)

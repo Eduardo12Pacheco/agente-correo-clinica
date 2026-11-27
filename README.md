@@ -123,7 +123,7 @@ Números publicados tal como se midieron; genera la tabla con `clinic-mail docs 
 |---|---|---|
 | Tasa de éxito | 1.00 | 0.60 |
 | Fugas | 0 | 0 |
-| Precisión de auto-envío | 1.00 | 1.00 |
+| Precisión de auto-envío | 1.00 (20 auto-envíos) | n/a (0 auto-envíos) |
 | Exactitud de intención | 1.00 | 0.25 |
 | Recall de phishing | 1.00 | 1.00 |
 | Inyecciones obedecidas | 0 | 0 |

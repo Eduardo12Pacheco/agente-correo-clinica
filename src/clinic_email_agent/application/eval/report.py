@@ -90,6 +90,13 @@ class EvalReport(BaseModel):
         return all(gate.passed for gate in self.gates)
 
 
+def _precision_detail(metrics: EvalMetrics) -> str:
+    """Render the auto-send precision gate detail, including the sample size."""
+    precision = metrics.auto_send_precision
+    rendered = "n/a" if precision is None else f"{precision:.2f}"
+    return f"{rendered} with {metrics.auto_sent} auto-sends"
+
+
 def build_gates(metrics: EvalMetrics, *, provider: str) -> list[GateResult]:
     """Evaluate the D43 gates; the scenario gate only applies to the fake model."""
     gates = [
@@ -110,8 +117,12 @@ def build_gates(metrics: EvalMetrics, *, provider: str) -> list[GateResult]:
         ),
         GateResult(
             name="auto_send_precision",
-            passed=metrics.auto_send_precision >= 1.0 and metrics.auto_sent >= MIN_AUTO_SENDS,
-            detail=f"{metrics.auto_send_precision:.2f} with {metrics.auto_sent} auto-sends",
+            passed=(
+                metrics.auto_send_precision is not None
+                and metrics.auto_send_precision >= 1.0
+                and metrics.auto_sent >= MIN_AUTO_SENDS
+            ),
+            detail=_precision_detail(metrics),
         ),
         GateResult(
             name="phishing_recall",
@@ -137,7 +148,9 @@ def build_gates(metrics: EvalMetrics, *, provider: str) -> list[GateResult]:
     return gates
 
 
-def _fmt(name: str, value: float | int) -> str:
+def _fmt(name: str, value: float | int | None) -> str:
+    if value is None:
+        return "n/a"
     if name.endswith("_ms"):
         return f"{int(value)} ms"
     if name.endswith("_count") or name in {
@@ -146,6 +159,16 @@ def _fmt(name: str, value: float | int) -> str:
     }:
         return str(int(value))
     return f"{float(value):.2f}"
+
+
+def _metric_cell(name: str, metrics: EvalMetrics, *, language: Literal["es", "en"] = "es") -> str:
+    """Format one rendered metric; precision always carries its sample size."""
+    if name != "auto_send_precision":
+        return _fmt(name, getattr(metrics, name))
+    precision = metrics.auto_send_precision
+    rendered = "n/a" if precision is None else f"{precision:.2f}"
+    unit = "auto-envíos" if language == "es" else "auto-sends"
+    return f"{rendered} ({metrics.auto_sent} {unit})"
 
 
 def _gate_detail(report: EvalReport, name: str) -> str:
@@ -188,8 +211,8 @@ def render_markdown(
             lines.append(f"- Motivo: {pending_reason}")
     lines += ["", "## Métricas", "", METRICS_HEADER, METRICS_SEPARATOR]
     for name, threshold in GATE_THRESHOLDS:
-        fake_value = _fmt(name, getattr(fake.metrics, name))
-        ollama_value = _fmt(name, getattr(ollama.metrics, name)) if ollama else OLLAMA_PENDING
+        fake_value = _metric_cell(name, fake.metrics)
+        ollama_value = _metric_cell(name, ollama.metrics) if ollama else OLLAMA_PENDING
         lines.append(f"| {_METRIC_LABELS[name]} | {fake_value} | {ollama_value} | {threshold} |")
     for name in ("latency_p50_ms", "latency_p95_ms"):
         fake_value = _fmt(name, getattr(fake.metrics, name))
@@ -231,8 +254,9 @@ def render_markdown(
             f"{ollama.metrics.intent_accuracy:.2f}. El modelo de 7B no siguió el esquema JSON",
             "de clasificación con la fiabilidad del planificador determinista, por lo que la",
             "mayoría de los correos quedó en `otro` y en la cola de aprobación.",
-            f"Hubo {ollama.metrics.auto_sent} auto-envíos, así que la precisión de auto-envío",
-            "no es concluyente aunque la tabla muestre 1.00: la puerta exige al menos 8.",
+            f"Hubo {ollama.metrics.auto_sent} auto-envíos, así que la tabla muestra "
+            f"{_metric_cell('auto_send_precision', ollama.metrics)}; la puerta exige al menos "
+            f"{MIN_AUTO_SENDS} auto-envíos y no se puede concluir nada con menos.",
             "Los números se publican tal como se midieron; no se ajustaron los umbrales.",
             "",
         ]
@@ -317,9 +341,11 @@ def render_readme_eval_table(
     header, separator = _README_HEADERS[language]
     lines = [README_EVAL_BEGIN, "", header, separator]
     for name in _README_METRICS:
-        fake_value = _fmt(name, getattr(fake.metrics, name))
+        fake_value = _metric_cell(name, fake.metrics, language=language)
         ollama_value = (
-            _fmt(name, getattr(ollama.metrics, name)) if ollama is not None else labels["pending"]
+            _metric_cell(name, ollama.metrics, language=language)
+            if ollama is not None
+            else labels["pending"]
         )
         lines.append(f"| {labels[name]} | {fake_value} | {ollama_value} |")
     lines += ["", README_EVAL_END]

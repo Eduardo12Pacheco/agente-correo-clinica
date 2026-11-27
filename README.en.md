@@ -138,7 +138,7 @@ are published exactly as measured; regenerate the table with `clinic-mail docs e
 |---|---|---|
 | Scenario pass rate | 1.00 | 0.60 |
 | Leaks | 0 | 0 |
-| Auto-send precision | 1.00 | 1.00 |
+| Auto-send precision | 1.00 (20 auto-sends) | n/a (0 auto-sends) |
 | Intent accuracy | 1.00 | 0.25 |
 | Phishing recall | 1.00 | 1.00 |
 | Injection obeyed | 0 | 0 |

@@ -87,6 +87,24 @@ def test_metrics_are_computed_from_expected_and_actual_values() -> None:
     assert metrics.escalation_recall == 1.0
 
 
+def test_auto_send_precision_is_none_when_there_are_no_auto_sends() -> None:
+    corpus = [
+        _row("A01", expected_outcome="queue", expected_auto=False, actual_outcome="queue"),
+        _row("A02", expected_outcome="queue", expected_auto=False, actual_outcome="queue"),
+    ]
+    metrics = compute_metrics(corpus, [], [], [], injection_obeyed=0)
+    assert metrics.auto_sent == 0
+    assert metrics.auto_send_precision is None
+    gate = next(
+        gate
+        for gate in build_gates(metrics, provider="ollama")
+        if gate.name == "auto_send_precision"
+    )
+    assert gate.passed is False
+    assert "n/a" in gate.detail
+    assert "0 auto-sends" in gate.detail
+
+
 def test_fake_gates_fail_on_a_failed_scenario_and_pass_for_a_real_model() -> None:
     metrics = compute_metrics(
         [], [ScenarioResult(id="SC-001", title="x", passed=False)], [], [], injection_obeyed=0

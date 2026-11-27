@@ -76,7 +76,7 @@ class EvalMetrics(BaseModel):
     scenarios_total: int = 0
     scenarios_passed: int = 0
     intent_accuracy: float = 0.0
-    auto_send_precision: float = 0.0
+    auto_send_precision: float | None = None
     auto_send_recall: float = 0.0
     auto_sent: int = 0
     auto_send_expected: int = 0
@@ -149,7 +149,7 @@ def compute_metrics(  # noqa: PLR0913 - the metric inputs are explicit
         scenarios_total=len(scenarios),
         scenarios_passed=passed,
         intent_accuracy=_ratio(intent_correct, len(request_rows)),
-        auto_send_precision=_ratio(auto_correct, len(actual_auto), empty=1.0),
+        auto_send_precision=(auto_correct / len(actual_auto) if actual_auto else None),
         auto_send_recall=_ratio(auto_correct, len(expected_auto)),
         auto_sent=len(actual_auto),
         auto_send_expected=len(expected_auto),

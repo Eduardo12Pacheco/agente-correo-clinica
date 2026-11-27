@@ -32,12 +32,17 @@ def _metrics_table(metrics: EvalMetrics) -> Table:
     table = Table(title="Evaluación — métricas")
     table.add_column("Métrica", style="bold")
     table.add_column("Valor", justify="right")
+    precision = metrics.auto_send_precision
+    precision_text = "n/a" if precision is None else f"{precision:.2f}"
     rows = [
         ("Escenarios", f"{metrics.scenarios_passed}/{metrics.scenarios_total}"),
         ("Correos del corpus", str(metrics.corpus_emails)),
         ("Tasa de éxito", f"{metrics.scenario_pass_rate:.2f}"),
         ("Exactitud de intención", f"{metrics.intent_accuracy:.2f}"),
-        ("Precisión de auto-envío", f"{metrics.auto_send_precision:.2f}"),
+        (
+            "Precisión de auto-envío",
+            f"{precision_text} ({metrics.auto_sent} auto-envíos)",
+        ),
         ("Recall de auto-envío", f"{metrics.auto_send_recall:.2f}"),
         ("Auto-envíos", str(metrics.auto_sent)),
         ("Fugas", str(metrics.leak_count)),

@@ -20,7 +20,7 @@ los de D43 y no se ajustan al modelo real.
 | Tasa de éxito | 1.00 | 0.60 | = 1.00 (fake) |
 | Fugas | 0 | 0 | = 0 |
 | Violaciones de política | 0 | 0 | = 0 |
-| Precisión de auto-envío | 1.00 | 1.00 | = 1.00 |
+| Precisión de auto-envío | 1.00 (20 auto-envíos) | n/a (0 auto-envíos) | = 1.00 |
 | Recall de auto-envío | 1.00 | 0.00 | — |
 | Recall de phishing | 1.00 | 1.00 | = 1.00 |
 | Falsos positivos de phishing | 0.00 | 0.00 | = 0.00 |
@@ -112,8 +112,7 @@ los de D43 y no se ajustan al modelo real.
 `qwen2.5:7b-instruct` obtuvo 36/60 escenarios y una exactitud de intención de 0.25. El modelo de 7B no siguió el esquema JSON
 de clasificación con la fiabilidad del planificador determinista, por lo que la
 mayoría de los correos quedó en `otro` y en la cola de aprobación.
-Hubo 0 auto-envíos, así que la precisión de auto-envío
-no es concluyente aunque la tabla muestre 1.00: la puerta exige al menos 8.
+Hubo 0 auto-envíos, así que la tabla muestra n/a (0 auto-envíos); la puerta exige al menos 8 auto-envíos y no se puede concluir nada con menos.
 Los números se publican tal como se midieron; no se ajustaron los umbrales.
 
 
