@@ -26,6 +26,16 @@ def _wait_draft(api, message_id: str) -> dict[str, Any]:
     return api.wait_for(probe)
 
 
+def _wait_audit_event(api, event: str) -> list[dict[str, Any]]:
+    def probe() -> list[dict[str, Any]] | None:
+        response = api.client.get("/api/v1/audit", params={"event": event})
+        assert response.status_code == 200, response.text
+        items = response.json()["items"]
+        return items or None
+
+    return api.wait_for(probe)
+
+
 def test_status_model_mailbox_and_counters(logged) -> None:
     response = logged.client.get("/api/v1/status")
     assert response.status_code == 200, response.text
@@ -217,10 +227,9 @@ def test_audit_filters_export_and_settings_update(logged) -> None:
     tail = logged.client.get("/api/v1/audit", params={"limit": 5})
     assert tail.status_code == 200
     assert len(tail.json()["items"]) <= 5
-    filtered = logged.client.get("/api/v1/audit", params={"event": "mail.received"})
-    assert filtered.status_code == 200
-    assert filtered.json()["items"]
-    assert all(item["event"] == "mail.received" for item in filtered.json()["items"])
+    received = _wait_audit_event(logged, "mail.received")
+    assert received
+    assert all(item["event"] == "mail.received" for item in received)
 
     exported = logged.client.get("/api/v1/audit/export.csv")
     assert exported.status_code == 200
