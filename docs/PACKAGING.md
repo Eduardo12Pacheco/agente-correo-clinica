@@ -193,3 +193,17 @@ actionlint .github/workflows/*.yml
 Los instaladores y `uv tool install` de las pruebas usan `HOME`, `XDG_DATA_HOME`,
 `UV_TOOL_DIR` y `UV_TOOL_BIN_DIR` temporales: nunca tocan el perfil real del
 usuario ni `~/.local/bin`.
+
+### Capturas y GIF
+
+Los medios de la documentación se regeneran aparte del e2e por defecto:
+
+```bash
+pnpm --dir ui e2e      # claro/oscuro, sin tocar archivos versionados
+pnpm --dir ui capture  # capturas, GIF y regresión visual (proyecto chromium)
+```
+
+`capture` escribe `docs/assets/screenshots/<pantalla>-<tema>.png` (11 pantallas ×
+2 temas) y `docs/assets/demo.gif`; el e2e por defecto solo ejecuta los proyectos
+`chromium-light`/`chromium-dark`, de modo que una corrida completa termina con
+`git status --porcelain` vacío. CI ejecuta únicamente el e2e por defecto.

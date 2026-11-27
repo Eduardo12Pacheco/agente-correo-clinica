@@ -21,22 +21,20 @@ auditada.
 
 Todo funciona en local: modelo vía Ollama, simulador de correo integrado y cero claves
 obligatorias. Se distribuye como SDK de Python, CLI `clinic-mail`, API REST con SSE,
-interfaz React e instaladores para Linux, macOS y Windows.
+interfaz React e instaladores; solo Linux x64 está verificado (Windows y macOS no se construyeron).
 
 ![Demostración del flujo principal: simulador, bandeja, borrador y auditoría](docs/assets/demo.gif)
 
 ## Qué demuestra
 
-- **Agente con LangGraph**: `StateGraph` con estado JSON tipado, checkpoint `SqliteSaver`,
-  `interrupt()`/`Command(resume=…)` para aprobación humana y export Mermaid del grafo.
-- **RAG híbrido**: FTS5 + `sqlite-vec` con Reciprocal Rank Fusion, índices público e interno
-  separados y citas en cada borrador; sin la extensión usa un índice vectorial en Python.
-- **Controles como código, no como prompt**: clasificación P0–P4, identidad cédula + fecha de
-  nacimiento, permisos de herramientas, filtro de salida, grounding y auto-envío (precisión 1.00 en CI).
-- **Endurecimiento de correo**: MIME anidado, charsets rotos, HTML con texto oculto, inyección,
-  quoting de Gmail/Outlook, RFC 3834, phishing de dominios parecidos y hilos por `In-Reply-To`.
+- **Agente con LangGraph**: `StateGraph` con estado JSON tipado, checkpoint `SqliteSaver`, `interrupt()`/`Command(resume=…)` para aprobación humana y export Mermaid del grafo.
+- **RAG híbrido**: FTS5 + `sqlite-vec` con Reciprocal Rank Fusion, índices público e interno separados y citas en cada borrador; sin la extensión usa un índice vectorial en Python.
+- **Controles como código, no como prompt**: clasificación P0–P4, identidad cédula + fecha de nacimiento, permisos de herramientas, filtro de salida, grounding y auto-envío (precisión 1.00 en CI).
+- **Endurecimiento de correo**: MIME anidado, charsets rotos, HTML con texto oculto, inyección, quoting de Gmail/Outlook, RFC 3834, phishing de dominios parecidos y hilos por `In-Reply-To`.
 - **Auditoría y evaluación**: cadena de hashes, trazas por nodo, 94 correos y 60 escenarios (24 adversarios).
 - **Producto completo**: CLI, SDK, API, UI, Docker Compose, PyInstaller e instaladores con SHA-256.
+
+> **Release `v0.1.0` pendiente:** aún no está publicada. Hasta entonces instale desde el código fuente: `uv sync --frozen --extra openai && pnpm -C ui build`, `uv run clinic-mail seed --demo-users` y `uv run clinic-mail serve`.
 
 ## Inicio rápido
 
@@ -164,6 +162,8 @@ Hay capturas de las once pantallas en `docs/assets/screenshots/` (se regeneran c
   acción de privacidad.
 - El repositorio es privado: los instaladores aceptan `--base-url` y `GH_TOKEN` para releases
   privados.
+- La release `v0.1.0` aún no está publicada y los comandos de instalación apuntan a artefactos
+  futuros; use el código fuente mientras tanto. Windows x64 y macOS arm64 nunca se construyeron (sin runner).
 
 ## Licencia
 

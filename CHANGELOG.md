@@ -9,8 +9,11 @@ adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [0.1.0] - 2026-11-23
 
-Primera versión pública del producto completo (SDK, CLI, API/SSE, consola web, Docker
-Compose, binarios PyInstaller e instaladores). Notas generadas con `scripts/changelog.py`.
+Primera versión preparada del producto completo (SDK, CLI, API/SSE, consola web, Docker
+Compose, binarios PyInstaller e instaladores). **No publicada:** el repositorio es privado y
+el tag `v0.1.0` aún no se creó porque GitHub Actions está bloqueado por facturación; solo
+Linux x64 se verificó localmente (Windows y macOS no se construyeron). Notas generadas con
+`scripts/changelog.py`.
 
 ### Features
 
