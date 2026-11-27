@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from clinic_email_agent.adapters.persistence.models import (
@@ -254,6 +254,7 @@ class SqlPatientRepo:
             address = row.email.lower()
             replacement = f"erased-{patient_id}@invalid.example"
             _anonymise_related(session, patient_id, address, replacement, now=now)
+            session.execute(delete(AppointmentRow).where(AppointmentRow.patient_id == patient_id))
             guardian_rows = session.scalars(
                 select(PatientRow).where(PatientRow.guardian_cedula == row.cedula)
             ).all()

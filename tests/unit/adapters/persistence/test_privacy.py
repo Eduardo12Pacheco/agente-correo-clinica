@@ -15,6 +15,7 @@ from clinic_email_agent.adapters.persistence import repositories
 from clinic_email_agent.adapters.persistence.db import open_engine, run_migrations, session_factory
 from clinic_email_agent.adapters.persistence.rawstore import FilesystemRawStore
 from clinic_email_agent.application.ports.repositories import (
+    AppointmentRecord,
     ClinicalRecord,
     MessageRecord,
     PatientRecord,
@@ -56,6 +57,18 @@ def stack(tmp_path: Path):
             notes="CANARY-P3-P0001",
             treatment_plan="limpieza",
             last_diagnosis="gingivitis",
+        )
+    )
+    repositories.SqlAppointmentRepo(sessions).save(
+        AppointmentRecord(
+            id="a1",
+            patient_id="P0001",
+            practitioner_id="D01",
+            service_code="LIM",
+            branch="URD",
+            starts_at=NOW,
+            ends_at=NOW,
+            status="scheduled",
         )
     )
     digest = raw_store.put(b"From: ana.velez@paciente.example\r\nSubject: hola\r\n\r\nbody")
@@ -139,6 +152,11 @@ def test_erase_anonymises_every_text_column(stack) -> None:
     ):
         assert sensitive not in joined
     assert audit.verify().ok is True
+    with sessions() as session:
+        remaining = session.execute(
+            text("SELECT COUNT(*) FROM appointments WHERE patient_id = 'P0001'")
+        ).scalar_one()
+    assert remaining == 0
     engine.dispose()
 
 

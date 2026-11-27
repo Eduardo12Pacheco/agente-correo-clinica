@@ -66,6 +66,10 @@ def test_erase_removes_patient_data_and_keeps_the_audit_chain(
             "SELECT raw_sha256 FROM mail_messages WHERE lower(from_addr) = ?",
             (patient_email.lower(),),
         ).fetchone()[0]
+        appointments_before = connection.execute(
+            "SELECT COUNT(*) FROM appointments WHERE patient_id = 'P0007'"
+        ).fetchone()[0]
+    assert appointments_before >= 1
     raw_file = clinic_home / "mail" / "raw" / digest[:2] / f"{digest}.eml"
     assert raw_file.is_file()
 
@@ -86,6 +90,11 @@ def test_erase_removes_patient_data_and_keeps_the_audit_chain(
     for secret in secrets:
         assert secret not in joined, f"personal data survived in the store: {secret}"
     assert raw_file.is_file() is False
+    with sqlite3.connect(clinic_home / "clinic.sqlite") as connection:
+        appointments_after = connection.execute(
+            "SELECT COUNT(*) FROM appointments WHERE patient_id = 'P0007'"
+        ).fetchone()[0]
+    assert appointments_after == 0
 
     verified = run_cli(clinic_home, "audit", "verify")
     assert verified.returncode == 0, verified.stderr
