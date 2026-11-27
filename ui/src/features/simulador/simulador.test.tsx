@@ -303,6 +303,94 @@ describe("Simulador", () => {
     );
   });
 
+  it("refetches the draft when the pipeline finishes queueing it", async () => {
+    let draftAvailable = false;
+    const calls = installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/drafts") {
+        return json(
+          draftAvailable
+            ? {
+                items: [
+                  {
+                    id: "d-9",
+                    thread_id: "t-9",
+                    message_id: "m-9",
+                    ticket: null,
+                    subject: "Borrador",
+                    to: [],
+                    status: "pending",
+                    flags: [],
+                    flag_labels: [],
+                    confidence: 0.5,
+                    proposed_actions_count: 0,
+                    created_at: "2026-12-01T09:00:00-05:00",
+                    sla_due_at: null,
+                    sla_state: null,
+                    risk_level: "low",
+                    stale: false,
+                  },
+                ],
+                next_cursor: null,
+              }
+            : { items: [], next_cursor: null },
+        );
+      }
+      return undefined;
+    });
+    const onOpenDraft = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <ToastProvider>
+            <PipelinePanel
+              runId="run-2"
+              messageId="m-9"
+              onOpenInbox={() => undefined}
+              onOpenDraft={onOpenDraft}
+            />
+          </ToastProvider>
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+
+    // ``decide_policy`` announces the queue outcome before ``queue_draft`` has
+    // inserted the row, so the first lookup legitimately returns an empty page.
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("clinic:sse", {
+          detail: {
+            type: "policy.decided",
+            data: { message_id: "m-9", outcome: "queue", rule_id: "R14", reasons: [] },
+          },
+        }),
+      );
+    });
+    expect(await screen.findByText("En cola de borradores")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(calls.filter((call) => urlPath(call.url) === "/api/v1/drafts")).toHaveLength(1),
+    );
+    expect(screen.queryByRole("button", { name: "Abrir borrador" })).toBeNull();
+
+    // The node completes only after the pending draft is committed.
+    draftAvailable = true;
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("clinic:sse", {
+          detail: {
+            type: "pipeline.step",
+            data: { run_id: "run-2", node: "queue_draft", status: "ok" },
+          },
+        }),
+      );
+    });
+
+    const button = await screen.findByRole("button", { name: "Abrir borrador" });
+    fireEvent.click(button);
+    await waitFor(() => expect(onOpenDraft).toHaveBeenCalledWith("d-9"));
+  });
+
   it("opens a draft from the pipeline outcome when the email was queued", async () => {
     installApi(({ url }) => {
       const path = urlPath(url);

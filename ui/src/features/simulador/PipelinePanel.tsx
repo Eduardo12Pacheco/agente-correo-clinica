@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { fetchJson } from "@/api/client";
 import type { DraftList } from "@/api/types";
@@ -89,61 +89,77 @@ export function PipelinePanel({
   onOpenDraft,
 }: PipelinePanelProps) {
   const t = useT();
+  const queryClient = useQueryClient();
   const [panels, setPanels] = useState<Record<string, PanelState>>({});
   const [policyOutcomes, setPolicyOutcomes] = useState<Record<string, string>>({});
 
-  const handler = useCallback((event: { type: string; data: Record<string, unknown> }) => {
-    if (event.type === "policy.decided") {
-      const message = String(event.data.message_id ?? "");
-      if (message) {
-        setPolicyOutcomes((previous) => ({
-          ...previous,
-          [message]: String(event.data.outcome ?? ""),
-        }));
-      }
-      return;
-    }
-    if (event.type !== "pipeline.step" && event.type !== "pipeline.finished") {
-      return;
-    }
-    const eventRun = String(event.data.run_id ?? "");
-    if (!eventRun) {
-      return;
-    }
-    setPanels((previous) => {
-      const base: PanelState = previous[eventRun] ?? { ...EMPTY_PANEL, runId: eventRun };
-      if (event.type === "pipeline.step") {
-        const node = String(event.data.node ?? "");
-        const status = String(event.data.status ?? "");
-        if (!node) {
-          return previous;
+  const handler = useCallback(
+    (event: { type: string; data: Record<string, unknown> }) => {
+      if (event.type === "policy.decided") {
+        const message = String(event.data.message_id ?? "");
+        if (message) {
+          setPolicyOutcomes((previous) => ({
+            ...previous,
+            [message]: String(event.data.outcome ?? ""),
+          }));
         }
-        const mapped: NodeStatus =
-          status === "running" ? "running" : status === "ok" ? "ok" : "error";
-        const extraNodes = NODES.includes(node as (typeof NODES)[number])
-          ? base.extraNodes
-          : base.extraNodes.includes(node)
+        return;
+      }
+      if (event.type !== "pipeline.step" && event.type !== "pipeline.finished") {
+        return;
+      }
+      const eventRun = String(event.data.run_id ?? "");
+      if (!eventRun) {
+        return;
+      }
+      const queuedDraft =
+        event.type === "pipeline.step" &&
+        event.data.node === "queue_draft" &&
+        event.data.status === "ok";
+      if (eventRun === runId && (queuedDraft || event.type === "pipeline.finished")) {
+        // ``policy.decided`` can arrive before ``queue_draft`` commits the row,
+        // so the initial lookup may legitimately be empty. The node event is
+        // emitted after the draft exists; refetch then instead of caching [].
+        void queryClient.invalidateQueries({
+          queryKey: ["simulador", "pipeline-draft"],
+        });
+      }
+      setPanels((previous) => {
+        const base: PanelState = previous[eventRun] ?? { ...EMPTY_PANEL, runId: eventRun };
+        if (event.type === "pipeline.step") {
+          const node = String(event.data.node ?? "");
+          const status = String(event.data.status ?? "");
+          if (!node) {
+            return previous;
+          }
+          const mapped: NodeStatus =
+            status === "running" ? "running" : status === "ok" ? "ok" : "error";
+          const extraNodes = NODES.includes(node as (typeof NODES)[number])
             ? base.extraNodes
-            : [...base.extraNodes, node];
+            : base.extraNodes.includes(node)
+              ? base.extraNodes
+              : [...base.extraNodes, node];
+          return {
+            ...previous,
+            [eventRun]: {
+              ...base,
+              statuses: { ...base.statuses, [node]: mapped },
+              extraNodes,
+            },
+          };
+        }
         return {
           ...previous,
           [eventRun]: {
             ...base,
-            statuses: { ...base.statuses, [node]: mapped },
-            extraNodes,
+            outcome: String(event.data.outcome ?? ""),
+            finished: true,
           },
         };
-      }
-      return {
-        ...previous,
-        [eventRun]: {
-          ...base,
-          outcome: String(event.data.outcome ?? ""),
-          finished: true,
-        },
-      };
-    });
-  }, []);
+      });
+    },
+    [queryClient, runId],
+  );
   useSseEvents(handler);
 
   const panel = runId ? (panels[runId] ?? EMPTY_PANEL) : EMPTY_PANEL;
