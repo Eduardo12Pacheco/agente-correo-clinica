@@ -71,6 +71,10 @@ class HiddenSegment(DomainModel):
     kind: HiddenSegmentKind
     text: str
     technique: str
+    # Character offset in the visible body where the hidden span appeared, when
+    # the extractor can determine it.  The API exposes it so the operator UI can
+    # render the neutralised span in place (D17/T30).
+    offset: int | None = Field(default=None, ge=0)
 
 
 class Attachment(DomainModel):

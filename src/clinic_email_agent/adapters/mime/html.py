@@ -21,6 +21,10 @@ from clinic_email_agent.domain.models import HiddenSegment, Link
 _REMOVED_TAGS = frozenset(
     {"script", "style", "head", "noscript", "template", "iframe", "object", "embed", "link", "meta"}
 )
+# Private-use markers survive line normalisation; ``run`` removes them and turns
+# them into ``HiddenSegment.offset`` values for the operator UI.
+_OFFSET_MARKER_OPEN = "\ue000"
+_OFFSET_MARKER_CLOSE = "\ue001"
 _BLOCK_TAGS = frozenset(
     {
         "address",
@@ -317,16 +321,34 @@ class _Extractor:
 
     @staticmethod
     def clean_invisibles(text: str) -> tuple[str, list[HiddenSegment]]:
+        cleaned: list[str] = []
+        first_visible_index: dict[HiddenSegmentKind, int] = {}
+        zero_width: list[str] = []
+        bidi: list[str] = []
+        tags: list[str] = []
+        for char in text:
+            kind: HiddenSegmentKind | None = None
+            if char in _ZERO_WIDTH_CHARS:
+                kind = HiddenSegmentKind.ZERO_WIDTH
+                zero_width.append(char)
+            elif char in _BIDI_CHARS:
+                kind = HiddenSegmentKind.BIDI
+                bidi.append(char)
+            elif ord(char) in _TAG_CHAR_RANGE:
+                kind = HiddenSegmentKind.TAG_CHARS
+                tags.append(char)
+            if kind is not None:
+                first_visible_index.setdefault(kind, len(cleaned))
+                continue
+            cleaned.append(char)
         segments: list[HiddenSegment] = []
-        zero_width = [char for char in text if char in _ZERO_WIDTH_CHARS]
-        bidi = [char for char in text if char in _BIDI_CHARS]
-        tags = [char for char in text if ord(char) in _TAG_CHAR_RANGE]
         if zero_width:
             segments.append(
                 HiddenSegment(
                     kind=HiddenSegmentKind.ZERO_WIDTH,
                     text="".join(zero_width),
                     technique="zero-width characters",
+                    offset=first_visible_index[HiddenSegmentKind.ZERO_WIDTH],
                 )
             )
         if bidi:
@@ -335,6 +357,7 @@ class _Extractor:
                     kind=HiddenSegmentKind.BIDI,
                     text="".join(bidi),
                     technique="bidi control characters",
+                    offset=first_visible_index[HiddenSegmentKind.BIDI],
                 )
             )
         if tags:
@@ -344,16 +367,10 @@ class _Extractor:
                     kind=HiddenSegmentKind.TAG_CHARS,
                     text=decoded,
                     technique="unicode tag characters",
+                    offset=first_visible_index[HiddenSegmentKind.TAG_CHARS],
                 )
             )
-        cleaned = "".join(
-            char
-            for char in text
-            if char not in _ZERO_WIDTH_CHARS
-            and char not in _BIDI_CHARS
-            and ord(char) not in _TAG_CHAR_RANGE
-        )
-        return cleaned, segments
+        return "".join(cleaned), segments
 
     def _collect_links(self, element: Tag) -> None:
         for anchor in element.find_all("a", href=True):
@@ -377,23 +394,64 @@ class _Extractor:
                 )
             )
 
-    def _render_children(self, element: Tag, parts: list[str]) -> None:
+    def _hidden_marker(self, segment: HiddenSegment) -> str:
+        """Register a hidden segment and return the marker for its position."""
+        self.hidden.append(segment)
+        return f"{_OFFSET_MARKER_OPEN}{len(self.hidden) - 1:04d}{_OFFSET_MARKER_CLOSE}"
+
+    def _append_hidden(self, parts: list[str], segment: HiddenSegment) -> None:
+        """Record a hidden segment and leave a marker where it appeared."""
+        parts.append(self._hidden_marker(segment))
+
+    def _visible_chunks(self, cleaned: str, segments: list[HiddenSegment]) -> list[str]:
+        """Insert one position marker per hidden segment into the visible text."""
+        chunks: list[str] = []
+        cursor = 0
+        for segment in sorted(segments, key=lambda item: item.offset or 0):
+            position = segment.offset or 0
+            position = max(cursor, min(position, len(cleaned)))
+            chunks.append(cleaned[cursor:position])
+            chunks.append(self._hidden_marker(segment))
+            cursor = position
+        chunks.append(cleaned[cursor:])
+        return chunks
+
+    def _resolve_offsets(self, text: str) -> tuple[str, dict[int, int]]:
+        """Remove offset markers and return their positions in the visible text."""
+        found: list[tuple[int, str, int]] = []
+        for index in range(len(self.hidden)):
+            marker = f"{_OFFSET_MARKER_OPEN}{index:04d}{_OFFSET_MARKER_CLOSE}"
+            position = text.find(marker)
+            if position >= 0:
+                found.append((index, marker, position))
+        offsets: dict[int, int] = {}
+        removed = 0
+        for index, marker, position in sorted(found, key=lambda item: item[2]):
+            offsets[index] = position - removed
+            removed += len(marker)
+            text = text.replace(marker, "", 1)
+        return text, offsets
+
+    def _render_children(self, element: Tag, parts: list[str]) -> None:  # noqa: PLR0912
         for child in element.children:
             if isinstance(child, Comment):
                 text = str(child).strip()
                 if text:
-                    self.hidden.append(
+                    self._append_hidden(
+                        parts,
                         HiddenSegment(
                             kind=HiddenSegmentKind.COMMENT,
                             text=text,
                             technique="HTML comment",
-                        )
+                        ),
                     )
                 continue
             if isinstance(child, NavigableString):
                 cleaned, segments = self.clean_invisibles(str(child))
-                self.hidden.extend(segments)
-                parts.append(cleaned)
+                if segments:
+                    parts.extend(self._visible_chunks(cleaned, segments))
+                else:
+                    parts.append(cleaned)
                 continue
             if not isinstance(child, Tag):
                 continue
@@ -403,7 +461,8 @@ class _Extractor:
             if technique is not None:
                 text = child.get_text(" ", strip=True)
                 if text:
-                    self.hidden.append(
+                    self._append_hidden(
+                        parts,
                         HiddenSegment(
                             kind=(
                                 HiddenSegmentKind.ATTRIBUTE
@@ -412,7 +471,7 @@ class _Extractor:
                             ),
                             text=text,
                             technique=technique,
-                        )
+                        ),
                     )
                 continue
             if child.name == "br":
@@ -438,9 +497,14 @@ class _Extractor:
             normalised = normalised.rstrip("|").rstrip()
             if normalised:
                 lines.append(normalised)
+        visible_text, offsets = self._resolve_offsets("\n".join(lines))
+        hidden = [
+            segment.model_copy(update={"offset": offsets.get(index, segment.offset)})
+            for index, segment in enumerate(self.hidden)
+        ]
         return HtmlResult(
-            visible_text="\n".join(lines),
-            hidden_segments=list(self.hidden),
+            visible_text=visible_text,
+            hidden_segments=hidden,
             links=list(self.links),
         )
 

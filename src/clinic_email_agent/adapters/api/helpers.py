@@ -8,6 +8,7 @@ from typing import Any
 from clinic_email_agent.adapters.api.schemas import (
     AttachmentOut,
     BannerOut,
+    HiddenSpanOut,
     ThreadEventOut,
     ThreadMessageOut,
     ThreadSummary,
@@ -168,6 +169,37 @@ def attachment_out(parsed: ParsedEmail | None) -> list[AttachmentOut]:
     ]
 
 
+def hidden_spans_out(parsed: ParsedEmail | None) -> list[HiddenSpanOut]:
+    """Expose neutralised hidden spans with their visible-text offset (T30)."""
+    if parsed is None:
+        return []
+    body_length = len(parsed.body_new)
+    spans: list[HiddenSpanOut] = []
+    for segment in parsed.hidden_segments:
+        offset = segment.offset
+        if offset is not None and offset > body_length:
+            offset = body_length
+        spans.append(
+            HiddenSpanOut(
+                kind=segment.kind.value,
+                text=segment.text,
+                technique=segment.technique,
+                offset=offset,
+            )
+        )
+    return spans
+
+
+def run_for_message(container: Container, message_id: str) -> str | None:
+    """Run id of the agent pipeline that processed one message, if recorded."""
+    for row in container.audit.tail(limit=10_000):
+        if row.subject_type == "message" and row.subject_id == message_id:
+            actor = row.actor or ""
+            if actor.startswith("agent:"):
+                return actor.split(":", 1)[1] or None
+    return None
+
+
 def message_out(
     container: Container, record: MessageRecord, *, folder: str | None = None
 ) -> ThreadMessageOut:
@@ -192,6 +224,7 @@ def message_out(
         quoted_text=parsed.quoted_text if parsed is not None else "",
         attachments=attachment_out(parsed),
         banners=banners(parsed, flags, message_folder),
+        hidden_spans=hidden_spans_out(parsed),
         status=record.status,
         category=record.category,
     )
@@ -331,6 +364,7 @@ __all__ = [
     "dump_analysis",
     "flags_for",
     "folder_for_thread",
+    "hidden_spans_out",
     "is_stale",
     "latest_message",
     "message_out",
@@ -338,6 +372,7 @@ __all__ = [
     "parse_message",
     "parse_thread_status",
     "risk_level",
+    "run_for_message",
     "thread_events",
     "thread_summary",
     "ticket_for_message",

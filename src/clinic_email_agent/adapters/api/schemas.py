@@ -98,6 +98,15 @@ class AttachmentOut(ApiModel):
     flags: list[str] = Field(default_factory=list)
 
 
+class HiddenSpanOut(ApiModel):
+    """Hidden/injected span neutralised by the detector (T30)."""
+
+    kind: str
+    text: str = Field(json_schema_extra=_cls("P2"))
+    technique: str
+    offset: int | None = Field(default=None, ge=0)
+
+
 class ThreadSummary(ApiModel):
     id: str
     subject: str
@@ -134,6 +143,7 @@ class ThreadMessageOut(ApiModel):
     quoted_text: str = Field(default="", json_schema_extra=_cls("P2"))
     attachments: list[AttachmentOut] = Field(default_factory=list)
     banners: list[BannerOut] = Field(default_factory=list)
+    hidden_spans: list[HiddenSpanOut] = Field(default_factory=list)
     status: str
     category: str | None = None
 
@@ -152,6 +162,8 @@ class ThreadDetail(ApiModel):
     analysis: dict[str, Any] | None = None
     ticket: TicketOut | None = None
     events: list[ThreadEventOut] = Field(default_factory=list)
+    run_id: str | None = None
+    trace_id: str | None = None
 
 
 class ThreadList(ApiModel):
@@ -261,6 +273,8 @@ class DraftDetail(ApiModel):
     risk_level: str = "low"
     stale: bool = False
     can_approve: bool = True
+    run_id: str | None = None
+    trace_id: str | None = None
 
 
 class DraftUpdateRequest(ApiModel):

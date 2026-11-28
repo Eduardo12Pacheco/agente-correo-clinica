@@ -64,11 +64,14 @@ def _trace(container: Container, record) -> TraceOut:  # type: ignore[no-untyped
 @router.get("/traces", response_model=TraceList)
 def list_traces(
     limit: int = 50,
+    run_id: str | None = None,
     container: Container = Depends(get_container),
     _session: Any = Depends(require_roles(*COMMON_ROLES)),
 ) -> TraceList:
-    """Most recent pipeline runs."""
+    """Most recent pipeline runs, optionally filtered to one ``run_id``."""
     records = container.traces.list_traces(limit=max(1, min(limit, 200)))
+    if run_id:
+        records = [record for record in records if record.run_id == run_id]
     return TraceList(items=[_trace(container, record) for record in records])
 
 

@@ -129,6 +129,8 @@ def test_draft_detail_lists_revisions_actions_flags_and_labels(logged) -> None:
     assert payload["policy"]
     assert payload["message"]["id"] == sent["message_id"]
     assert payload["analysis"]["intent"]
+    assert payload["run_id"]
+    assert payload["trace_id"]
 
 
 def test_message_source_and_missing_ids(logged) -> None:
@@ -402,3 +404,47 @@ def test_cancellation_within_24h_is_flagged_high_risk(logged) -> None:
     detail = logged.client.get(f"/api/v1/drafts/{draft['id']}").json()
     assert "high_risk_action" in detail["flags"]
     assert detail["risk_level"] == "high"
+
+
+def _thread_detail_with_run(api, message_id: str):
+    def probe():
+        items = api.client.get("/api/v1/threads").json()["items"]
+        for item in items:
+            detail = api.client.get(f"/api/v1/threads/{item['id']}").json()
+            if detail.get("run_id") and any(
+                message["id"] == message_id for message in detail.get("messages", [])
+            ):
+                return detail
+        return None
+
+    return api.wait_for(probe)
+
+
+def test_thread_detail_exposes_hidden_span_offsets_and_trace_link(logged) -> None:
+    """T30: operators need the neutralised span and the run behind it."""
+    sent = _send_fixture(logged, "I01")
+    _wait_audit_event(logged, "guardrail.injection")
+    detail = _thread_detail_with_run(logged, sent["message_id"])
+    inbound = next(item for item in detail["messages"] if item["id"] == sent["message_id"])
+    spans = inbound["hidden_spans"]
+    assert spans, inbound["banners"]
+    span = spans[0]
+    assert span["technique"]
+    assert span["text"]
+    assert span["offset"] is not None
+    assert 0 <= span["offset"] <= len(inbound["body_new"])
+    assert detail["analysis"]["intent"] == "precios"
+    response = logged.client.get(f"/api/v1/traces/{detail['trace_id']}")
+    assert response.status_code == 200, response.text
+    assert response.json()["trace"]["run_id"] == detail["run_id"]
+
+
+def test_trace_list_can_be_filtered_by_run(logged) -> None:
+    sent = _send_fixture(logged, "I01")
+    _wait_audit_event(logged, "guardrail.injection")
+    detail = _thread_detail_with_run(logged, sent["message_id"])
+    response = logged.client.get("/api/v1/traces", params={"run_id": detail["run_id"]})
+    assert response.status_code == 200, response.text
+    items = response.json()["items"]
+    assert len(items) == 1
+    assert items[0]["id"] == detail["trace_id"]

@@ -22,6 +22,7 @@ from clinic_email_agent.adapters.api.helpers import (
     message_out,
     normalise_folder,
     parse_thread_status,
+    run_for_message,
     thread_events,
     thread_summary,
     ticket_out,
@@ -109,9 +110,19 @@ def get_thread(
         )
     records = container.messages.list_for_thread(thread_id)
     messages = [message_out(container, record) for record in records]
-    latest = records[-1] if records else None
-    analysis = analysis_for(container, latest.id) if latest is not None else None
+    # The newest analysis belongs to the newest *analysed* inbound message; the
+    # last message of a thread is often the clinic's own acknowledgement.
+    analysis = None
+    analysed_message_id: str | None = None
+    for record in reversed(records):
+        candidate = analysis_for(container, record.id)
+        if candidate is not None:
+            analysis = candidate
+            analysed_message_id = record.id
+            break
     ticket = container.tickets.open_for_thread(thread_id)
+    run_id = run_for_message(container, analysed_message_id) if analysed_message_id else None
+    trace = container.traces.by_run_id(run_id) if run_id else None
     return ThreadDetail(
         thread=thread_summary(container, thread),
         messages=messages,
@@ -123,6 +134,8 @@ def get_thread(
             [record.id for record in records],
             ticket_id=ticket.id if ticket is not None else None,
         ),
+        run_id=run_id,
+        trace_id=trace.id if trace is not None else None,
     )
 
 

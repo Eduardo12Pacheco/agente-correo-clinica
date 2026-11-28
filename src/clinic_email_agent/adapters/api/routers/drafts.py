@@ -21,6 +21,7 @@ from clinic_email_agent.adapters.api.helpers import (
     is_stale,
     parse_message,
     risk_level,
+    run_for_message,
     ticket_for_message,
 )
 from clinic_email_agent.adapters.api.schemas import (
@@ -150,6 +151,8 @@ def _detail(container: Container, draft: DraftRecord) -> DraftDetail:
     revisions = container.drafts.revisions(draft.id)
     latest_diff = revisions[-1].diff if revisions else {}
     thread = container.threads.get(draft.thread_id)
+    run_id = run_for_message(container, draft.message_id)
+    trace = container.traces.by_run_id(run_id) if run_id else None
     return DraftDetail(
         id=draft.id,
         thread_id=draft.thread_id,
@@ -223,6 +226,8 @@ def _detail(container: Container, draft: DraftRecord) -> DraftDetail:
         risk_level=summary.risk_level,
         stale=summary.stale,
         can_approve=draft.status is DraftStatus.PENDING,
+        run_id=run_id,
+        trace_id=trace.id if trace is not None else None,
     )
 
 
