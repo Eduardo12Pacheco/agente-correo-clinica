@@ -37,18 +37,18 @@ export function TracesList({
                 <span className="tabular-nums">{formatDuration(trace.duration_ms)}</span>
               </span>
               <span className="truncate font-mono text-caption text-text">
-                {trace.ticket_number ?? t("trazas.noTicket")}
+                {trace.ticket_number ?? t("trazas.internalRun")}
               </span>
               <span className="flex items-center justify-between gap-2 text-small text-text">
                 <span>
                   {trace.intent
                     ? t(`intents.${trace.intent}` as TranslationKey)
-                    : t("context.notAvailable")}
+                    : t("trazas.noIntent")}
                 </span>
                 <span className="text-caption text-text-muted">
                   {trace.outcome
                     ? t(`trazas.outcomes.${trace.outcome}` as TranslationKey)
-                    : t("context.notAvailable")}
+                    : t("trazas.noOutcome")}
                 </span>
               </span>
             </button>

@@ -1,4 +1,5 @@
 import { Activity } from "lucide-react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import type { TraceSummary } from "@/api/types";
@@ -20,7 +21,9 @@ export function TrazasPage() {
   const traces = useTraces();
   const detail = useTrace(traceId);
   const items = traces.data?.items ?? [];
-  const selected = items.find((item) => item.id === traceId) ?? null;
+  const [onlyRequests, setOnlyRequests] = useState(true);
+  const visibleItems = onlyRequests ? items.filter((item) => item.message_id) : items;
+  const selected = visibleItems.find((item) => item.id === traceId) ?? null;
 
   function select(trace: TraceSummary) {
     navigate(`/trazas/${trace.id}`);
@@ -33,13 +36,40 @@ export function TrazasPage() {
         subtitle={
           traces.data ? (
             <span className="text-caption text-text-muted">
-              {t("trazas.count", { count: items.length })}
+              {t("trazas.count", { count: visibleItems.length })}
             </span>
           ) : null
         }
       />
       <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="min-h-0 overflow-auto border-b border-border scrollbar-thin md:border-b-0 md:border-r">
+        <div className="flex min-h-0 flex-col border-b border-border md:border-b-0 md:border-r">
+          <div
+            className="flex shrink-0 items-center gap-1 border-b border-border p-2"
+            role="group"
+            aria-label={t("trazas.filterLabel")}
+          >
+            <button
+              type="button"
+              aria-pressed={onlyRequests}
+              onClick={() => setOnlyRequests(true)}
+              className={`h-7 rounded-[999px] px-3 text-caption transition-colors focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] ${
+                onlyRequests ? "bg-accent-soft text-accent" : "text-text-muted hover:bg-surface-2"
+              }`}
+            >
+              {t("trazas.filters.withRequest")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={!onlyRequests}
+              onClick={() => setOnlyRequests(false)}
+              className={`h-7 rounded-[999px] px-3 text-caption transition-colors focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] ${
+                !onlyRequests ? "bg-accent-soft text-accent" : "text-text-muted hover:bg-surface-2"
+              }`}
+            >
+              {t("trazas.filters.all")}
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto scrollbar-thin">
           {traces.isLoading ? (
             <div className="flex flex-col gap-2 p-4">
               <Skeleton lines={8} />
@@ -51,15 +81,16 @@ export function TrazasPage() {
                 onRetry={() => void traces.refetch()}
               />
             </div>
-          ) : items.length === 0 ? (
+          ) : visibleItems.length === 0 ? (
             <EmptyState
               icon={<Activity size={48} strokeWidth={1.25} />}
               title={t("trazas.emptyTitle")}
               text={t("trazas.emptyText")}
             />
           ) : (
-            <TracesList traces={items} selectedId={traceId ?? null} onSelect={select} />
+            <TracesList traces={visibleItems} selectedId={traceId ?? null} onSelect={select} />
           )}
+          </div>
         </div>
         <div className="min-h-0 overflow-auto p-4 scrollbar-thin">
           {detail.isLoading ? (

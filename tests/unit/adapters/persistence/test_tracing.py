@@ -11,6 +11,7 @@ import pytest
 from clinic_email_agent.adapters.persistence import repositories
 from clinic_email_agent.adapters.persistence.db import open_engine, run_migrations, session_factory
 from clinic_email_agent.application.services.tracing import TracingService
+from clinic_email_agent.domain.clock import FixedClock
 
 TZ = ZoneInfo("America/Guayaquil")
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=TZ)
@@ -78,3 +79,48 @@ def test_span_records_failure_when_the_body_raises(traces) -> None:
     span = service.spans(trace_id)[0]
     assert span.status == "error"
     assert span.detail["error"] == "boom"
+
+
+def test_deterministic_durations_are_realistic_and_stable(traces, tmp_path) -> None:
+    nodes = ["ingest", "triage", "classify", "compose_draft", "finalize"]
+    service = TracingService(traces, FixedClock(NOW), deterministic_durations=True)
+    trace_id = service.start_run("run-det")
+    for node in nodes:
+        with service.span("run-det", node):
+            pass
+    service.finish_run("run-det", outcome="queue")
+
+    spans = service.spans(trace_id)
+    durations = [span.duration_ms for span in spans]
+    assert all(duration > 0 for duration in durations)
+    assert len(set(durations)) > 1
+    assert all(duration < 5_000 for duration in durations)
+    trace = service.get(trace_id)
+    assert trace is not None
+    assert trace.finished_at is not None
+    total_ms = int((trace.finished_at - trace.started_at).total_seconds() * 1000)
+    assert total_ms == sum(durations)
+
+    engine = open_engine(tmp_path / "traces-second.sqlite")
+    run_migrations(engine)
+    second = TracingService(
+        repositories.SqlTraceRepo(session_factory(engine)),
+        FixedClock(NOW),
+        deterministic_durations=True,
+    )
+    second.start_run("run-det")
+    for node in nodes:
+        with second.span("run-det", node):
+            pass
+    second_trace = second.by_run_id("run-det")
+    assert second_trace is not None
+    assert [span.duration_ms for span in second.spans(second_trace.id)] == durations
+
+
+def test_fixed_clock_without_deterministic_mode_keeps_zero_durations(traces) -> None:
+    service = TracingService(traces, FixedClock(NOW))
+    trace_id = service.start_run("run-fixed")
+    with service.span("run-fixed", "ingest"):
+        pass
+    service.finish_run("run-fixed", outcome="queue")
+    assert service.spans(trace_id)[0].duration_ms == 0

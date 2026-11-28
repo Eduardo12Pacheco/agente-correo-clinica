@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 
@@ -15,6 +16,7 @@ def test_admin_starts_a_run_and_results_are_persisted(api) -> None:
     api.login("admin")
     response = api.client.post("/api/v1/eval/runs", json={"only": ["SC-001"]}, headers=api.csrf())
     assert response.status_code == 202, response.text
+    assert datetime.fromisoformat(response.json()["started_at"]) == api.container.clock.now()
     run_id = response.json()["id"]
 
     def finished() -> dict[str, Any] | None:

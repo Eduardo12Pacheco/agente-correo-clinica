@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request, status
@@ -158,7 +157,7 @@ def start_run(
     run_id = str(uuid.uuid4())
     record = EvalRunRecord(
         id=run_id,
-        started_at=datetime.now().astimezone(),
+        started_at=container.clock.now(),
         model=model,
         provider=model,
         summary={},

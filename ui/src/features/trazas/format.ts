@@ -9,12 +9,17 @@ export function formatTraceMoment(value: string): string {
   return Number.isNaN(date.getTime()) ? "—" : MOMENT.format(date);
 }
 
+const ONE_DECIMAL = new Intl.NumberFormat("es-EC", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 export function formatDuration(value: number | null): string {
   if (value === null) {
     return "—";
   }
   if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)} s`;
+    return `${ONE_DECIMAL.format(value / 1000)} s`;
   }
   return `${value} ms`;
 }

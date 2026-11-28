@@ -9,6 +9,7 @@ import { TraceTimeline } from "@/components/TraceTimeline";
 import { TooltipProvider } from "@/components/Tooltip";
 import { ToastProvider } from "@/components/Toast";
 import { TrazasPage } from "@/features/trazas/TrazasPage";
+import { formatDuration } from "@/features/trazas/format";
 import { installApi, json, problem, urlPath } from "@/test/api";
 
 const ME = { username: "recepcion", role: "recepcion", csrf_token: "csrf" };
@@ -105,7 +106,36 @@ describe("Trazas", () => {
     expect(await screen.findByText("CEI-2026-000001")).toBeInTheDocument();
     expect(screen.getByText("Precios")).toBeInTheDocument();
     expect(screen.getByText("Enviado automáticamente")).toBeInTheDocument();
-    expect(screen.getByText("1.5 s")).toBeInTheDocument();
+    expect(screen.getByText("1,5 s")).toBeInTheDocument();
+  });
+
+  it("formats sub-second and one-decimal durations with Spanish punctuation", () => {
+    expect(formatDuration(420)).toBe("420 ms");
+    expect(formatDuration(1500)).toBe("1,5 s");
+    expect(formatDuration(null)).toBe("—");
+  });
+
+  it("hides runs without a request by default and labels them when shown", async () => {
+    const internal = trace({
+      id: "trace-internal",
+      message_id: null,
+      ticket_id: null,
+      ticket_number: null,
+      intent: null,
+      outcome: null,
+    });
+    installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/traces") return json({ items: [trace(), internal] });
+      return undefined;
+    });
+    renderPage();
+    expect(await screen.findByText("CEI-2026-000001")).toBeInTheDocument();
+    expect(screen.queryByText("Ejecución interna")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(await screen.findByText("Ejecución interna")).toBeInTheDocument();
+    expect(screen.getByText("Sin clasificar")).toBeInTheDocument();
   });
 
   it("opens the timeline of the selected run", async () => {

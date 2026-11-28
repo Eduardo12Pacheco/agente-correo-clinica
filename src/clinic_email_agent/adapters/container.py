@@ -307,7 +307,7 @@ def build_container(  # noqa: PLR0913, PLR0915 - composition root is intentional
     auto_send_log = SqlAutoSendLogRepo(sessions)
     eval_repo = SqlEvalRepo(sessions)
     audit = SqlAuditRepo(sessions, engine)
-    tracer = TracingService(traces, clock)
+    tracer = TracingService(traces, clock, deterministic_durations=settings.llm_provider == "fake")
     facts = load_clinic_facts()
     holidays = load_holidays()
     calendar = calendar_from_facts(facts, holidays)

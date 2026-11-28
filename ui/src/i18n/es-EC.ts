@@ -629,6 +629,14 @@ export const es = {
     statusRunning: "En curso",
     nodeSteps: "{count} nodos",
     noTicket: "Sin solicitud",
+    internalRun: "Ejecución interna",
+    noIntent: "Sin clasificar",
+    noOutcome: "Sin resultado",
+    filterLabel: "Filtrar ejecuciones",
+    filters: {
+      withRequest: "Con solicitud",
+      all: "Todas",
+    },
     tokens: "{input} / {output} tokens",
     loadError: "No se pudo cargar la traza.",
     outcomes: {

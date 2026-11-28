@@ -33,6 +33,12 @@ test("Trazas lists a run and renders its node timeline with durations", async ({
   await expect(page.getByText("ingest", { exact: true })).toBeVisible();
   await expect(page.getByText("finalize", { exact: true })).toBeVisible();
   await expect(page.getByText(/\d+(\.\d)? (ms|s)/).first()).toBeVisible();
+  const durations = await page
+    .locator('[data-testid="trace-bar"]')
+    .evaluateAll((bars) => bars.map((bar) => Number(bar.getAttribute("data-duration"))));
+  expect(durations.length).toBeGreaterThan(0);
+  expect(durations.every((duration) => duration > 0)).toBe(true);
+  expect(new Set(durations).size).toBeGreaterThan(1);
   await expectNoSeriousViolations(page);
 
   await page.getByText("ingest", { exact: true }).click();
