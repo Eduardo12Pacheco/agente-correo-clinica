@@ -12,7 +12,7 @@ const ME = { username: "recepcion", role: "recepcion", csrf_token: "csrf-token" 
 const STATUS = {
   model: { ok: true, provider: "fake", model: "fake", detail: "deterministic" },
   mailbox: { account_id: "sim", connected: true, mode: "simulator", last_ok_at: null, last_error: null },
-  counters: { pending_drafts: 0, at_risk: 0, breached: 0 },
+  counters: { pending_drafts: 3, at_risk: 0, breached: 0 },
   demo: true,
   clock: "2026-12-01T09:00:00-05:00",
   version: "0.1.0",
@@ -113,7 +113,7 @@ describe("AppShell", () => {
     const first = renderShell();
     await screen.findByText("Bandeja screen");
     expect(screen.queryByText("Bandeja", { exact: true })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Expandir navegación" }));
+    await userEvent.click(screen.getByRole("button", { name: "Expandir menú" }));
     expect(await screen.findByText("Bandeja", { exact: true })).toBeInTheDocument();
     expect(window.localStorage.getItem("nav-expanded")).toBe("true");
     expect(screen.getAllByText("Recepción Correo")).toHaveLength(1);
@@ -121,6 +121,52 @@ describe("AppShell", () => {
 
     renderShell();
     expect(await screen.findByText("Bandeja", { exact: true })).toBeInTheDocument();
+  });
+
+  it("implements the canonical shell structure of DESIGN §10", async () => {
+    mockApi();
+    renderShell();
+    await screen.findByText("Bandeja screen");
+
+    const topbar = screen.getByTestId("app-topbar");
+    const rail = screen.getByTestId("app-nav-rail");
+    expect(
+      topbar.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(topbar).toHaveClass("h-14", "w-full", "bg-surface");
+    expect(rail).toHaveClass("w-16", "bg-surface");
+
+    const active = screen.getByRole("link", { name: "Bandeja" });
+    const hitArea = within(active).getByTestId("nav-hit-area");
+    expect(hitArea).toHaveClass("h-10", "w-10", "rounded-[8px]", "bg-accent-soft");
+    expect(within(active).getByTestId("nav-active-bar")).toHaveClass(
+      "h-5",
+      "w-[3px]",
+      "bg-accent",
+    );
+    expect(
+      await within(screen.getByRole("link", { name: "Borradores" })).findByTestId(
+        "nav-count-badge",
+      ),
+    ).toHaveTextContent("3");
+
+    const trigger = screen.getByRole("button", { name: "Menú de usuario" });
+    expect(await within(trigger).findByText("R")).toHaveClass("h-7", "w-7", "rounded-full");
+    expect(within(trigger).getByText("recepcion")).toBeInTheDocument();
+    expect(within(trigger).queryByText("Recepción")).not.toBeInTheDocument();
+
+    const model = screen.getByRole("link", { name: "Modelo demo · determinista" });
+    expect(model).toHaveClass("h-6", "rounded-[999px]", "bg-success-soft");
+    expect(within(model).getByTestId("model-dot")).toHaveClass(
+      "h-2",
+      "w-2",
+      "rounded-full",
+      "bg-success",
+    );
+
+    const theme = screen.getByRole("button", { name: "Cambiar a tema oscuro" });
+    expect(theme).toHaveClass("h-9", "w-9");
+    expect(theme).not.toHaveClass("border");
   });
 
   it("toggles and persists the theme", async () => {

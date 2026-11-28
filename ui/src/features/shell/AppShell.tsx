@@ -48,18 +48,20 @@ export function AppShell() {
   }));
 
   return (
-    <div className="flex h-full min-h-0 bg-bg">
-      <NavRail />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onOpenPalette={() => setPaletteOpen(true)} />
-        {status && !status.model.ok ? (
-          <div className="px-4 pt-3">
-            <ModelBanner detail={status.model.detail} />
-          </div>
-        ) : null}
-        <main className="min-h-0 flex-1 overflow-hidden">
-          <Outlet />
-        </main>
+    <div className="flex h-full min-h-0 flex-col bg-bg">
+      <TopBar onOpenPalette={() => setPaletteOpen(true)} />
+      <div className="flex min-h-0 flex-1">
+        <NavRail />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {status && !status.model.ok ? (
+            <div className="px-4 pt-3">
+              <ModelBanner detail={status.model.detail} />
+            </div>
+          ) : null}
+          <main className="min-h-0 flex-1 overflow-hidden">
+            <Outlet />
+          </main>
+        </div>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={items} />
     </div>

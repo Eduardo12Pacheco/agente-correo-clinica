@@ -59,7 +59,7 @@ export function LoginPage() {
     <main className="flex min-h-full flex-col items-center justify-center gap-6 bg-bg px-4 py-12">
       <div className="w-full max-w-[400px] rounded-[10px] border border-border bg-surface p-8 shadow-[var(--shadow-1)]">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <LogoMark size={40} className="text-accent" />
+          <LogoMark size={48} className="text-accent" />
           <p className="text-caption font-medium uppercase tracking-[0.04em] text-text-muted">
             {t("common.clinicName")}
           </p>

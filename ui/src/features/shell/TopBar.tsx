@@ -29,6 +29,10 @@ function modelLabel(
   return t("shell.modelOk", { model: status.model.model });
 }
 
+function isMac(): boolean {
+  return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+}
+
 export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const t = useT();
   const { theme, toggle } = useTheme();
@@ -52,40 +56,47 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4">
-      <div className="flex min-w-0 items-center gap-2">
-        <LogoMark className="text-accent" />
-        <span className="text-h3 text-text">{t("common.clinicName")}</span>
-        <span className="text-small text-text-muted">{t("shell.productName")}</span>
+    <header
+      data-testid="app-topbar"
+      className="relative flex h-14 w-full shrink-0 items-center border-b border-border bg-surface px-4"
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <LogoMark size={28} className="shrink-0 text-accent" />
+        <span className="whitespace-nowrap text-[15px] font-semibold leading-[22px] text-text">
+          {t("common.clinicName")}
+        </span>
+        <span className="hidden whitespace-nowrap text-[14px] leading-[22px] text-text-muted sm:inline">
+          {t("shell.productName")}
+        </span>
       </div>
 
-      <div className="flex flex-1 items-center justify-center">
-        <button
-          type="button"
-          onClick={onOpenPalette}
-          aria-label={t("shell.searchPlaceholder")}
-          className="flex h-9 w-full max-w-[360px] items-center gap-2 rounded-[6px] border border-border bg-surface-2 px-3 text-small text-text-muted transition-[border-color] hover:border-accent/40"
-        >
-          <Search size={16} strokeWidth={1.5} aria-hidden />
-          <span className="flex-1 text-left">{t("shell.searchPlaceholder")}</span>
-          <kbd className="rounded border border-border bg-surface px-1 text-caption text-text-subtle">
-            {t("shell.searchShortcut")}
-          </kbd>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onOpenPalette}
+        aria-label={t("shell.searchPlaceholder")}
+        style={{ width: "min(420px, 36vw)" }}
+        className="absolute left-1/2 top-1/2 flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-[6px] border border-border bg-surface-2 px-3 text-small text-text-subtle transition-[border-color] hover:border-accent/40"
+      >
+        <Search size={16} strokeWidth={1.5} aria-hidden />
+        <span className="flex-1 text-left">{t("shell.searchPlaceholder")}</span>
+        <kbd className="shrink-0 rounded border border-border bg-surface px-1 font-mono text-[11px] leading-4 text-text-subtle">
+          {isMac() ? "⌘K" : t("shell.searchShortcut")}
+        </kbd>
+      </button>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <Link
           to="/ajustes"
           className={cn(
-            "inline-flex h-6 items-center gap-2 rounded-[999px] border border-border px-2 text-caption",
-            ok ? "text-text-muted" : "bg-danger-soft text-danger-fg",
+            "inline-flex h-6 items-center gap-2 rounded-[999px] px-2.5 text-caption",
+            ok ? "bg-success-soft text-success-fg" : "bg-danger-soft text-danger-fg",
           )}
           aria-label={pillLabel}
           title={status?.model.detail || pillLabel}
         >
           <span
             aria-hidden
+            data-testid="model-dot"
             className={cn("h-2 w-2 rounded-full", ok ? "bg-success" : "bg-danger")}
           />
           {pillLabel}
@@ -94,9 +105,9 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         <IconButton
           icon={
             theme === "dark" ? (
-              <Sun size={16} strokeWidth={1.5} />
+              <Sun size={18} strokeWidth={1.5} />
             ) : (
-              <Moon size={16} strokeWidth={1.5} />
+              <Moon size={18} strokeWidth={1.5} />
             )
           }
           label={theme === "dark" ? t("shell.themeLight") : t("shell.themeDark")}
@@ -106,14 +117,14 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-[6px] px-2 text-small text-text hover:bg-surface-2"
+              className="inline-flex h-9 items-center gap-2 rounded-[6px] px-1.5 text-[14px] leading-[22px] text-text hover:bg-surface-2 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
               aria-label={t("shell.userMenu")}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-caption font-medium text-accent">
                 {(me?.username ?? "?").slice(0, 1).toUpperCase()}
               </span>
-              <span className="hidden max-w-[120px] truncate md:inline">{me?.username}</span>
-              <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
+              <span className="hidden max-w-[120px] truncate lg:inline">{me?.username}</span>
+              <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>

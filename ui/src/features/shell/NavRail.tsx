@@ -1,19 +1,20 @@
 import {
   Activity,
+  ChevronsLeft,
+  ChevronsRight,
   ClipboardCheck,
   FileEdit,
   FlaskConical,
   Inbox,
-  PanelLeftClose,
-  PanelLeftOpen,
   ScrollText,
   Settings,
   Users,
 } from "lucide-react";
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
+import { useStatus } from "@/api/queries";
 import { cn } from "@/components/cn";
 import { IconButton } from "@/components/IconButton";
 import { Tooltip } from "@/components/Tooltip";
@@ -60,7 +61,10 @@ function persistExpanded(expanded: boolean): void {
 
 export function NavRail() {
   const t = useT();
+  const { data: status } = useStatus();
+  const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(readExpanded);
+  const pendingDrafts = status?.counters.pending_drafts ?? 0;
 
   function toggle() {
     const next = !expanded;
@@ -69,35 +73,52 @@ export function NavRail() {
   }
 
   function renderItem(item: NavItem) {
+    const badge = item.to === "/borradores" ? pendingDrafts : 0;
+    const isActive = pathname === item.to || pathname.startsWith(`${item.to}/`);
     const link = (
       <NavLink
         to={item.to}
         title={expanded ? undefined : t(item.key)}
-        className={({ isActive }) =>
-          cn(
-            "relative flex h-10 items-center gap-3 rounded-[6px] px-3 text-small transition-colors",
-            "focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
-            isActive ? "bg-accent-soft text-accent" : "text-text-muted hover:bg-surface-2 hover:text-text",
-            !expanded && "justify-center px-0",
-          )
-        }
-      >
-        {({ isActive }) => (
-          <>
-            {isActive ? (
-              <span
-                aria-hidden
-                className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-accent"
-              />
-            ) : null}
-            {item.icon}
-            {expanded ? <span className="truncate">{t(item.key)}</span> : null}
-          </>
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "group relative flex h-11 w-full items-center text-small transition-colors",
+          "focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
+          expanded ? "justify-start gap-2 px-3" : "justify-center",
+          isActive ? "text-accent" : "text-text-muted",
         )}
+      >
+        {isActive ? (
+          <span
+            aria-hidden
+            data-testid="nav-active-bar"
+            className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 bg-accent"
+          />
+        ) : null}
+        <span
+          data-testid="nav-hit-area"
+          className={cn(
+            "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] transition-colors",
+            isActive
+              ? "bg-accent-soft text-accent"
+              : "group-hover:bg-surface-2 group-hover:text-text",
+          )}
+        >
+          {item.icon}
+          {badge > 0 ? (
+            <span
+              aria-hidden
+              data-testid="nav-count-badge"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-medium leading-none text-accent-fg"
+            >
+              {badge > 99 ? "99+" : badge}
+            </span>
+          ) : null}
+        </span>
+        {expanded ? <span className="truncate">{t(item.key)}</span> : null}
       </NavLink>
     );
     return (
-      <li key={item.to}>
+      <li key={item.to} className="flex w-full justify-center">
         {expanded ? (
           link
         ) : (
@@ -111,24 +132,25 @@ export function NavRail() {
 
   return (
     <nav
+      data-testid="app-nav-rail"
       aria-label={t("nav.ariaLabel")}
       className={cn(
         "flex shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200",
         expanded ? "w-[220px]" : "w-16",
       )}
     >
-      <ul className="flex flex-1 flex-col gap-1 px-2 py-2">
+      <ul className="flex flex-1 flex-col gap-1 py-2">
         {PRIMARY_ITEMS.map(renderItem)}
-        <li aria-hidden className="my-1 h-px bg-border" role="separator" />
+        <li aria-hidden className="mx-3 my-1 h-px bg-border" role="separator" />
         {SECONDARY_ITEMS.map(renderItem)}
       </ul>
       <div className="flex h-14 items-center justify-center border-t border-border">
         <IconButton
           icon={
             expanded ? (
-              <PanelLeftClose size={18} strokeWidth={1.5} />
+              <ChevronsLeft size={18} strokeWidth={1.5} />
             ) : (
-              <PanelLeftOpen size={18} strokeWidth={1.5} />
+              <ChevronsRight size={18} strokeWidth={1.5} />
             )
           }
           label={expanded ? t("nav.collapse") : t("nav.expand")}
