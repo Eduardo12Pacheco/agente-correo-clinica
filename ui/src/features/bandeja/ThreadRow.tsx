@@ -72,12 +72,15 @@ export function ThreadRow({ thread, selected, now, onSelect }: ThreadRowProps) {
               {formatRelativeDay(thread.last_message_at, now)}
             </span>
           </span>
-          <span
-            className="w-full truncate text-small text-text"
-            title={thread.subject}
-            data-testid="thread-subject"
-          >
-            {thread.subject}
+          <span className="flex w-full min-w-0 items-center gap-2">
+            <span
+              className="min-w-0 flex-1 truncate text-small text-text"
+              title={thread.subject}
+              data-testid="thread-subject"
+            >
+              {thread.subject}
+            </span>
+            <StatusBadge status={thread.status} />
           </span>
         </span>
       </span>
@@ -90,7 +93,6 @@ export function ThreadRow({ thread, selected, now, onSelect }: ThreadRowProps) {
           {thread.preview}
         </span>
         <span className="flex shrink-0 items-center gap-1">
-          <StatusBadge status={thread.status} />
           {visibleExtra.map((badge) => (
             <span key={badge.key} className="flex shrink-0 items-center">
               {badge.node}

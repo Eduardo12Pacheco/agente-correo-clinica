@@ -424,13 +424,13 @@ describe("PaneHeader and ThreeCol", () => {
     { key: "d", label: "Acción D", onClick: vi.fn() },
   ];
 
-  it("keeps at most three visible buttons and moves the rest into the overflow menu", async () => {
-    renderWithProviders(<PaneHeader title="Bandeja" actions={actions} />);
+  it("keeps at most two visible buttons and moves the rest into the overflow menu", async () => {
+    renderWithProviders(<PaneHeader title="Bandeja" actions={actions.slice(0, 3)} />);
     expect(screen.getByRole("button", { name: "Acción A" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acción B" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Acción D" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Acción C" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
-    expect(await screen.findByText("Acción D")).toBeInTheDocument();
+    expect(await screen.findByText("Acción C")).toBeInTheDocument();
   });
 
   it("renders the three-pane grid at 1280px and above", () => {

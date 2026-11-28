@@ -63,12 +63,35 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
   await page.keyboard.press("j");
   await expect(page).toHaveURL(/\/bandeja\/[^/]+$/);
 
+  async function expectPaneTitleFits(): Promise<void> {
+    const title = page
+      .getByTestId("threecol-wide")
+      .locator("section")
+      .getByTestId("pane-title");
+    const metrics = await title.evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+      text: element.textContent,
+    }));
+    expect(
+      metrics.scrollWidth <= metrics.clientWidth + 1,
+      JSON.stringify(metrics),
+    ).toBe(true);
+  }
+
+  await expectPaneTitleFits();
+  await expect(page.getByRole("button", { name: "Cerrar hilo" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Más acciones" }).click();
+  await expect(page.getByRole("menuitem", { name: "Cerrar hilo" })).toBeVisible();
+
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 800 });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await expectRowFits();
+  await expectPaneTitleFits();
 
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.getByTestId("threecol-medium")).toBeVisible();

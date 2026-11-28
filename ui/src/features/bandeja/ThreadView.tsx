@@ -11,10 +11,12 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaneHeader } from "@/components/PaneHeader";
 import type { PaneAction } from "@/components/PaneHeader";
 import { Skeleton } from "@/components/Skeleton";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useT } from "@/i18n/useT";
 import { DraftFooter } from "@/features/bandeja/DraftFooter";
 import { MessageCard } from "@/features/bandeja/MessageCard";
 import { SystemEvents } from "@/features/bandeja/SystemEvents";
+import { stripTicketTag } from "@/features/bandeja/format";
 import { useMessageSource, usePendingDraft, useThreadActions } from "@/features/bandeja/hooks";
 
 export interface ThreadViewProps {
@@ -52,6 +54,7 @@ export function ThreadView({
   now,
 }: ThreadViewProps) {
   const t = useT();
+  const compactHeader = useMediaQuery("(min-width: 1280px) and (max-width: 1439px)");
   const [sourceOpen, setSourceOpen] = useState(false);
   const [releaseOpen, setReleaseOpen] = useState(false);
   const pending = usePendingDraft(detail?.thread.id);
@@ -111,6 +114,12 @@ export function ThreadView({
   }
   actionList.push(
     {
+      key: "source",
+      label: t("bandeja.viewSource"),
+      onClick: () => setSourceOpen(true),
+      variant: "ghost",
+    },
+    {
       key: "close",
       label: t("bandeja.closeThread"),
       onClick: actions.close,
@@ -128,18 +137,12 @@ export function ThreadView({
       },
       variant: "ghost",
     },
-    {
-      key: "source",
-      label: t("bandeja.viewSource"),
-      onClick: () => setSourceOpen(true),
-      variant: "ghost",
-    },
   );
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PaneHeader
-        title={thread.subject}
+        title={stripTicketTag(thread.subject)}
         subtitle={
           thread.ticket ? (
             <Badge variant="neutral" className="font-mono">
@@ -150,6 +153,7 @@ export function ThreadView({
         onBack={onBack}
         backLabel={t("bandeja.backToList")}
         actions={actionList}
+        maxVisible={compactHeader ? 1 : 2}
       />
       <div className="min-h-0 flex-1 overflow-auto px-4 py-4 scrollbar-thin">
         <div className="flex flex-col gap-6">

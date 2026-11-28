@@ -1,4 +1,10 @@
 const CLINIC_TIME_ZONE = "America/Guayaquil";
+const TICKET_TAG = /\s*\[\s*CEI-\d{4}-\d{6}\s*\]/gi;
+
+/** Remove the `[CEI-…]` tag when the ticket is already shown as a subtitle. */
+export function stripTicketTag(subject: string): string {
+  return subject.replace(TICKET_TAG, "").trim();
+}
 
 export function formatClock(value: string): string {
   return new Intl.DateTimeFormat("es-EC", {

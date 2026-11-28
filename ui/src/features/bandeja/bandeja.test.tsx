@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { TooltipProvider } from "@/components/Tooltip";
 import { BandejaPage } from "@/features/bandeja/BandejaPage";
+import { stripTicketTag } from "@/features/bandeja/format";
 import {
   makeAnalysis,
   makeDraftDetail,
@@ -148,6 +149,14 @@ describe("Bandeja list", () => {
       "title",
       "Una vista previa que debe conservar su propio ancho",
     );
+  });
+
+  it("strips the ticket tag when the ticket is shown as a subtitle", () => {
+    expect(stripTicketTag("Re: Reserva de limpieza [CEI-2026-000004]")).toBe(
+      "Re: Reserva de limpieza",
+    );
+    expect(stripTicketTag("Consulta [CEI-2026-000001] [CEI-2026-000001]")).toBe("Consulta");
+    expect(stripTicketTag("Sin etiqueta")).toBe("Sin etiqueta");
   });
 
   it("renders an empty state with its primary action", async () => {

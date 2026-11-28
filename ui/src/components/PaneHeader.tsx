@@ -24,6 +24,8 @@ export interface PaneHeaderProps {
   backLabel?: string;
   onBack?: () => void;
   actions?: PaneAction[];
+  /** At most two visible actions (DESIGN §6); narrower panes may show fewer. */
+  maxVisible?: number;
   className?: string;
 }
 
@@ -33,11 +35,13 @@ export function PaneHeader({
   backLabel,
   onBack,
   actions = [],
+  maxVisible = 2,
   className,
 }: PaneHeaderProps) {
   const t = useT();
-  const visible = actions.length > 3 ? actions.slice(0, 2) : actions;
-  const overflow = actions.length > 3 ? actions.slice(2) : [];
+  const limit = Math.min(2, Math.max(1, maxVisible));
+  const visible = actions.length > limit ? actions.slice(0, limit) : actions;
+  const overflow = actions.length > limit ? actions.slice(limit) : [];
 
   return (
     <header
@@ -46,7 +50,7 @@ export function PaneHeader({
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {onBack ? (
           <IconButton
             icon={<ArrowLeft size={16} strokeWidth={1.5} />}
@@ -54,10 +58,20 @@ export function PaneHeader({
             onClick={onBack}
           />
         ) : null}
-        <h2 className="truncate text-h3 text-text" title={title}>
-          {title}
-        </h2>
-        {subtitle ? <div className="shrink-0">{subtitle}</div> : null}
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+          <h2
+            data-testid="pane-title"
+            className="truncate text-h3 text-text"
+            title={title}
+          >
+            {title}
+          </h2>
+          {subtitle ? (
+            <div className="flex min-w-0 items-center gap-2 overflow-hidden text-caption text-text-muted">
+              {subtitle}
+            </div>
+          ) : null}
+        </div>
       </div>
       {actions.length > 0 ? (
         <div className="flex shrink-0 items-center gap-2">
