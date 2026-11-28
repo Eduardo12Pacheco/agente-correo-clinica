@@ -7,7 +7,7 @@ import type { DraftSummary } from "@/api/types";
 import { useT } from "@/i18n/useT";
 import { useNow } from "@/hooks/useNow";
 import type { TranslationKey } from "@/i18n/useT";
-import { draftStatusVariant, formatMoment } from "@/features/borradores/format";
+import { draftStatusVariant, formatMomentShort } from "@/features/borradores/format";
 
 export interface DraftsTableProps {
   drafts: DraftSummary[];
@@ -35,14 +35,16 @@ export function DraftsTable({
       key: "ticket",
       header: t("borradores.columns.ticket"),
       render: (draft) => (
-        <span className="font-mono text-caption text-text-muted">{draft.ticket ?? "—"}</span>
+        <span className="whitespace-nowrap font-mono text-caption text-text-muted">
+          {draft.ticket ?? "—"}
+        </span>
       ),
     },
     {
       key: "from",
       header: t("borradores.columns.from"),
       render: (draft) => (
-        <span className="block max-w-[220px] truncate" title={draft.from_addr}>
+        <span className="block max-w-[170px] truncate" title={draft.from_addr}>
           {draft.from_addr}
         </span>
       ),
@@ -57,7 +59,7 @@ export function DraftsTable({
       key: "subject",
       header: t("borradores.columns.subject"),
       render: (draft) => (
-        <span className="block max-w-[280px] truncate" title={draft.subject}>
+        <span className="block max-w-[180px] truncate" title={draft.subject}>
           {draft.subject}
         </span>
       ),
@@ -77,7 +79,7 @@ export function DraftsTable({
       header: t("borradores.columns.created"),
       render: (draft) => (
         <span className="whitespace-nowrap text-caption text-text-muted">
-          {formatMoment(draft.created_at)}
+          {formatMomentShort(draft.created_at)}
         </span>
       ),
     },

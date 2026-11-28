@@ -61,7 +61,15 @@ function OriginalMailTab({ message }: { message: DraftMessage | null }) {
       <KeyValue
         items={[
           { key: "subject", label: t("borradores.subject"), value: message.subject },
-          { key: "from", label: t("simulador.from"), value: message.from_addr },
+          {
+            key: "from",
+            label: t("simulador.from"),
+            value: (
+              <span className="block truncate" title={message.from_addr}>
+                {message.from_addr}
+              </span>
+            ),
+          },
           {
             key: "date",
             label: t("borradores.columns.created"),

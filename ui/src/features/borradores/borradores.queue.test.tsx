@@ -54,7 +54,10 @@ describe("Borradores queue", () => {
     renderRoutes("/borradores");
 
     expect(await screen.findByText("Re: Consulta de precio de limpieza")).toBeInTheDocument();
-    expect(screen.getByText("CEI-2026-000001")).toBeInTheDocument();
+    const ticket = screen.getByText("CEI-2026-000001");
+    expect(ticket).toBeInTheDocument();
+    expect(ticket).toHaveClass("whitespace-nowrap");
+    expect(screen.getByText("1 dic, 09:05")).toBeInTheDocument();
     expect(screen.getByText("andrea@example.com")).toBeInTheDocument();
     expect(screen.getByText("Precios")).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();

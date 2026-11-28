@@ -58,6 +58,32 @@ test("Borradores queue, editor, diff, approve and audit trail", async ({ page })
   await expect(page.getByText("Riesgo bajo").first()).toBeVisible();
   await expectNoSeriousViolations(page);
 
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const tableRegion = page.locator('div[aria-label="Borradores"]');
+  const tableOverflow = await tableRegion.evaluate(
+    (element) => element.scrollWidth - element.clientWidth,
+  );
+  expect(tableOverflow).toBeLessThanOrEqual(1);
+  expect(
+    await page.getByText("CEI-2026-000001").first().evaluate(
+      (element) => getComputedStyle(element).whiteSpace,
+    ),
+  ).toBe("nowrap");
+  const created = page.getByText(/^1 dic, 09:0\d$/).first();
+  await expect(created).toBeVisible();
+  const createdBox = await created.boundingBox();
+  const tableBox = await tableRegion.boundingBox();
+  expect(createdBox).not.toBeNull();
+  expect(tableBox).not.toBeNull();
+  expect((createdBox?.x ?? 0) + (createdBox?.width ?? 0)).toBeLessThanOrEqual(
+    (tableBox?.x ?? 0) + (tableBox?.width ?? 0) + 1,
+  );
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   await page.getByText("Reserva de limpieza dental").first().click();
   await expect(page).toHaveURL(new RegExp(`/borradores/${draft.id}$`));
   await expect(page.getByText("Borrador del agente")).toBeVisible();
@@ -84,6 +110,13 @@ test("Borradores queue, editor, diff, approve and audit trail", async ({ page })
   await expectNoSeriousViolations(page);
   for (const tab of ["Agente", "Paciente", "Correo original"]) {
     await page.getByRole("tab", { name: tab }).click();
+    if (tab === "Correo original") {
+      const address = page.getByTitle(patient.email).first();
+      await expect(address).toBeVisible();
+      expect(
+        await address.evaluate((element) => getComputedStyle(element).textOverflow),
+      ).toBe("ellipsis");
+    }
     if (tab === "Paciente") {
       await expect(page.getByText(patient.full_name).first()).toBeVisible();
     }

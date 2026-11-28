@@ -294,6 +294,8 @@ describe("Draft editor", () => {
 
     await screen.findByText("Borrador del agente");
     expect(screen.getByText(/Buenos días, quisiera saber/)).toBeInTheDocument();
+    const sender = screen.getByTitle("andrea@example.com");
+    expect(sender).toHaveClass("truncate");
     await userEvent.click(screen.getByRole("tab", { name: "Agente" }));
     expect(await screen.findByText("R14")).toBeInTheDocument();
     const chips = await screen.findByTestId("decision-chips");
