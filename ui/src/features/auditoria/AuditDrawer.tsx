@@ -3,6 +3,8 @@ import { Drawer } from "@/components/Drawer";
 import { KeyValue } from "@/components/KeyValue";
 import { useT } from "@/i18n/useT";
 import { formatAuditMoment } from "@/features/auditoria/format";
+import { actorView, shortId, subjectTypeLabel } from "@/features/bandeja/labels";
+import { eventLabel } from "@/features/bandeja/SystemEvents";
 
 export function AuditDrawer({
   event,
@@ -31,17 +33,46 @@ export function AuditDrawer({
                 label: t("auditoria.columns.time"),
                 value: formatAuditMoment(event.ts),
               },
-              { key: "actor", label: t("auditoria.columns.actor"), value: event.actor },
+              {
+                key: "actor",
+                label: t("auditoria.columns.actor"),
+                value: (
+                  <span className="flex flex-wrap items-baseline gap-1.5" title={event.actor}>
+                    <span>{actorView(event.actor, t).label}</span>
+                    {actorView(event.actor, t).id ? (
+                      <code className="font-mono text-[11px] text-text-subtle">
+                        {actorView(event.actor, t).id}
+                      </code>
+                    ) : null}
+                  </span>
+                ),
+              },
               {
                 key: "event",
                 label: t("auditoria.columns.event"),
-                value: event.event,
-                mono: true,
+                value: (
+                  <span className="flex flex-wrap items-baseline gap-1.5">
+                    <span>{t(`events.${eventLabel(event).key}`)}</span>
+                    <code className="font-mono text-[11px] text-text-subtle">
+                      {event.event}
+                    </code>
+                  </span>
+                ),
               },
               {
                 key: "subject",
                 label: t("auditoria.columns.subject"),
-                value: `${event.subject_type} · ${event.subject_id}`,
+                value: (
+                  <span
+                    className="flex flex-wrap items-baseline gap-1.5"
+                    title={`${event.subject_type} · ${event.subject_id}`}
+                  >
+                    <span>{subjectTypeLabel(event.subject_type, t)}</span>
+                    <code className="font-mono text-[11px] text-text-subtle">
+                      {shortId(event.subject_id)}
+                    </code>
+                  </span>
+                ),
               },
               {
                 key: "hash",

@@ -2,6 +2,8 @@ import type { AuditEvent } from "@/api/types";
 import { Table } from "@/components/Table";
 import { useT } from "@/i18n/useT";
 import { formatAuditMoment, shortHash } from "@/features/auditoria/format";
+import { actorView, shortId, subjectTypeLabel } from "@/features/bandeja/labels";
+import { eventLabel } from "@/features/bandeja/SystemEvents";
 
 export function AuditTable({
   events,
@@ -20,18 +22,46 @@ export function AuditTable({
           header: t("auditoria.columns.time"),
           render: (row) => <span className="tabular-nums">{formatAuditMoment(row.ts)}</span>,
         },
-        { key: "actor", header: t("auditoria.columns.actor") },
+        {
+          key: "actor",
+          header: t("auditoria.columns.actor"),
+          render: (row) => {
+            const actor = actorView(row.actor, t);
+            return (
+              <span className="flex flex-wrap items-baseline gap-1.5" title={row.actor}>
+                <span className="truncate">{actor.label}</span>
+                {actor.id ? (
+                  <code className="font-mono text-[11px] text-text-subtle">{actor.id}</code>
+                ) : null}
+              </span>
+            );
+          },
+        },
         {
           key: "event",
           header: t("auditoria.columns.event"),
-          render: (row) => <span className="font-mono text-caption">{row.event}</span>,
+          render: (row) => {
+            const label = eventLabel(row);
+            return (
+              <span className="flex flex-wrap items-baseline gap-1.5">
+                <span className="truncate">{t(`events.${label.key}`)}</span>
+                <code className="font-mono text-[11px] text-text-subtle">{row.event}</code>
+              </span>
+            );
+          },
         },
         {
           key: "subject",
           header: t("auditoria.columns.subject"),
           render: (row) => (
-            <span className="truncate" title={`${row.subject_type} · ${row.subject_id}`}>
-              {row.subject_type} · {row.subject_id}
+            <span
+              className="flex flex-wrap items-baseline gap-1.5"
+              title={`${row.subject_type} · ${row.subject_id}`}
+            >
+              <span>{subjectTypeLabel(row.subject_type, t)}</span>
+              <code className="font-mono text-[11px] text-text-subtle">
+                {shortId(row.subject_id)}
+              </code>
             </span>
           ),
         },

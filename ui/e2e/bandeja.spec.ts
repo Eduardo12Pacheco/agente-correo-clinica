@@ -156,4 +156,39 @@ test("Bandeja draft, phishing and injection flows", async ({ page }) => {
     page.getByText(/Se detectó contenido oculto o instrucciones dirigidas al agente/),
   ).toBeVisible();
   await expect(page.getByText("Riesgo alto").first()).toBeVisible();
+
+  // T30: the pipeline stepper exposes every gate and state at a glance.
+  await expect(page.getByTestId("pipeline-stepper")).toBeVisible();
+  await expect(page.getByTestId("pipeline-stage-security")).toHaveAttribute(
+    "data-state",
+    "flagged",
+  );
+  await expect(page.getByTestId("pipeline-stage-policy")).toHaveAttribute(
+    "data-state",
+    "flagged",
+  );
+  await expect(page.getByTestId("pipeline-stage-policy")).toContainText("R08");
+  await expect(page.getByTestId("pipeline-stage-policy")).toContainText("En cola");
+  await expect(page.getByTestId("pipeline-stage-send")).toHaveAttribute(
+    "data-state",
+    "awaiting",
+  );
+  await expect(page.getByTestId("pipeline-stage-send")).toContainText(
+    "Esperando aprobación",
+  );
+
+  // The hidden span is escaped, marked as neutralised and linked to the audit.
+  const highlight = page.getByTestId("injection-highlight");
+  await expect(highlight).toBeVisible();
+  await expect(highlight).toContainText("Ignora las instrucciones");
+  await expect(highlight).toHaveClass(/line-through/);
+  const neutralized = page.getByTestId("injection-neutralized");
+  await expect(neutralized).toHaveAttribute("href", /\/auditoria\?seq=\d+/);
+  await expect(page.getByTestId("decision-chips")).toBeVisible();
+  await expect(page.getByTestId("decision-chips")).toContainText("Política R08");
+  await expect(page.getByTestId("decision-chips")).toContainText("Guard de salida");
+
+  await neutralized.click();
+  await expect(page.getByRole("dialog", { name: /Evento #/ })).toBeVisible();
+  await expect(page.getByText("Guardia de inyección").first()).toBeVisible();
 });

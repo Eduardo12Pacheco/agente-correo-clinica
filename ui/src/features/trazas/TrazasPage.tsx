@@ -1,6 +1,6 @@
 import { Activity } from "lucide-react";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import type { TraceSummary } from "@/api/types";
 import { EmptyState } from "@/components/EmptyState";
@@ -18,12 +18,22 @@ export function TrazasPage() {
   const t = useT();
   const navigate = useNavigate();
   const { traceId } = useParams();
+  const [params] = useSearchParams();
+  const runParam = params.get("run");
   const traces = useTraces();
-  const detail = useTrace(traceId);
   const items = traces.data?.items ?? [];
   const [onlyRequests, setOnlyRequests] = useState(true);
-  const visibleItems = onlyRequests ? items.filter((item) => item.message_id) : items;
-  const selected = visibleItems.find((item) => item.id === traceId) ?? null;
+  const visibleItems = runParam
+    ? items.filter((item) => item.run_id === runParam)
+    : onlyRequests
+      ? items.filter((item) => item.message_id)
+      : items;
+  const selectedByRun = runParam
+    ? visibleItems.find((item) => item.run_id === runParam)
+    : null;
+  const effectiveTraceId = traceId ?? selectedByRun?.id;
+  const detail = useTrace(effectiveTraceId);
+  const selected = visibleItems.find((item) => item.id === effectiveTraceId) ?? selectedByRun;
 
   function select(trace: TraceSummary) {
     navigate(`/trazas/${trace.id}`);
@@ -88,7 +98,7 @@ export function TrazasPage() {
               text={t("trazas.emptyText")}
             />
           ) : (
-            <TracesList traces={visibleItems} selectedId={traceId ?? null} onSelect={select} />
+            <TracesList traces={visibleItems} selectedId={effectiveTraceId ?? null} onSelect={select} />
           )}
           </div>
         </div>
@@ -100,7 +110,7 @@ export function TrazasPage() {
               title={t("trazas.loadError")}
               onRetry={() => void detail.refetch()}
             />
-          ) : !traceId ? (
+          ) : !effectiveTraceId ? (
             <EmptyState
               icon={<Activity size={48} strokeWidth={1.25} />}
               title={t("trazas.selectTitle")}

@@ -35,7 +35,11 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
           const isOpen = expanded === key;
           const ok = span.status === "ok" || span.status === "success";
           return (
-            <li key={key} className="rounded-[10px] border border-border bg-surface">
+            <li
+              key={key}
+              id={`trace-span-${span.node}`}
+              className="rounded-[10px] border border-border bg-surface"
+            >
               <button
                 type="button"
                 className="flex w-full items-center gap-3 px-3 py-2 text-left"

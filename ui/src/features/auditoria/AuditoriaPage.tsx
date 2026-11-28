@@ -1,5 +1,6 @@
 import { Download, ScrollText } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import type { AuditChain, AuditEvent } from "@/api/types";
 import { useMe } from "@/api/queries";
@@ -26,9 +27,17 @@ export function AuditoriaPage() {
   const t = useT();
   const me = useMe();
   const isAdmin = me.data?.role === "admin";
-  const [draft, setDraft] = useState<AuditFilters>(EMPTY);
-  const [filters, setFilters] = useState<AuditFilters>(EMPTY);
+  const [params] = useSearchParams();
+  const eventParam = params.get("event") ?? "";
+  const seqParam = params.get("seq");
+  const [draft, setDraft] = useState<AuditFilters>(
+    eventParam ? { event: eventParam } : EMPTY,
+  );
+  const [filters, setFilters] = useState<AuditFilters>(
+    eventParam ? { event: eventParam } : EMPTY,
+  );
   const [selected, setSelected] = useState<AuditEvent | null>(null);
+  const [closedSeq, setClosedSeq] = useState<string | null>(null);
   const audit = useAudit(filters);
   const verify = useVerifyAudit();
 
@@ -59,6 +68,11 @@ export function AuditoriaPage() {
   }
 
   const rows = audit.data?.items ?? [];
+  const linkedEvent =
+    seqParam && closedSeq !== seqParam
+      ? (rows.find((item) => String(item.seq) === seqParam) ?? null)
+      : null;
+  const activeEvent = selected ?? linkedEvent;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -165,7 +179,15 @@ export function AuditoriaPage() {
           )}
         </div>
       </div>
-      <AuditDrawer event={selected} onClose={() => setSelected(null)} />
+      <AuditDrawer
+        event={activeEvent}
+        onClose={() => {
+          setSelected(null);
+          if (seqParam) {
+            setClosedSeq(seqParam);
+          }
+        }}
+      />
     </div>
   );
 }

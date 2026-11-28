@@ -28,13 +28,13 @@ function event(overrides: Partial<AuditEvent> = {}): AuditEvent {
   };
 }
 
-function renderPage() {
+function renderPage(entry = "/auditoria") {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[entry]}>
         <TooltipProvider>
           <ToastProvider>
             <AuditoriaPage />
@@ -64,6 +64,36 @@ describe("Auditoría", () => {
     expect(await screen.findByText("Cadena íntegra · 12 eventos")).toBeInTheDocument();
     expect(screen.getByText("mail.received")).toBeInTheDocument();
     expect(screen.getByText("0123456789ab")).toBeInTheDocument();
+  });
+
+  it("translates actors, subjects and events and deep-links one audit event", async () => {
+    installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/auth/me") return json(ME);
+      if (path === "/api/v1/audit") {
+        return json({
+          items: [
+            event({
+              seq: 9,
+              actor: "agent:12345678-1234-1234-1234-123456789abc",
+              event: "draft.approved",
+              subject_type: "draft",
+              subject_id: "abcdef12-1234-1234-1234-123456789abc",
+            }),
+          ],
+          chain: { intact: true, events: 1, first_bad_seq: null },
+          next_cursor: null,
+        });
+      }
+      return undefined;
+    });
+    renderPage("/auditoria?seq=9&event=draft.approved");
+    expect((await screen.findAllByText("Agente · clasificación")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("12345678").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Borrador aprobado").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Borrador").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("abcdef12").length).toBeGreaterThan(0);
+    expect(await screen.findByRole("dialog", { name: "Evento #9" })).toBeInTheDocument();
   });
 
   it("renders the tampered chain variant with the first bad sequence", () => {
