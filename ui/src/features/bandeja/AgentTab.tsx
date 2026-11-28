@@ -12,6 +12,7 @@ import {
   intentLabel,
   outcomeLabel,
   reasonView,
+  toolLabel,
 } from "@/features/bandeja/labels";
 import { eventLabel } from "@/features/bandeja/SystemEvents";
 
@@ -26,7 +27,12 @@ function text(value: unknown): string {
   return typeof value === "string" && value.length > 0 ? value : "";
 }
 
-export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentTabProps) {
+export function AgentTab({
+  analysis,
+  events,
+  citations,
+  onOpenCitation,
+}: AgentTabProps) {
   const t = useT();
   if (!analysis) {
     return (
@@ -40,10 +46,15 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
   const policy = analysis.policy;
   const outcome = text(policy.outcome);
   const rule = text(policy.rule_id);
-  const reasons = Array.isArray(policy.reasons) ? policy.reasons.map(String) : [];
+  const reasons = Array.isArray(policy.reasons)
+    ? policy.reasons.map(String)
+    : [];
   const identity = text(analysis.identity.status);
   const tools = events
-    .filter((event) => event.event === "tool.called" || event.event === "tool.blocked")
+    .filter(
+      (event) =>
+        event.event === "tool.called" || event.event === "tool.blocked",
+    )
     .map((event) => ({
       label: eventLabel(event),
       blocked: event.event === "tool.blocked",
@@ -82,10 +93,15 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
           },
         ]}
       />
-      <ConfidenceMeter value={analysis.intent_confidence} label={t("context.confidence")} />
+      <ConfidenceMeter
+        value={analysis.intent_confidence}
+        label={t("context.confidence")}
+      />
       {analysis.risk_flags.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h4 className="text-section-label text-text-muted">{t("context.flags")}</h4>
+          <h4 className="text-section-label text-text-muted">
+            {t("context.flags")}
+          </h4>
           <div className="flex flex-wrap gap-1">
             {analysis.risk_flags.map((flag) => (
               <Badge key={flag} variant="warning">
@@ -96,7 +112,9 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
         </section>
       ) : null}
       <section className="flex flex-col gap-2">
-        <h4 className="text-section-label text-text-muted">{t("context.policy")}</h4>
+        <h4 className="text-section-label text-text-muted">
+          {t("context.policy")}
+        </h4>
         {outcome ? (
           <KeyValue
             items={[
@@ -121,7 +139,10 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
                       {reasons.map((reason) => {
                         const view = reasonView(reason, t);
                         return (
-                          <span key={reason} className="flex flex-wrap items-baseline gap-1.5">
+                          <span
+                            key={reason}
+                            className="flex flex-wrap items-baseline gap-1.5"
+                          >
                             <span>{view.label}</span>
                             <code className="font-mono text-[11px] text-text-subtle">
                               {view.code}
@@ -137,27 +158,42 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
             ]}
           />
         ) : (
-          <p className="text-caption text-text-muted">{t("context.policyEmpty")}</p>
+          <p className="text-caption text-text-muted">
+            {t("context.policyEmpty")}
+          </p>
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h4 className="text-section-label text-text-muted">{t("context.tools")}</h4>
+        <h4 className="text-section-label text-text-muted">
+          {t("context.tools")}
+        </h4>
         {tools.length === 0 ? (
-          <p className="text-caption text-text-muted">{t("context.toolsEmpty")}</p>
+          <p className="text-caption text-text-muted">
+            {t("context.toolsEmpty")}
+          </p>
         ) : (
           <div className="flex flex-wrap gap-1">
             {tools.map((tool, index) => (
-              <Badge key={`${tool.label.key}-${index}`} variant={tool.blocked ? "danger" : "info"}>
-                {tool.label.tool ?? t(`events.${tool.label.key}`)}
+              <Badge
+                key={`${tool.label.key}-${index}`}
+                variant={tool.blocked ? "danger" : "info"}
+              >
+                {tool.label.tool
+                  ? toolLabel(tool.label.tool, t)
+                  : t(`events.${tool.label.key}`)}
               </Badge>
             ))}
           </div>
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h4 className="text-section-label text-text-muted">{t("context.citations")}</h4>
+        <h4 className="text-section-label text-text-muted">
+          {t("context.citations")}
+        </h4>
         {citations.length === 0 ? (
-          <p className="text-caption text-text-muted">{t("context.citationsEmpty")}</p>
+          <p className="text-caption text-text-muted">
+            {t("context.citationsEmpty")}
+          </p>
         ) : (
           <div className="flex flex-col gap-1">
             {citations.map((citation) => (
@@ -168,9 +204,15 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
                 aria-label={`${t("context.citationOpen")}: [${citation.n}] ${citation.title}`}
                 className="flex items-start gap-2 rounded-[6px] px-2 py-1.5 text-left text-caption text-text transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
               >
-                <BookOpen size={14} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0 text-accent" />
+                <BookOpen
+                  size={14}
+                  strokeWidth={1.5}
+                  aria-hidden
+                  className="mt-0.5 shrink-0 text-accent"
+                />
                 <span className="min-w-0">
-                  <span className="font-mono text-accent">[{citation.n}]</span> {citation.title}
+                  <span className="font-mono text-accent">[{citation.n}]</span>{" "}
+                  {citation.title}
                 </span>
               </button>
             ))}

@@ -257,6 +257,27 @@ describe("MessageCard injection highlight", () => {
 });
 
 describe("DecisionChips", () => {
+  it("names tools with human Spanish labels instead of raw ids", () => {
+    renderWithRouter(
+      <DecisionChips
+        events={[
+          ...okRun(),
+          event("tool.called", { seq: 8, payload: { tool: "find_available_slots" } }),
+          event("tool.called", { seq: 9, payload: { tool: "custom_tool" } }),
+        ]}
+        analysis={makeAnalysis()}
+        runId="run-1"
+      />,
+    );
+    const chips = screen.getByTestId("decision-chips");
+    expect(
+      within(chips).getByText(
+        "Herramienta Consultar precio, Buscar horarios disponibles, custom_tool",
+      ),
+    ).toBeInTheDocument();
+    expect(within(chips).queryByText(/get_price/)).not.toBeInTheDocument();
+  });
+
   it("links every chip to its trace step", () => {
     renderWithRouter(
       <DecisionChips

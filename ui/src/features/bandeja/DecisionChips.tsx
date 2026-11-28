@@ -5,7 +5,11 @@ import { Badge } from "@/components/Badge";
 import type { BadgeVariant } from "@/components/Badge";
 import { useT } from "@/i18n/useT";
 import { formatPercent } from "@/lib/format";
-import { identityLabel, outcomeLabel } from "@/features/bandeja/labels";
+import {
+  identityLabel,
+  outcomeLabel,
+  toolLabel,
+} from "@/features/bandeja/labels";
 import { latestRunEvents } from "@/features/bandeja/pipeline";
 
 export interface DecisionChipsProps {
@@ -35,12 +39,17 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
   }
 
   const analysisPolicy = (analysis?.policy ?? {}) as Record<string, unknown>;
-  const injection = scoped.find((event) => event.event === "guardrail.injection");
-  const injectionFlagged = Boolean(injection) ||
+  const injection = scoped.find(
+    (event) => event.event === "guardrail.injection",
+  );
+  const injectionFlagged =
+    Boolean(injection) ||
     (analysis?.risk_flags ?? []).some(
       (flag) => flag.startsWith("injection_") || flag === "zero_width_text",
     );
-  const intent = [...scoped].reverse().find((event) => event.event === "intent.classified");
+  const intent = [...scoped]
+    .reverse()
+    .find((event) => event.event === "intent.classified");
   const identity = [...scoped]
     .reverse()
     .find((event) => event.event.startsWith("identity."));
@@ -49,13 +58,24 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
   );
   const policy = [...scoped]
     .reverse()
-    .find((event) => event.event === "policy.decision" || event.event === "policy.decided");
+    .find(
+      (event) =>
+        event.event === "policy.decision" || event.event === "policy.decided",
+    );
   const policyOutcome =
-    (typeof policy?.payload.outcome === "string" ? policy.payload.outcome : undefined) ??
-    (typeof analysisPolicy.outcome === "string" ? analysisPolicy.outcome : undefined);
+    (typeof policy?.payload.outcome === "string"
+      ? policy.payload.outcome
+      : undefined) ??
+    (typeof analysisPolicy.outcome === "string"
+      ? analysisPolicy.outcome
+      : undefined);
   const policyRule =
-    (typeof policy?.payload.rule_id === "string" ? policy.payload.rule_id : undefined) ??
-    (typeof analysisPolicy.rule_id === "string" ? analysisPolicy.rule_id : undefined);
+    (typeof policy?.payload.rule_id === "string"
+      ? policy.payload.rule_id
+      : undefined) ??
+    (typeof analysisPolicy.rule_id === "string"
+      ? analysisPolicy.rule_id
+      : undefined);
   const blockedOutput =
     scoped.some((event) => event.event === "policy.blocked_output") ||
     policyOutcome === "suppress" ||
@@ -81,8 +101,9 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
     });
   }
   const intentCode =
-    (typeof intent?.payload.intent === "string" ? intent.payload.intent : undefined) ??
-    analysis?.intent;
+    (typeof intent?.payload.intent === "string"
+      ? intent.payload.intent
+      : undefined) ?? analysis?.intent;
   const intentConfidence = formatPercent(
     typeof intent?.payload.confidence === "number"
       ? intent.payload.confidence
@@ -102,7 +123,9 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
     });
   }
   const analysisIdentity =
-    typeof analysis?.identity?.status === "string" ? analysis.identity.status : "not_requested";
+    typeof analysis?.identity?.status === "string"
+      ? analysis.identity.status
+      : "not_requested";
   const identityStatus = identity
     ? identity.event.replace("identity.", "")
     : analysisIdentity;
@@ -148,7 +171,9 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
     chips.push({
       key: "tool",
       label: t("decisions.tool", {
-        name: tools.map((event) => String(event.payload.tool ?? "tool")).join(", "),
+        name: tools
+          .map((event) => toolLabel(String(event.payload.tool ?? "tool"), t))
+          .join(", "),
       }),
       variant: blocked ? "danger" : "accent",
       node: "agent_draft",

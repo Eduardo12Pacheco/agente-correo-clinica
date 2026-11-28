@@ -126,6 +126,13 @@ export function riskFlagLabel(value: string, t: Translate): string {
   return key ? t(key) : value;
 }
 
+/** Human Spanish name for a registry tool id; unknown ids fall back to the raw id. */
+export function toolLabel(value: string, t: Translate): string {
+  const key = `toolNames.${value}` as TranslationKey;
+  const label = t(key);
+  return label === key ? value : label;
+}
+
 export function subjectTypeLabel(value: string, t: Translate): string {
   const key = SUBJECT_KEYS[value];
   return key ? t(key) : value;
