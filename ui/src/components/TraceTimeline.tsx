@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/components/cn";
 import { useT } from "@/i18n/useT";
 import { formatDuration } from "@/lib/format";
+import { traceNodeLabel } from "@/features/trazas/nodes";
 
 export interface TraceSpanView {
   node: string;
@@ -62,8 +63,16 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
                     <AlertTriangle size={12} strokeWidth={2} />
                   )}
                 </span>
-                <span className="w-[190px] shrink-0 truncate font-mono text-small text-text">
-                  {span.node}
+                <span
+                  className="flex w-[190px] shrink-0 flex-col leading-tight"
+                  title={`${traceNodeLabel(span.node, t)} · ${span.node}`}
+                >
+                  <span className="truncate text-small text-text">
+                    {traceNodeLabel(span.node, t)}
+                  </span>
+                  <code className="truncate font-mono text-[11px] text-text-subtle">
+                    {span.node}
+                  </code>
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-[999px] bg-surface-2">
                   <span

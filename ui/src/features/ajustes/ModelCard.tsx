@@ -11,6 +11,12 @@ export function ModelCard() {
   const t = useT();
   const status = useStatus();
   const model = status.data?.model;
+  const providerKey = model?.provider as "fake" | "ollama" | "openai" | undefined;
+  const providerLabel =
+    providerKey && providerKey in { fake: 1, ollama: 1, openai: 1 }
+      ? t(`ajustes.model.providers.${providerKey}`)
+      : (model?.provider ?? "—");
+  const modelLabel = model?.provider === "fake" ? t("ajustes.model.modelFake") : model?.model;
 
   return (
     <Card title={t("ajustes.model.title")}>
@@ -25,8 +31,8 @@ export function ModelCard() {
         <div className="flex flex-col gap-4">
           <KeyValue
             items={[
-              { key: "provider", label: t("ajustes.model.provider"), value: model.provider },
-              { key: "model", label: t("ajustes.model.model"), value: model.model, mono: true },
+              { key: "provider", label: t("ajustes.model.provider"), value: providerLabel },
+              { key: "model", label: t("ajustes.model.model"), value: modelLabel, mono: model?.provider !== "fake" },
               {
                 key: "status",
                 label: t("ajustes.model.status"),
@@ -47,7 +53,11 @@ export function ModelCard() {
             >
               {status.isFetching ? t("ajustes.model.testing") : t("ajustes.model.test")}
             </Button>
-            {model.detail ? (
+            {model.provider === "fake" ? (
+              <span className="text-caption text-text-muted">
+                {t("ajustes.model.modelFakeDetail")}
+              </span>
+            ) : model.detail ? (
               <span className="text-caption text-text-muted">{model.detail}</span>
             ) : null}
           </div>

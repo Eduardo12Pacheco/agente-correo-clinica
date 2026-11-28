@@ -148,9 +148,10 @@ describe("Trazas", () => {
       return undefined;
     });
     renderPage("/trazas/trace-1");
-    expect(await screen.findByText("ingest")).toBeInTheDocument();
-    expect(screen.getByText("classify")).toBeInTheDocument();
-    expect(screen.getByText("finalize")).toBeInTheDocument();
+    expect(await screen.findByText("Ingesta")).toBeInTheDocument();
+    expect(screen.getByText("Clasificación")).toBeInTheDocument();
+    expect(screen.getByText("Cierre")).toBeInTheDocument();
+    expect(screen.getByText("ingest")).toBeInTheDocument();
     expect(screen.getByText("120 / 30 tokens")).toBeInTheDocument();
   });
 
@@ -165,6 +166,46 @@ describe("Trazas", () => {
     renderPage();
     await userEvent.click(await screen.findByText("CEI-2026-000001"));
     expect(await screen.findByText("ingest")).toBeInTheDocument();
+  });
+
+  it("labels every graph node in Spanish and keeps the key as secondary text", () => {
+    const nodes = [
+      ["ingest", "Ingesta"],
+      ["parse_mime", "Análisis del mensaje"],
+      ["thread_message", "Hilo y solicitud"],
+      ["triage", "Seguridad"],
+      ["detect_injection", "Detección de inyección"],
+      ["classify", "Clasificación"],
+      ["extract_entities", "Datos extraídos"],
+      ["verify_identity", "Verificación de identidad"],
+      ["agent_draft", "Redacción del agente"],
+      ["compose_draft", "Composición del borrador"],
+      ["decide_policy", "Decisión de política"],
+      ["send_auto", "Envío automático"],
+      ["queue_draft", "En cola de borradores"],
+      ["send_ack", "Acuse de recibo"],
+      ["await_approval", "Esperando aprobación"],
+      ["apply_decision", "Decisión del operador"],
+      ["suppress", "Supresión"],
+      ["quarantine", "Cuarentena"],
+      ["human_owned", "Atención humana"],
+      ["finalize", "Cierre"],
+    ] as const;
+    render(
+      <TooltipProvider>
+        <TraceTimeline
+          spans={nodes.map(([node], index) => ({
+            node,
+            duration_ms: 100 + index,
+            status: "ok",
+          }))}
+        />
+      </TooltipProvider>,
+    );
+    for (const [node, label] of nodes) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getByText(node)).toBeInTheDocument();
+    }
   });
 
   it("draws proportional duration bars and shows redacted span JSON", async () => {
