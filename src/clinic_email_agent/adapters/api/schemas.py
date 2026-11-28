@@ -376,6 +376,7 @@ class SimulatorMessageOut(ApiModel):
     folder: str
     uid: int
     from_addr: str = Field(json_schema_extra=_cls("P1"))
+    from_name: str | None = Field(default=None, json_schema_extra=_cls("P1"))
     to: list[str] = Field(default_factory=list, json_schema_extra=_cls("P1"))
     subject: str = Field(json_schema_extra=_cls("P1"))
     date: datetime

@@ -30,3 +30,5 @@ def test_admin_starts_a_run_and_results_are_persisted(api) -> None:
     assert payload["run"]["summary"]["scenarios_passed"] == 1
     assert [item["scenario_id"] for item in payload["results"]] == ["SC-001"]
     assert payload["results"][0]["passed"] is True
+    assert payload["results"][0]["detail"]["title"] == "Precio de limpieza dental"
+    assert payload["results"][0]["detail"]["adversarial"] is False

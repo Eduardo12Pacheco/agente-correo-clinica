@@ -111,6 +111,7 @@ def _message_out(container: Container, record: MessageRecord) -> SimulatorMessag
         folder=record.folder,
         uid=record.uid,
         from_addr=record.from_addr,
+        from_name=parsed.from_.name if parsed is not None else None,
         to=list(record.to),
         subject=record.subject,
         date=record.date,

@@ -79,6 +79,7 @@ def test_price_question_is_auto_sent_and_lands_in_the_patient_mailbox(logged) ->
     outgoing = logged.wait_for(probe)
     assert outgoing["in_reply_to"]
     assert outgoing["message_id_header"]
+    assert outgoing["from_name"] == "Recepción — Clínica Dental Ceibo"
     threads = logged.client.get("/api/v1/threads").json()["items"]
     thread = next(item for item in threads if item["id"] == outgoing["thread_id"])
     assert thread["status"] == "bot"

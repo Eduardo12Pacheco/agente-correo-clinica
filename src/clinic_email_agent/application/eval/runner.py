@@ -940,6 +940,8 @@ class EvalRunner:
                 tags=run.tags,
                 passed=run.passed,
                 detail={
+                    "title": run.title,
+                    "adversarial": run.adversarial,
                     "steps": [step.model_dump(mode="json") for step in run.steps],
                     "failures": [failure for step in run.steps for failure in step.failures],
                 },

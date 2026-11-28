@@ -348,6 +348,7 @@ export interface SimulatorMessage {
   folder: string;
   uid: number;
   from_addr: string;
+  from_name?: string | null;
   to: string[];
   subject: string;
   date: string;
