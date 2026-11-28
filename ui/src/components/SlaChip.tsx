@@ -96,7 +96,11 @@ export function SlaChip({ state, dueAt, now = new Date() }: SlaChipProps) {
   }
 
   return (
-    <Badge variant={variant} icon={<Clock size={12} strokeWidth={1.5} aria-hidden />}>
+    <Badge
+      variant={variant}
+      icon={<Clock size={12} strokeWidth={1.5} aria-hidden />}
+      className="tabular-nums"
+    >
       {text}
     </Badge>
   );

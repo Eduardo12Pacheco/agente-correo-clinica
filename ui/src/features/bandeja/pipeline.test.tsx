@@ -152,7 +152,9 @@ describe("PipelineStepper", () => {
 
     const policy = screen.getByTestId("pipeline-stage-policy");
     expect(policy).toHaveAttribute("data-state", "flagged");
-    expect(policy).toHaveTextContent("R08 · En cola — Inyección oculta");
+    expect(policy).toHaveTextContent("R08 · En cola");
+    expect(screen.getByTestId("pipeline-caption-policy")).not.toHaveTextContent("Inyección oculta");
+    expect(policy).toHaveAttribute("title", expect.stringContaining("R08 · En cola — Inyección oculta"));
     expect(screen.getByTestId("pipeline-stage-send")).toHaveAttribute("data-state", "awaiting");
     expect(screen.getByTestId("pipeline-stage-security")).toHaveAttribute(
       "data-state",
@@ -168,6 +170,40 @@ describe("PipelineStepper", () => {
     expect(
       screen.getByRole("dialog", { name: "Registro completo de eventos" }),
     ).toBeInTheDocument();
+  });
+
+  it("singularises and pluralises the tool count in the caption", () => {
+    const one = [
+      event("mail.received", { seq: 1 }),
+      event("tool.called", { seq: 2, payload: { tool: "get_price" } }),
+      event("policy.decision", {
+        seq: 3,
+        payload: { rule_id: "R13", outcome: "auto_send", reasons: [] },
+      }),
+      event("mail.auto_sent", { seq: 4 }),
+    ];
+    const { unmount } = renderWithRouter(
+      <PipelineStepper events={one} analysis={makeAnalysis()} now={new Date()} />,
+    );
+    expect(screen.getByTestId("pipeline-caption-tools")).toHaveTextContent("1 herramienta usada");
+    unmount();
+
+    const many = [
+      ...one.slice(0, 2),
+      event("tool.called", { seq: 3, payload: { tool: "get_clinic_info" } }),
+      event("tool.called", { seq: 4, payload: { tool: "search_knowledge" } }),
+      event("policy.decision", {
+        seq: 5,
+        payload: { rule_id: "R13", outcome: "auto_send", reasons: [] },
+      }),
+    ];
+    renderWithRouter(
+      <PipelineStepper events={many} analysis={makeAnalysis()} now={new Date()} />,
+    );
+    expect(screen.getByTestId("pipeline-caption-tools")).toHaveTextContent(
+      "3 herramientas usadas",
+    );
+    expect(screen.getByTestId("pipeline-caption-tools")).not.toHaveTextContent("(s)");
   });
 });
 

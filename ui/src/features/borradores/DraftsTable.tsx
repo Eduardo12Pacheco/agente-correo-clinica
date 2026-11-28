@@ -45,7 +45,7 @@ export function DraftsTable({
       key: "from",
       header: t("borradores.columns.from"),
       render: (draft) => (
-        <span className="block max-w-[150px] truncate" title={draft.from_addr}>
+        <span className="block max-w-[140px] truncate" title={draft.from_addr}>
           {draft.from_addr}
         </span>
       ),
@@ -60,7 +60,7 @@ export function DraftsTable({
       key: "subject",
       header: t("borradores.columns.subject"),
       render: (draft) => (
-        <span className="block max-w-[175px] truncate" title={draft.subject}>
+        <span className="block max-w-[160px] truncate" title={draft.subject}>
           {draft.subject}
         </span>
       ),
@@ -68,6 +68,7 @@ export function DraftsTable({
     {
       key: "sla",
       header: t("borradores.columns.sla"),
+      className: "whitespace-nowrap",
       render: (draft) =>
         draft.sla_state ? (
           <SlaChip state={draft.sla_state} dueAt={draft.sla_due_at} now={now} />

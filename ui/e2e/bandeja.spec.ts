@@ -63,6 +63,40 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
   await page.keyboard.press("j");
   await expect(page).toHaveURL(/\/bandeja\/[^/]+$/);
 
+  // CP-4: no pipeline sub-label is clipped at 1440x900 or 1280x800.
+  async function expectStepperCaptionsFit(label: string): Promise<void> {
+    await expect(page.getByTestId("pipeline-stepper")).toBeVisible();
+    const captions = page.locator('[data-testid^="pipeline-caption-"]');
+    await expect(captions).toHaveCount(7);
+    const metrics = await captions.evaluateAll((elements) =>
+      elements.map((element) => ({
+        id: element.getAttribute("data-testid"),
+        text: element.textContent,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        scrollHeight: element.scrollHeight,
+        clientHeight: element.clientHeight,
+      })),
+    );
+    for (const item of metrics) {
+      expect(
+        item.scrollWidth <= item.clientWidth + 1,
+        `${label} ${JSON.stringify(item)}`,
+      ).toBe(true);
+      expect(
+        item.scrollHeight <= item.clientHeight + 1,
+        `${label} ${JSON.stringify(item)}`,
+      ).toBe(true);
+    }
+    const titles = await page
+      .locator('[data-testid^="pipeline-stage-"]')
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute("title")));
+    expect(titles).toHaveLength(7);
+    expect(titles.every((title) => (title ?? "").length > 0)).toBe(true);
+  }
+
+  await expectStepperCaptionsFit("1440x900");
+
   async function expectPaneTitleFits(): Promise<void> {
     const title = page
       .getByTestId("threecol-wide")
@@ -91,6 +125,7 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await expectRowFits();
+  await expectStepperCaptionsFit("1280x800");
   await expectPaneTitleFits();
 
   await page.setViewportSize({ width: 1100, height: 800 });

@@ -1,6 +1,5 @@
 import {
   AlertTriangle,
-  ArrowRight,
   Check,
   Clock,
   IdCard,
@@ -114,6 +113,25 @@ export function PipelineStepper({
   const stages = buildPipeline(events, analysis);
   const selectedStage = stages.find((stage) => stage.id === selected) ?? null;
 
+  function policyHead(stage: PipelineStage): string {
+    const outcome = stage.outcome
+      ? outcomeLabel(stage.outcome, t)
+      : t("pipeline.policyPending");
+    return [stage.ruleId, outcome].filter(Boolean).join(" · ");
+  }
+
+  function policyReason(stage: PipelineStage): string {
+    const reasonCode = stage.reasons?.[0];
+    if (!reasonCode) {
+      return "";
+    }
+    if (reasonCode.startsWith("flag=")) {
+      return riskFlagLabel(reasonCode.slice("flag=".length), t);
+    }
+    return reasonView(reasonCode, t).label;
+  }
+
+  /** Full text for the tooltip and the accessible name of a stage. */
   function stageSummary(stage: PipelineStage): string {
     switch (stage.id) {
       case "received":
@@ -157,24 +175,16 @@ export function PipelineStepper({
           return t("pipeline.toolsBlocked");
         }
         const names = toolNames(stage);
-        return names.length > 0
-          ? t("pipeline.toolsCalled", { count: names.length })
-          : t("pipeline.toolsNone");
+        if (names.length === 0) {
+          return t("pipeline.toolsNone");
+        }
+        return names.length === 1
+          ? t("pipeline.toolsCalledOne")
+          : t("pipeline.toolsCalled", { count: names.length });
       }
       case "policy": {
-        const outcome = stage.outcome
-          ? outcomeLabel(stage.outcome, t)
-          : t("pipeline.policyPending");
-        const reasonCode = stage.reasons?.[0];
-        let reason = "";
-        if (reasonCode) {
-          if (reasonCode.startsWith("flag=")) {
-            reason = riskFlagLabel(reasonCode.slice("flag=".length), t);
-          } else {
-            reason = reasonView(reasonCode, t).label;
-          }
-        }
-        const head = [stage.ruleId, outcome].filter(Boolean).join(" · ");
+        const head = policyHead(stage);
+        const reason = policyReason(stage);
         return reason ? `${head} — ${reason}` : head;
       }
       case "send":
@@ -191,6 +201,11 @@ export function PipelineStepper({
       default:
         return t("pipeline.states.skipped");
     }
+  }
+
+  /** Visible caption: compact enough to wrap in two lines at every pane width. */
+  function stageCaption(stage: PipelineStage): string {
+    return stage.id === "policy" ? policyHead(stage) : stageSummary(stage);
   }
 
   return (
@@ -220,21 +235,18 @@ export function PipelineStepper({
         className={cn(
           compact
             ? "flex flex-col gap-1.5"
-            : "mt-2 flex items-stretch gap-1 overflow-x-auto pb-1 scrollbar-thin",
+            : "mt-2 grid grid-cols-2 gap-1 min-[640px]:grid-cols-4 min-[1440px]:grid-cols-7",
         )}
       >
-        {stages.map((stage, index) => {
+        {stages.map((stage) => {
           const Icon = STAGE_ICONS[stage.id];
           const StateIcon = STATE_ICONS[stage.state];
           const summary = stageSummary(stage);
+          const caption = stageCaption(stage);
           return (
             <li
               key={stage.id}
-              className={cn(
-                compact
-                  ? "flex items-center gap-2"
-                  : "flex min-w-[86px] flex-1 items-center gap-1",
-              )}
+              className={cn(compact ? "flex items-center gap-2" : "flex min-w-0 items-center")}
             >
               <button
                 type="button"
@@ -280,12 +292,13 @@ export function PipelineStepper({
                     {t(`pipeline.stages.${stage.id}`)}
                   </span>
                   <span
+                    data-testid={`pipeline-caption-${stage.id}`}
                     className={cn(
-                      "block truncate text-[11px] leading-4 text-text-muted",
+                      "line-clamp-2 break-words text-[10px] leading-[14px] text-text-muted",
                       !compact && "w-full text-center",
                     )}
                   >
-                    {summary}
+                    {caption}
                   </span>
                 </span>
                 {compact ? (
@@ -299,14 +312,6 @@ export function PipelineStepper({
                   </span>
                 ) : null}
               </button>
-              {!compact && index < stages.length - 1 ? (
-                <ArrowRight
-                  size={11}
-                  strokeWidth={1.5}
-                  aria-hidden
-                  className="hidden shrink-0 text-text-subtle sm:block"
-                />
-              ) : null}
             </li>
           );
         })}

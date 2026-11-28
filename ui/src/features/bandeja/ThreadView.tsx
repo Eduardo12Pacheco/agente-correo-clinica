@@ -165,7 +165,9 @@ export function ThreadView({
               detail.messages[index + 1]?.date,
             );
             const injectionAuditSeq =
-              window.find((event) => event.event === "guardrail.injection")?.seq ?? null;
+              message.injection_audit_seq ??
+              window.find((event) => event.event === "guardrail.injection")?.seq ??
+              null;
             return (
               <MessageCard
                 key={message.id}

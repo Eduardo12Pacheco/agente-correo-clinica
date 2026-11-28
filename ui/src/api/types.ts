@@ -142,6 +142,7 @@ export interface ThreadMessage {
   attachments: Attachment[];
   banners: Banner[];
   hidden_spans: HiddenSpan[];
+  injection_audit_seq?: number | null;
   status: string;
   category: string | null;
 }
