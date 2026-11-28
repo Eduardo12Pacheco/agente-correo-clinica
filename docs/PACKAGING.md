@@ -199,11 +199,12 @@ usuario ni `~/.local/bin`.
 Los medios de la documentación se regeneran aparte del e2e por defecto:
 
 ```bash
-pnpm --dir ui e2e      # claro/oscuro, sin tocar archivos versionados
-pnpm --dir ui capture  # capturas, GIF y regresión visual (proyecto chromium)
+pnpm --dir ui e2e      # claro/oscuro + regresión visual, sin tocar archivos versionados
+pnpm --dir ui capture  # capturas y GIF (proyecto chromium-capture, opt-in)
 ```
 
 `capture` escribe `docs/assets/screenshots/<pantalla>-<tema>.png` (11 pantallas ×
-2 temas) y `docs/assets/demo.gif`; el e2e por defecto solo ejecuta los proyectos
-`chromium-light`/`chromium-dark`, de modo que una corrida completa termina con
+2 temas) y `docs/assets/demo.gif`; el e2e por defecto ejecuta los proyectos
+`chromium-light`, `chromium-dark` y `chromium` (regresión visual con las
+baselines de Linux), de modo que una corrida completa termina con
 `git status --porcelain` vacío. CI ejecuta únicamente el e2e por defecto.

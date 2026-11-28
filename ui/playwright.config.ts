@@ -36,7 +36,12 @@ export default defineConfig({
     },
     {
       name: "chromium",
-      testMatch: captureSpecs,
+      testMatch: ["**/visual.spec.ts"],
+      use: { ...devices["Desktop Chrome"], colorScheme: "light" },
+    },
+    {
+      name: "chromium-capture",
+      testMatch: ["**/capture.spec.ts"],
       use: { ...devices["Desktop Chrome"], colorScheme: "light" },
     },
   ],

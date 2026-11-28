@@ -1,7 +1,7 @@
 .PHONY: install lock lint types imports test cov ui e2e eval build
 
 install:
-	uv sync
+	uv sync --extra openai
 
 lock:
 	uv lock

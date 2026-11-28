@@ -12,7 +12,7 @@ incluyas datos personales reales, secretos ni rutas absolutas del equipo de desa
 ## Puesta en marcha
 
 ```bash
-uv sync
+uv sync --extra openai
 uv run clinic-mail version
 ```
 
