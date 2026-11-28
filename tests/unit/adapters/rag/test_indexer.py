@@ -10,10 +10,8 @@ import pytest
 
 from clinic_email_agent.adapters.embeddings.fake import FakeEmbeddings
 from clinic_email_agent.adapters.persistence.db import open_connection, open_engine, run_migrations
-from clinic_email_agent.adapters.rag.bruteforce_index import TABLE as BRUTE_FORCE_TABLE
 from clinic_email_agent.adapters.rag.chunker import KbDocument, chunk_markdown, load_kb_documents
 from clinic_email_agent.adapters.rag.indexer import RagIndexer
-from clinic_email_agent.adapters.rag.sqlite_vec_index import vector_backend_available
 from clinic_email_agent.application.ports.embeddings import EmbeddingPort
 from clinic_email_agent.domain.errors import ClassificationMismatch
 
@@ -85,10 +83,7 @@ def test_indexes_public_documents_and_reports_the_chunk_count(
     assert indexer.document_count("public") == 18
     assert indexer.meta("public")["embedder"] == "fake:hash:256"
     assert indexer.meta("public")["dim"] == "256"
-    # sqlite-vec cannot load on some runners (e.g. the python.org macOS build);
-    # the indexer then falls back to brute force, which is the intended behaviour.
-    expected_backend = "sqlite-vec" if vector_backend_available(connection) else "brute-force"
-    assert indexer.meta("public")["backend"] == expected_backend
+    assert indexer.meta("public")["backend"] == "sqlite-vec"
 
 
 @pytest.mark.unit
@@ -235,9 +230,9 @@ def test_missing_vectors_force_a_reindex(
     indexer = RagIndexer(connection, spy)
     indexer.index(public, scope="public")
     embedded_after_first = len(spy.texts)
-    # Drop one stored vector from whichever backend is active (vec0 or brute force).
-    table = "kb_vec_public" if indexer.backend == "sqlite-vec" else BRUTE_FORCE_TABLE
-    connection.execute(f"DELETE FROM {table} WHERE rowid = (SELECT MIN(rowid) FROM {table})")
+    connection.execute(
+        "DELETE FROM kb_vec_public WHERE rowid = (SELECT MIN(rowid) FROM kb_vec_public)"
+    )
     connection.commit()
 
     indexer.index(public, scope="public")
