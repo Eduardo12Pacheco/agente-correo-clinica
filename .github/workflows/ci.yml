@@ -70,14 +70,14 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: uv sync --frozen
       - run: pnpm -C ui install --frozen-lockfile
       - run: pnpm -C ui lint
@@ -140,14 +140,14 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: uv sync --frozen
       - run: uv export --frozen --no-emit-project -o audit.txt
       - run: uvx pip-audit -r audit.txt --disable-pip --no-deps
@@ -171,14 +171,14 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: pnpm -C ui install --frozen-lockfile
       - run: pnpm -C ui build
       - run: uv sync --frozen --extra openai --group packaging
