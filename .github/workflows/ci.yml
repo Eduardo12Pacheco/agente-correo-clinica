@@ -95,6 +95,17 @@ jobs:
             ui/playwright-report
             ui/test-results
           retention-days: 7
+      # TEMPORARY: regenerate visual baselines on the runner; remove after the baselines are committed.
+      - name: Regenerate visual baselines (temporary)
+        if: always()
+        run: pnpm -C ui exec playwright test --project=chromium --update-snapshots
+      - name: Upload regenerated baselines (temporary)
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-baselines
+          path: ui/e2e/__screenshots__/chromium
+          retention-days: 7
 
   docker:
     name: Docker (GreenMail integration)
