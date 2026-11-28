@@ -163,9 +163,10 @@ class TracingService:
             raise KeyError(f"unknown run: {run_id}")
         finished_at = self._clock.now()
         if self._deterministic:
-            finished_at = trace.started_at + timedelta(
-                milliseconds=self._durations.get(trace.id, 0)
-            )
+            total_ms = self._durations.get(trace.id, 0)
+            if total_ms == 0:
+                total_ms = sum(span.duration_ms for span in self._repo.spans(trace.id))
+            finished_at = trace.started_at + timedelta(milliseconds=total_ms)
         self._repo.finish(
             trace.id,
             status=status,
