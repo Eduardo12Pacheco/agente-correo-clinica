@@ -99,10 +99,28 @@ describe("AppShell", () => {
     expect(await screen.findByText("Bandeja screen")).toBeInTheDocument();
     expect(screen.getByText("Ceibo Dental")).toBeInTheDocument();
     expect(screen.getByText("Recepción Correo")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Navegación principal" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Bandeja" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ajustes" })).toBeInTheDocument();
-    expect(await screen.findByText("Fake · determinista")).toBeInTheDocument();
-    expect(screen.getByText("Demo")).toBeInTheDocument();
+    expect(await screen.findByText("Modelo demo · determinista")).toBeInTheDocument();
+    expect(screen.getByText("Demo")).toHaveClass("bg-accent-soft");
+  });
+
+  it("starts collapsed and persists the expanded rail", async () => {
+    mockApi();
+    const first = renderShell();
+    await screen.findByText("Bandeja screen");
+    expect(screen.queryByText("Bandeja", { exact: true })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Expandir navegación" }));
+    expect(await screen.findByText("Bandeja", { exact: true })).toBeInTheDocument();
+    expect(window.localStorage.getItem("nav-expanded")).toBe("true");
+    expect(screen.getAllByText("Recepción Correo")).toHaveLength(1);
+    first.unmount();
+
+    renderShell();
+    expect(await screen.findByText("Bandeja", { exact: true })).toBeInTheDocument();
   });
 
   it("toggles and persists the theme", async () => {

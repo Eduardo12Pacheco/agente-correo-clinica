@@ -194,7 +194,11 @@ describe("layout primitives", () => {
 
   it("renders the logo mark as decorative svg", () => {
     const { container } = renderWithProviders(<LogoMark />);
-    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden");
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("aria-hidden");
+    expect(svg?.querySelector("path")?.getAttribute("d")).toBe(
+      "M16 3c5 5 10 7 10 13 0 6-4.7 10-10 13C11.7 26 7 22 7 16 7 10 11 8 16 3Z",
+    );
   });
 });
 

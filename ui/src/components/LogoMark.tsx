@@ -3,7 +3,12 @@ export interface LogoMarkProps {
   className?: string;
 }
 
-/** Simple ceibo leaf in currentColor (DESIGN §3). */
+/**
+ * Canonical suite ceibo leaf (DESIGN §9): the paths of
+ * `agente-llamadas-clinica/ui/src/components/Logo.tsx` copied verbatim.
+ * The leaf uses `currentColor` and the veins `--accent-fg` so it stays
+ * legible in light and dark themes.
+ */
 export function LogoMark({ size = 28, className }: LogoMarkProps) {
   return (
     <svg
@@ -17,14 +22,13 @@ export function LogoMark({ size = 28, className }: LogoMarkProps) {
       focusable="false"
     >
       <path
-        d="M25.5 5.5c-8.4.3-14.6 3.5-17 8.9-1.6 3.7-.5 7.3 1.9 9.6 2.4 2.4 6 2.5 9.2.7 4.8-2.7 6.2-9.3 5.9-19.2Z"
+        d="M16 3c5 5 10 7 10 13 0 6-4.7 10-10 13C11.7 26 7 22 7 16 7 10 11 8 16 3Z"
         fill="currentColor"
-        opacity="0.9"
       />
       <path
-        d="M8 27c2.6-6.1 6.6-10.4 12-13.2"
-        stroke="currentColor"
-        strokeWidth="1.8"
+        d="M16 7v15M16 13l5-3M16 17l-5-3"
+        stroke="var(--accent-fg)"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
     </svg>

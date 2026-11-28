@@ -90,7 +90,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           />
           {pillLabel}
         </Link>
-        {status?.demo ? <Badge variant="info">{t("common.demo")}</Badge> : null}
+        {status?.demo ? <Badge variant="accent">{t("common.demo")}</Badge> : null}
         <IconButton
           icon={
             theme === "dark" ? (
