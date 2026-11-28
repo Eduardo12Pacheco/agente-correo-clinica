@@ -121,6 +121,35 @@ describe("Bandeja list", () => {
     expect(screen.getByText(/Vencido/)).toBeInTheDocument();
   });
 
+  it("keeps one risk or SLA badge and collapses the rest into +N", async () => {
+    const thread = makeThread({
+      id: "t-9",
+      status: "bot",
+      flags: ["injection_hidden"],
+      risk_level: "high",
+      sla_state: "at_risk",
+      sla_due_at: "2026-12-01T09:30:00-05:00",
+      subject: "Un asunto suficientemente largo para probar el recorte",
+      preview: "Una vista previa que debe conservar su propio ancho",
+    });
+    installApi(({ url }) => {
+      if (urlPath(url) === "/api/v1/auth/me") return json(ME);
+      if (urlPath(url) === "/api/v1/threads") return json({ items: [thread], next_cursor: null });
+      return undefined;
+    });
+    renderBandeja();
+
+    const row = await screen.findByTestId("thread-row");
+    expect(within(row).getByText("Agente")).toBeInTheDocument();
+    expect(within(row).getByText("Riesgo alto")).toBeInTheDocument();
+    const collapsed = within(row).getByText("+1");
+    expect(collapsed).toHaveAttribute("title", "Por vencer");
+    expect(within(row).getByTestId("thread-preview")).toHaveAttribute(
+      "title",
+      "Una vista previa que debe conservar su propio ancho",
+    );
+  });
+
   it("renders an empty state with its primary action", async () => {
     installApi(({ url }) => {
       if (urlPath(url) === "/api/v1/auth/me") return json(ME);

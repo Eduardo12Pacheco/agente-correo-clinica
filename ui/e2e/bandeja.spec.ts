@@ -43,6 +43,22 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
   expect(Math.abs(layout.context - 340)).toBeLessThanOrEqual(1);
   expect(Math.abs(layout.header - 56)).toBeLessThanOrEqual(1);
 
+  async function expectRowFits(): Promise<void> {
+    const metrics = await page.getByTestId("thread-row").first().evaluate((row) => {
+      const preview = row.querySelector<HTMLElement>('[data-testid="thread-preview"]');
+      return {
+        overflow: row.scrollWidth - row.clientWidth,
+        height: row.getBoundingClientRect().height,
+        previewWidth: preview?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    expect(metrics.overflow).toBeLessThanOrEqual(0);
+    expect(metrics.height).toBeGreaterThanOrEqual(84);
+    expect(metrics.previewWidth).toBeGreaterThan(80);
+  }
+
+  await expectRowFits();
+
   await page.keyboard.press("j");
   await expect(page).toHaveURL(/\/bandeja\/[^/]+$/);
 
@@ -51,6 +67,7 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+  await expectRowFits();
 
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.getByTestId("threecol-medium")).toBeVisible();
