@@ -6,6 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/Toast";
 import { TooltipProvider } from "@/components/Tooltip";
+import {
+  makeAnalysis,
+  makeDetail,
+  makeDraftSummary,
+  makeEvent,
+} from "@/features/bandeja/testFixtures";
 import { PipelinePanel } from "@/features/simulador/PipelinePanel";
 import { SimuladorPage } from "@/features/simulador/SimuladorPage";
 import {
@@ -74,6 +80,17 @@ describe("Simulador", () => {
     expect((await screen.findAllByText(/Consulta de precio de limpieza/)).length).toBeGreaterThan(0);
     expect(await screen.findByText(/el precio de la limpieza es \$40.00/)).toBeInTheDocument();
     expect(screen.getAllByText(/Buzón de:/).length).toBeGreaterThan(0);
+  });
+
+  it("shows the clinic sender and kind label instead of a bare type chip", async () => {
+    standardHandler();
+    renderSimulador();
+
+    expect(
+      (await screen.findAllByText("Recepción — Clínica Dental Ceibo")).length,
+    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Respuesta automática")).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText("Tipo", { exact: true })).toBeNull();
   });
 
   it("switches persona and requests the new mailbox", async () => {
@@ -301,6 +318,71 @@ describe("Simulador", () => {
       "data-status",
       "omitted",
     );
+  });
+
+  it("mirrors the persisted seven-stage stepper for a selected thread", async () => {
+    installApi(({ url }) => {
+      const path = urlPath(url);
+      if (path === "/api/v1/drafts") {
+        return json({
+          items: [makeDraftSummary({ thread_id: "t-1", message_id: "m-other" })],
+          next_cursor: null,
+        });
+      }
+      if (path === "/api/v1/threads/t-1") {
+        return json(
+          makeDetail({
+            events: [
+              makeEvent({ seq: 1, event: "mail.received", payload: {} }),
+              makeEvent({ seq: 2, event: "mail.parsed", payload: { warnings: 0 } }),
+              makeEvent({ seq: 3, event: "security.flagged", payload: { flags: [] } }),
+              makeEvent({
+                seq: 4,
+                event: "intent.classified",
+                payload: { intent: "precios", confidence: 0.95 },
+              }),
+              makeEvent({ seq: 5, event: "tool.called", payload: { tool: "get_price" } }),
+              makeEvent({
+                seq: 6,
+                event: "policy.decided",
+                payload: { rule_id: "R14", outcome: "queue", reasons: ["proposed_actions=1"] },
+              }),
+              makeEvent({ seq: 7, event: "draft.created", payload: {} }),
+            ],
+            analysis: makeAnalysis({
+              policy: { outcome: "queue", rule_id: "R14", reasons: ["proposed_actions=1"] },
+            }),
+          }),
+        );
+      }
+      return undefined;
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <TooltipProvider>
+            <ToastProvider>
+              <PipelinePanel
+                runId={null}
+                messageId="m-1"
+                threadId="t-1"
+                onOpenInbox={() => undefined}
+                onOpenDraft={() => undefined}
+              />
+            </ToastProvider>
+          </TooltipProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const stepper = await screen.findByTestId("pipeline-stepper");
+    expect(within(stepper).getByText("Seguridad")).toBeInTheDocument();
+    expect(within(stepper).getByText("Política")).toBeInTheDocument();
+    expect(screen.queryByTestId("pipeline-node-ingest")).toBeNull();
+    expect((await screen.findAllByText("En cola de borradores")).length).toBeGreaterThan(0);
+    expect(
+      await screen.findByRole("button", { name: "Abrir borrador" }),
+    ).toBeInTheDocument();
   });
 
   it("refetches the draft when the pipeline finishes queueing it", async () => {

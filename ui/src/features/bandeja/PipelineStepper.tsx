@@ -99,9 +99,15 @@ export interface PipelineStepperProps {
   events: ThreadEvent[];
   analysis: Analysis | null;
   now: Date;
+  compact?: boolean;
 }
 
-export function PipelineStepper({ events, analysis, now }: PipelineStepperProps) {
+export function PipelineStepper({
+  events,
+  analysis,
+  now,
+  compact = false,
+}: PipelineStepperProps) {
   const t = useT();
   const [selected, setSelected] = useState<StageId | null>(null);
   const [logOpen, setLogOpen] = useState(false);
@@ -191,8 +197,13 @@ export function PipelineStepper({ events, analysis, now }: PipelineStepperProps)
     <section
       data-testid="pipeline-stepper"
       aria-label={t("pipeline.title")}
-      className="sticky top-0 z-10 border-b border-border bg-bg/95 px-4 pb-2 pt-2 backdrop-blur"
+      className={cn(
+        compact
+          ? "min-w-0"
+          : "sticky top-0 z-10 border-b border-border bg-bg/95 px-4 pb-2 pt-2 backdrop-blur",
+      )}
     >
+      {compact ? null : (
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-section-label text-text-muted">{t("pipeline.title")}</h2>
         <button
@@ -204,13 +215,27 @@ export function PipelineStepper({ events, analysis, now }: PipelineStepperProps)
           {t("pipeline.fullLog")} ({events.length})
         </button>
       </div>
-      <ol className="mt-2 flex items-stretch gap-1 overflow-x-auto pb-1 scrollbar-thin">
+      )}
+      <ol
+        className={cn(
+          compact
+            ? "flex flex-col gap-1.5"
+            : "mt-2 flex items-stretch gap-1 overflow-x-auto pb-1 scrollbar-thin",
+        )}
+      >
         {stages.map((stage, index) => {
           const Icon = STAGE_ICONS[stage.id];
           const StateIcon = STATE_ICONS[stage.state];
           const summary = stageSummary(stage);
           return (
-            <li key={stage.id} className="flex min-w-[86px] flex-1 items-center gap-1">
+            <li
+              key={stage.id}
+              className={cn(
+                compact
+                  ? "flex items-center gap-2"
+                  : "flex min-w-[86px] flex-1 items-center gap-1",
+              )}
+            >
               <button
                 type="button"
                 data-testid={`pipeline-stage-${stage.id}`}
@@ -220,18 +245,22 @@ export function PipelineStepper({ events, analysis, now }: PipelineStepperProps)
                 title={summary}
                 onClick={() => setSelected(selected === stage.id ? null : stage.id)}
                 className={cn(
-                  "group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[6px] px-1 py-1.5 transition-colors focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
+                  "group rounded-[6px] transition-colors focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
+                  compact
+                    ? "flex w-full items-center gap-2 px-1 py-1 text-left"
+                    : "flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-1.5",
                   selected === stage.id ? "bg-surface-2" : "hover:bg-surface-2",
                 )}
               >
                 <span
                   className={cn(
-                    "relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border",
+                    "relative flex shrink-0 items-center justify-center rounded-full border",
+                    compact ? "h-6 w-6" : "h-7 w-7",
                     STATE_STYLES[stage.state],
                   )}
                   aria-hidden
                 >
-                  <Icon size={14} strokeWidth={1.5} />
+                  <Icon size={compact ? 12 : 14} strokeWidth={1.5} />
                   <span
                     className={cn(
                       "absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-bg",
@@ -241,14 +270,36 @@ export function PipelineStepper({ events, analysis, now }: PipelineStepperProps)
                     <StateIcon size={9} strokeWidth={2.5} />
                   </span>
                 </span>
-                <span className="w-full truncate text-center text-[11px] font-medium leading-4 text-text">
-                  {t(`pipeline.stages.${stage.id}`)}
+                <span className={compact ? "min-w-0 flex-1" : "contents"}>
+                  <span
+                    className={cn(
+                      "block truncate text-[11px] font-medium leading-4 text-text",
+                      !compact && "w-full text-center",
+                    )}
+                  >
+                    {t(`pipeline.stages.${stage.id}`)}
+                  </span>
+                  <span
+                    className={cn(
+                      "block truncate text-[11px] leading-4 text-text-muted",
+                      !compact && "w-full text-center",
+                    )}
+                  >
+                    {summary}
+                  </span>
                 </span>
-                <span className="w-full truncate text-center text-[11px] leading-4 text-text-muted">
-                  {summary}
-                </span>
+                {compact ? (
+                  <span
+                    className={cn(
+                      "inline-flex h-5 shrink-0 items-center rounded-[999px] border px-2 text-caption",
+                      STATE_STYLES[stage.state],
+                    )}
+                  >
+                    {t(`pipeline.states.${stage.state}`)}
+                  </span>
+                ) : null}
               </button>
-              {index < stages.length - 1 ? (
+              {!compact && index < stages.length - 1 ? (
                 <ArrowRight
                   size={11}
                   strokeWidth={1.5}

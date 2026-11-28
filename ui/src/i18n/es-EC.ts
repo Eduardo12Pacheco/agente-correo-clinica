@@ -330,6 +330,7 @@ export const es = {
   bandeja: {
     title: "Bandeja",
     count: "{count} conversaciones",
+    countOne: "1 conversación",
     searchPlaceholder: "Buscar por remitente, asunto o texto",
     folder: "Carpeta",
     folders: {
@@ -457,6 +458,7 @@ export const es = {
   borradores: {
     title: "Borradores",
     count: "{count} borradores",
+    countOne: "1 borrador",
     searchPlaceholder: "Buscar por remitente, asunto o solicitud",
     filters: {
       pending: "Pendientes",
@@ -565,6 +567,7 @@ export const es = {
   pacientes: {
     title: "Pacientes",
     count: "{count} pacientes",
+    countOne: "1 paciente",
     searchPlaceholder: "Buscar por nombre, cédula o correo",
     columns: {
       id: "ID",
@@ -627,6 +630,7 @@ export const es = {
     scenarios: "Escenarios",
     compose: "Redactar como paciente",
     mailboxOf: "Buzón de:",
+    clinicSender: "Recepción — Clínica Dental Ceibo",
     externalSender: "Remitente externo…",
     externalAddress: "Correo del remitente",
     inbox: "Recibidos",
@@ -705,6 +709,7 @@ export const es = {
     title: "Auditoría",
     chainTitle: "Cadena de auditoría",
     chainIntact: "Cadena íntegra · {events} eventos",
+    chainIntactOne: "Cadena íntegra · 1 evento",
     chainBroken: "Cadena alterada en el evento #{seq}",
     chainChecking: "Verificando la cadena…",
     verifyNow: "Verificar ahora",
@@ -735,10 +740,12 @@ export const es = {
     loadError: "No se pudo cargar la auditoría.",
     filtersActive: "{count} eventos filtrados",
     count: "{count} eventos",
+    countOne: "1 evento",
   },
   trazas: {
     title: "Trazas",
     count: "{count} ejecuciones",
+    countOne: "1 ejecución",
     emptyTitle: "Sin trazas todavía",
     emptyText: "Procese un correo para ver los nodos y sus duraciones.",
     selectTitle: "Seleccione una ejecución",
@@ -820,6 +827,8 @@ export const es = {
     historyPassRate: "Tasa de éxito",
     historyLeaks: "Fugas",
     historyEmpty: "Sin historial de ejecuciones",
+    historySingle:
+      "1 ejecución registrada. La tendencia aparecerá cuando haya más corridas.",
     noScenarios: "El reporte no contiene escenarios",
     loadError: "No se pudo cargar la evaluación.",
     notAvailable: "—",
@@ -972,6 +981,9 @@ export const es = {
   },
   events: {
     title: "Evento del sistema",
+    authLogin: "Inicio de sesión",
+    authLogout: "Cierre de sesión",
+    authFailed: "Intento de acceso fallido",
     mailReceived: "Correo recibido",
     mailParsed: "Correo analizado",
     mailThreaded: "Conversación identificada",

@@ -12,7 +12,7 @@ import { formatRelativeDay } from "@/features/bandeja/format";
 
 export type SimulatorFolder = "INBOX" | "Enviados";
 
-const KIND_KEYS = {
+export const KIND_KEYS = {
   auto: "kindAuto",
   ack: "kindAck",
   reply: "kindReply",
@@ -97,6 +97,11 @@ export function MailList({
           <div aria-label={t("simulador.title")}>
             {items.map((message) => {
               const kindKey = KIND_KEYS[message.kind as keyof typeof KIND_KEYS];
+              const sender =
+                message.from_name ??
+                (message.direction === "out"
+                  ? t("simulador.clinicSender")
+                  : message.from_addr);
               return (
                 <button
                   key={message.id}
@@ -111,9 +116,12 @@ export function MailList({
                   )}
                 >
                   <span className="flex w-full items-center gap-2">
-                    <Avatar name={message.from_addr} unknown size={24} />
-                    <span className="min-w-0 flex-1 truncate text-caption text-text-muted">
-                      {message.from_addr}
+                    <Avatar name={sender} size={24} />
+                    <span
+                      className="min-w-0 flex-1 truncate text-caption text-text-muted"
+                      title={message.from_addr}
+                    >
+                      {sender}
                     </span>
                     <span className="shrink-0 text-caption text-text-muted">
                       {formatRelativeDay(message.date, now)}

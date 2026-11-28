@@ -9,8 +9,11 @@ import type { BadgeVariant } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { useSseEvents } from "@/hooks/useSseEvents";
+import { useNow } from "@/hooks/useNow";
 import { useT } from "@/i18n/useT";
 import { cn } from "@/components/cn";
+import { PipelineStepper } from "@/features/bandeja/PipelineStepper";
+import { useThread } from "@/features/bandeja/hooks";
 
 const NODES = [
   "ingest",
@@ -62,6 +65,7 @@ const OUTCOME_LABEL = {
 export interface PipelinePanelProps {
   runId: string | null;
   messageId: string | null;
+  threadId?: string | null;
   onOpenInbox: () => void;
   onOpenDraft: (draftId: string) => void;
 }
@@ -85,11 +89,17 @@ const EMPTY_PANEL: PanelState = {
 export function PipelinePanel({
   runId,
   messageId,
+  threadId = null,
   onOpenInbox,
   onOpenDraft,
 }: PipelinePanelProps) {
   const t = useT();
+  const now = useNow();
   const queryClient = useQueryClient();
+  const thread = useThread(threadId ?? undefined);
+  const threadEvents = thread.data?.events ?? [];
+  const threadAnalysis = thread.data?.analysis ?? null;
+  const persisted = threadEvents.length > 0;
   const [panels, setPanels] = useState<Record<string, PanelState>>({});
   const [policyOutcomes, setPolicyOutcomes] = useState<Record<string, string>>({});
 
@@ -116,6 +126,9 @@ export function PipelinePanel({
         event.type === "pipeline.step" &&
         event.data.node === "queue_draft" &&
         event.data.status === "ok";
+      if (threadId) {
+        void queryClient.invalidateQueries({ queryKey: ["thread", threadId] });
+      }
       if (eventRun === runId && (queuedDraft || event.type === "pipeline.finished")) {
         // ``policy.decided`` can arrive before ``queue_draft`` commits the row,
         // so the initial lookup may legitimately be empty. The node event is
@@ -158,17 +171,20 @@ export function PipelinePanel({
         };
       });
     },
-    [queryClient, runId],
+    [queryClient, runId, threadId],
   );
   useSseEvents(handler);
 
   const panel = runId ? (panels[runId] ?? EMPTY_PANEL) : EMPTY_PANEL;
   const statuses = panel.statuses;
   const finished = panel.finished;
+  const policy = (threadAnalysis?.policy ?? {}) as Record<string, unknown>;
+  const persistedOutcome =
+    typeof policy.outcome === "string" ? policy.outcome : null;
   const reportedOutcome =
     panel.outcome ?? (messageId ? (policyOutcomes[messageId] ?? null) : null);
   const outcome =
-    reportedOutcome ?? (statuses.queue_draft === "ok" ? "queue" : null);
+    reportedOutcome ?? (statuses.queue_draft === "ok" ? "queue" : null) ?? persistedOutcome;
   const nodes = useMemo(() => [...NODES, ...panel.extraNodes], [panel.extraNodes]);
 
   const needsDraft = outcome === "queue" || outcome === "handoff";
@@ -177,16 +193,51 @@ export function PipelinePanel({
     queryFn: () => fetchJson<DraftList>("/drafts?status=pending&limit=200"),
     enabled: needsDraft && Boolean(messageId),
   });
-  const draft = drafts.data?.items.find((item) => item.message_id === messageId);
+  const draft = drafts.data?.items.find(
+    (item) => item.thread_id === threadId || item.message_id === messageId,
+  );
 
   const outcomeKey =
     outcome && outcome in OUTCOME_LABEL
       ? OUTCOME_LABEL[outcome as keyof typeof OUTCOME_LABEL]
       : "pipelineOutcomeOther";
 
+  const outcomeBlock = outcome ? (
+    <div className="mt-auto flex flex-col gap-3 border-t border-border pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-caption text-text-muted">
+          {t("simulador.pipelineOutcome")}
+        </span>
+        <Badge variant={outcome === "auto_send" ? "success" : "warning"}>
+          {t(`simulador.${outcomeKey}`)}
+        </Badge>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={onOpenInbox}>
+          {t("simulador.pipelineOpenInbox")}
+        </Button>
+        {draft ? (
+          <Button variant="primary" size="sm" onClick={() => onOpenDraft(draft.id)}>
+            {t("simulador.pipelineOpenDraft")}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  ) : null;
+
   return (
     <Card title={t("simulador.pipelineTitle")} className="h-full">
-      {!runId ? (
+      {persisted ? (
+        <div className="flex h-full min-h-0 flex-col gap-4">
+          <PipelineStepper
+            compact
+            events={threadEvents}
+            analysis={threadAnalysis}
+            now={now}
+          />
+          {outcomeBlock}
+        </div>
+      ) : !runId ? (
         <p className="text-small text-text-muted">{t("simulador.pipelineEmpty")}</p>
       ) : (
         <div className="flex h-full min-h-0 flex-col gap-4">
@@ -217,32 +268,7 @@ export function PipelinePanel({
               );
             })}
           </ol>
-          {outcome ? (
-            <div className="mt-auto flex flex-col gap-3 border-t border-border pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-caption text-text-muted">
-                  {t("simulador.pipelineOutcome")}
-                </span>
-                <Badge variant={outcome === "auto_send" ? "success" : "warning"}>
-                  {t(`simulador.${outcomeKey}`)}
-                </Badge>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" size="sm" onClick={onOpenInbox}>
-                  {t("simulador.pipelineOpenInbox")}
-                </Button>
-                {draft ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onOpenDraft(draft.id)}
-                  >
-                    {t("simulador.pipelineOpenDraft")}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
+          {outcomeBlock}
         </div>
       )}
     </Card>

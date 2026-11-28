@@ -36,6 +36,7 @@ export function makeSimMessage(overrides: Partial<SimulatorMessage> = {}): Simul
     folder: "INBOX",
     uid: 1,
     from_addr: "citas@ceibo-dental.example",
+    from_name: "Recepción — Clínica Dental Ceibo",
     to: ["andrea.vera@paciente.example"],
     subject: "Re: Consulta de precio de limpieza [CEI-2026-000001]",
     date: "2026-12-01T09:06:00-05:00",

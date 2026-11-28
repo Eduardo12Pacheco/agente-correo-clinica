@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { useT } from "@/i18n/useT";
 import { AttachmentChips } from "@/features/bandeja/AttachmentChips";
+import { KIND_KEYS } from "@/features/simulador/MailList";
 import { formatDateTime } from "@/features/bandeja/format";
 
 export interface ReadingPaneProps {
@@ -24,6 +25,7 @@ export function ReadingPane({ message, onReply }: ReadingPaneProps) {
       />
     );
   }
+  const kindKey = KIND_KEYS[message.kind as keyof typeof KIND_KEYS];
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
@@ -42,7 +44,11 @@ export function ReadingPane({ message, onReply }: ReadingPaneProps) {
       <div className="min-h-0 flex-1 overflow-auto p-4 scrollbar-thin">
         <article className="flex flex-col gap-3 rounded-[10px] border border-border bg-surface p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="neutral">{t("simulador.kind")}</Badge>
+            {kindKey ? (
+              <Badge variant="info">{t(`simulador.${kindKey}`)}</Badge>
+            ) : (
+              <Badge variant="neutral">{t("simulador.kindReply")}</Badge>
+            )}
             <time className="text-caption text-text-muted" dateTime={message.date}>
               {formatDateTime(message.date)}
             </time>

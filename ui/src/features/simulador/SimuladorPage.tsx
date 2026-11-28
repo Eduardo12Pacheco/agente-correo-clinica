@@ -43,6 +43,7 @@ export function SimuladorPage() {
     onSent: (accepted, copy) => {
       setRunId(accepted.run_id);
       setLastMessageId(accepted.message_id);
+      setSelectedId(accepted.message_id);
       setComposeOpen(false);
       setScenariosOpen(false);
       setReplyTo(null);
@@ -145,7 +146,8 @@ export function SimuladorPage() {
         <aside className="min-h-0 overflow-auto border-l border-border p-4 scrollbar-thin">
           <PipelinePanel
             runId={runId}
-            messageId={lastMessageId}
+            messageId={selected?.id ?? lastMessageId}
+            threadId={selected?.thread_id ?? null}
             onOpenInbox={() => navigate("/bandeja")}
             onOpenDraft={(draftId) => navigate(`/borradores/${draftId}`)}
           />
