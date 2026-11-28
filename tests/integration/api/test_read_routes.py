@@ -448,3 +448,16 @@ def test_trace_list_can_be_filtered_by_run(logged) -> None:
     items = response.json()["items"]
     assert len(items) == 1
     assert items[0]["id"] == detail["trace_id"]
+
+
+def test_thread_message_exposes_its_injection_audit_event(logged) -> None:
+    """The neutralised-injection chip links to the message's own audit row (T33)."""
+    sent = _send_fixture(logged, "I01")
+    draft = _wait_draft(logged, sent["message_id"])
+    audit = _wait_audit_event(logged, "guardrail.injection")
+    seqs = {item["seq"] for item in audit}
+
+    detail = logged.client.get(f"/api/v1/threads/{draft['thread_id']}")
+    assert detail.status_code == 200, detail.text
+    inbound = next(item for item in detail.json()["messages"] if item["id"] == sent["message_id"])
+    assert inbound["injection_audit_seq"] in seqs

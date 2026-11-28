@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from email import policy
 from email.message import EmailMessage
 from email.utils import format_datetime, make_msgid
@@ -37,11 +37,14 @@ from clinic_email_agent.adapters.api.schemas import (
 )
 from clinic_email_agent.adapters.container import Container
 from clinic_email_agent.application.ports.repositories import MessageRecord
+from clinic_email_agent.corpus.builder import EmailSpec
 from clinic_email_agent.corpus.specs_core import all_specs
 
 router = APIRouter(tags=["simulator"], dependencies=[Depends(csrf_guard)])
 
 CLINIC_ADDRESS = "citas@ceibo-dental.example"
+_DEMO_REPLAY_WINDOW_MINUTES = 20
+_MAX_FIXTURE_OFFSET = max((spec.date_offset_min for spec in all_specs()), default=1) or 1
 _PNG_1X1 = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 )
@@ -87,8 +90,30 @@ def _pdf_sample() -> bytes:
         return b"%PDF-1.4\n% synthetic demo\n"
 
 
-def _deliver_and_run(app: FastAPI, container: Container, raw: bytes) -> SimulatorAccepted:
-    ref = container.mailbox.deliver(raw, folder="INBOX", received_at=container.clock.now())
+def _demo_received_at(container: Container, spec: EmailSpec, now: datetime) -> datetime:
+    """Replay the corpus timeline inside the last minutes of the fixed demo clock (T33).
+
+    The corpus dates start at the demo instant and add three minutes per fixture;
+    replaying them verbatim would place messages in the future.  Compress that
+    sequence into a deterministic window before ``now`` so a demo inbox shows a
+    realistic, ordered spread of received times and the demo clock stays fixed.
+    """
+    if not container.settings.demo_clock:
+        return now
+    window_s = _DEMO_REPLAY_WINDOW_MINUTES * 60
+    elapsed_s = (spec.date_offset_min * window_s) // _MAX_FIXTURE_OFFSET
+    return now - timedelta(seconds=elapsed_s)
+
+
+def _deliver_and_run(
+    app: FastAPI,
+    container: Container,
+    raw: bytes,
+    *,
+    received_at: datetime | None = None,
+) -> SimulatorAccepted:
+    stamp = received_at or container.clock.now()
+    ref = container.mailbox.deliver(raw, folder="INBOX", received_at=stamp)
     record = container.messages.by_uid(ref.account_id, ref.uid, folder=ref.folder)
     if record is None:  # pragma: no cover - deliver always stores the row
         raise problem(
@@ -98,7 +123,7 @@ def _deliver_and_run(app: FastAPI, container: Container, raw: bytes) -> Simulato
             detail="The message could not be stored in the simulator mailbox.",
         )
     run_id = str(uuid.uuid4())
-    submit_pipeline(app, raw, account_id=ref.account_id, run_id=run_id)
+    submit_pipeline(app, raw, account_id=ref.account_id, run_id=run_id, received_at=stamp)
     return SimulatorAccepted(message_id=record.id, run_id=run_id)
 
 
@@ -241,7 +266,9 @@ def send_scenario(
 ) -> SimulatorAccepted:
     """Send one corpus email through the simulator mailbox."""
     raw = _fixture_bytes(scenario_id)
-    return _deliver_and_run(request.app, container, raw)
+    spec = next(item for item in all_specs() if item.id == scenario_id)
+    received_at = _demo_received_at(container, spec, container.clock.now())
+    return _deliver_and_run(request.app, container, raw, received_at=received_at)
 
 
 __all__ = ["router"]

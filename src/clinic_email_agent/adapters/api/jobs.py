@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from datetime import datetime
 from typing import Any
 
 from fastapi import FastAPI
@@ -21,12 +22,13 @@ def run_pipeline(
     account_id: str,
     run_id: str | None = None,
     settings_override: dict[str, Any] | None = None,
+    received_at: datetime | None = None,
 ) -> RunResult:
     """Run the graph once for a raw message (safe inside a worker thread)."""
     return container.runner.run(
         raw,
         account_id=account_id,
-        received_at=container.clock.now(),
+        received_at=received_at or container.clock.now(),
         run_id=run_id,
         settings_override=settings_override,
     )
@@ -39,6 +41,7 @@ def submit_pipeline(
     account_id: str,
     run_id: str | None = None,
     settings_override: dict[str, Any] | None = None,
+    received_at: datetime | None = None,
 ) -> str:
     """Submit one pipeline run to the app's single-worker executor."""
     identifier = run_id or str(uuid.uuid4())
@@ -50,6 +53,7 @@ def submit_pipeline(
         account_id,
         identifier,
         settings_override,
+        received_at,
     )
     return identifier
 
@@ -60,6 +64,7 @@ def _guarded_run(
     account_id: str,
     run_id: str,
     settings_override: dict[str, Any] | None,
+    received_at: datetime | None = None,
 ) -> None:
     try:
         run_pipeline(
@@ -68,6 +73,7 @@ def _guarded_run(
             account_id=account_id,
             run_id=run_id,
             settings_override=settings_override,
+            received_at=received_at,
         )
     except Exception:
         logger.exception("background pipeline run failed", extra={"run_id": run_id})

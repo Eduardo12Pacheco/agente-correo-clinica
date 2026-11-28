@@ -92,7 +92,9 @@ flowchart TD
 ```
 
 1. **Ingesta**: `ingest` deduplica por `Message-ID` y por hash del `.eml`; el archivo se guarda
-   direccionado por contenido en `${CLINIC_HOME}/mail/raw/<aa>/<sha256>.eml`.
+   direccionado por contenido en `${CLINIC_HOME}/mail/raw/<aa>/<sha256>.eml`. La hora de
+   recepción la aporta el buzón (`INTERNALDATE` de IMAP o la entrega del simulador) y rige el
+   hilo, el ticket y su SLA; no se sustituye por el reloj del proceso.
 2. **Parseo**: `StdlibEmailParser` limita tamaño, profundidad y número de partes, convierte HTML
    a texto visible, separa texto oculto, citas, firmas y adjuntos PDF.
 3. **Hilo y ticket**: `thread_message` resuelve `In-Reply-To`/`References`, etiqueta `[CEI-…]`

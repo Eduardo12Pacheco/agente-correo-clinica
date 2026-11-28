@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from email import policy
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
@@ -58,6 +59,18 @@ def _announce_received(  # noqa: PLR0913, PLR0917 - explicit audit context
     )
 
 
+def _received_at(state: MailState, deps: GraphDeps) -> datetime:
+    """Mailbox delivery time of the message being processed (falls back to now)."""
+    raw = state.get("received_at")
+    if raw:
+        try:
+            value = datetime.fromisoformat(str(raw))
+        except ValueError:
+            value = deps.clock.now()
+        return value if value.tzinfo is not None else value.replace(tzinfo=CLINIC_TZ)
+    return deps.clock.now()
+
+
 def make(deps: GraphDeps) -> NodeFn:
     """Build the ingest node."""
 
@@ -67,6 +80,7 @@ def make(deps: GraphDeps) -> NodeFn:
         released = bool((state.get("settings") or {}).get("released_from_quarantine"))
         if not released and deps.messages.is_processed(account, f"raw:{digest}"):
             return {"duplicate": True, "outcome": {"status": "duplicate"}}
+        received_at = _received_at(state, deps)
         raw = deps.raw_store.get(digest)
         message_id, sender, subject, to, parsed_date = _headers(raw)
         if message_id:
@@ -75,7 +89,7 @@ def make(deps: GraphDeps) -> NodeFn:
                 return {
                     "message_id": existing.id,
                     "duplicate": False,
-                    "received_at": deps.clock.now().isoformat(),
+                    "received_at": received_at.isoformat(),
                 }
             if existing is not None and existing.status != "failed":
                 already_processed = deps.messages.is_processed(account, f"raw:{digest}")
@@ -83,7 +97,6 @@ def make(deps: GraphDeps) -> NodeFn:
                     return {"duplicate": True, "outcome": {"status": "duplicate"}}
                 # A mailbox delivery already stored the row: reuse it so the
                 # simulator and the ingestion service share one message record.
-                received_at = deps.clock.now()
                 _announce_received(deps, state, existing, account, digest, received_at)
                 return {
                     "message_id": existing.id,
@@ -94,9 +107,8 @@ def make(deps: GraphDeps) -> NodeFn:
                 return {
                     "message_id": existing.id,
                     "duplicate": False,
-                    "received_at": deps.clock.now().isoformat(),
+                    "received_at": received_at.isoformat(),
                 }
-        received_at = deps.clock.now()
         date = parsed_date or received_at
         if date.tzinfo is None or date.utcoffset() is None:
             date = date.replace(tzinfo=CLINIC_TZ)

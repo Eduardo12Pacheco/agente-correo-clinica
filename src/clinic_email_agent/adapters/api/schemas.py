@@ -144,6 +144,7 @@ class ThreadMessageOut(ApiModel):
     attachments: list[AttachmentOut] = Field(default_factory=list)
     banners: list[BannerOut] = Field(default_factory=list)
     hidden_spans: list[HiddenSpanOut] = Field(default_factory=list)
+    injection_audit_seq: int | None = None
     status: str
     category: str | None = None
 

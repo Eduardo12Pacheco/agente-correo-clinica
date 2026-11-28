@@ -109,7 +109,18 @@ def get_thread(
             detail=thread_id,
         )
     records = container.messages.list_for_thread(thread_id)
-    messages = [message_out(container, record) for record in records]
+    injection_seqs: dict[str, int] = {}
+    for row in container.audit.tail(limit=10_000):
+        if row.event == "guardrail.injection" and row.subject_type == "message":
+            injection_seqs.setdefault(row.subject_id, row.seq)
+    messages = [
+        message_out(
+            container,
+            record,
+            injection_audit_seq=injection_seqs.get(record.id),
+        )
+        for record in records
+    ]
     # The newest analysis belongs to the newest *analysed* inbound message; the
     # last message of a thread is often the clinic's own acknowledgement.
     analysis = None

@@ -201,7 +201,11 @@ def run_for_message(container: Container, message_id: str) -> str | None:
 
 
 def message_out(
-    container: Container, record: MessageRecord, *, folder: str | None = None
+    container: Container,
+    record: MessageRecord,
+    *,
+    folder: str | None = None,
+    injection_audit_seq: int | None = None,
 ) -> ThreadMessageOut:
     """Build one message model from the stored raw bytes and analysis."""
     parsed = parse_message(container, record)
@@ -225,14 +229,26 @@ def message_out(
         attachments=attachment_out(parsed),
         banners=banners(parsed, flags, message_folder),
         hidden_spans=hidden_spans_out(parsed),
+        injection_audit_seq=injection_audit_seq,
         status=record.status,
         category=record.category,
     )
 
 
+_INBOX_FOLDERS = frozenset({"INBOX", "Procesados"})
+
+
 def thread_summary(container: Container, thread: ThreadRecord) -> ThreadSummary:
-    """Build the Bandeja row for one thread."""
-    record = latest_message(container, thread.id)
+    """Build the Bandeja row for one thread.
+
+    The row describes the correspondent, not the clinic: an answered thread
+    ends with our own acknowledgement, so the sender, subject, preview and the
+    analysis come from the newest inbound message while the activity timestamp
+    stays on the thread.
+    """
+    records = container.messages.list_for_thread(thread.id)
+    inbound = next((item for item in reversed(records) if item.direction == "in"), None)
+    record = inbound or (records[-1] if records else None)
     parsed = parse_message(container, record) if record is not None else None
     analysis = analysis_for(container, record.id) if record is not None else None
     flags = list(analysis.risk_flags) if analysis is not None else []
@@ -246,7 +262,11 @@ def thread_summary(container: Container, thread: ThreadRecord) -> ThreadSummary:
         preview=preview,
         last_message_at=thread.last_message_at,
         status=thread.status.value,
-        folder=record.folder if record is not None else "INBOX",
+        folder=(
+            "INBOX"
+            if record is not None and record.folder in _INBOX_FOLDERS
+            else (record.folder if record is not None else "INBOX")
+        ),
         ticket=ticket.number if ticket is not None else None,
         sla_due_at=ticket.sla_due_at if ticket is not None else None,
         sla_state=ticket.sla_state.value if ticket is not None else None,

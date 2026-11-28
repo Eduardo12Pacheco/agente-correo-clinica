@@ -218,3 +218,69 @@ def test_audit_verify_chain_and_privacy_erase(logged) -> None:
     sla = logged.client.get("/api/v1/sla/summary")
     assert sla.status_code == 200
     assert {"on_time", "at_risk", "breached"} <= set(sla.json())
+
+
+def _send_scenario(api, name: str) -> dict[str, Any]:
+    response = api.client.post(
+        f"/api/v1/channels/simulator/scenarios/{name}/send",
+        headers=api.csrf(),
+        json={},
+    )
+    assert response.status_code == 202, response.text
+    return response.json()
+
+
+def test_replayed_scenarios_show_a_varied_deterministic_timeline(logged) -> None:
+    """CP-6: replayed fixtures carry distinct past timestamps from distinct patients (T33)."""
+    from datetime import datetime
+
+    for name in ("A01", "A05", "A06", "B01", "C04"):
+        _send_scenario(logged, name)
+
+    def probe() -> list[dict[str, Any]] | None:
+        response = logged.client.get("/api/v1/threads", params={"limit": 50})
+        assert response.status_code == 200, response.text
+        items = [item for item in response.json()["items"] if item["folder"] == "INBOX"]
+        return items if len(items) >= 5 else None
+
+    threads = logged.wait_for(probe)
+    stamps = {item["last_message_at"] for item in threads}
+    senders = {item["from_name"] for item in threads}
+    assert len(stamps) >= 4, stamps
+    assert len(senders) >= 4, senders
+    now = logged.container.clock.now()
+    assert all(datetime.fromisoformat(item["last_message_at"]) <= now for item in threads)
+
+
+def test_replayed_thread_keeps_the_corpus_message_order(logged) -> None:
+    """CP-6: the shifted timeline stays chronological inside a thread (T33)."""
+    from datetime import datetime
+
+    for name in ("J03", "J04", "J05"):
+        _send_scenario(logged, name)
+
+    def probe() -> dict[str, Any] | None:
+        response = logged.client.get("/api/v1/threads", params={"limit": 50})
+        assert response.status_code == 200, response.text
+        thread = next(
+            (
+                item
+                for item in response.json()["items"]
+                if "Cita para limpieza" in str(item["subject"])
+            ),
+            None,
+        )
+        if thread is None:
+            return None
+        detail = logged.client.get(f"/api/v1/threads/{thread['id']}")
+        assert detail.status_code == 200, detail.text
+        body = detail.json()
+        inbound = [item for item in body["messages"] if item["direction"] == "in"]
+        return body if len(inbound) >= 3 else None
+
+    detail = logged.wait_for(probe)
+    inbound = [item for item in detail["messages"] if item["direction"] == "in"]
+    dates = [datetime.fromisoformat(item["date"]) for item in inbound]
+    assert dates == sorted(dates), dates
+    assert len(set(dates)) == 3, dates
+    assert any(item["direction"] == "out" for item in detail["messages"])

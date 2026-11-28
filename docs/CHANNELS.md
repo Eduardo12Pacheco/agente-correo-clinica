@@ -13,6 +13,9 @@ real. La lógica del agente no cambia entre ellos; lo que cambia es el adaptador
   `Enviados` de la clínica; el visor `simulador` de la interfaz lee esos datos.
 - `clinic-mail watch --account sim` y `clinic-mail process --account sim`
   procesan los mensajes nuevos sin depender de Internet.
+- Al reproducir un escenario del corpus desde el simulador, su línea de tiempo
+  se comprime de forma determinista en los 20 minutos previos al reloj de demo
+  fijo: la bandeja muestra horas variadas y en orden sin mover ese reloj.
 
 ## GreenMail local
 
