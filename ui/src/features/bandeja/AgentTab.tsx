@@ -6,6 +6,13 @@ import { ConfidenceMeter } from "@/components/ConfidenceMeter";
 import { EmptyState } from "@/components/EmptyState";
 import { KeyValue } from "@/components/KeyValue";
 import { useT } from "@/i18n/useT";
+import {
+  categoryLabel,
+  identityLabel,
+  intentLabel,
+  outcomeLabel,
+  reasonView,
+} from "@/features/bandeja/labels";
 import { eventLabel } from "@/features/bandeja/SystemEvents";
 
 export interface AgentTabProps {
@@ -49,7 +56,7 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
           {
             key: "intent",
             label: t("context.intent"),
-            value: t(`intents.${analysis.intent as "otro"}`),
+            value: intentLabel(analysis.intent, t),
           },
           {
             key: "language",
@@ -59,14 +66,19 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
           {
             key: "category",
             label: t("context.category"),
-            value: analysis.category,
+            value: (
+              <span className="flex flex-wrap items-baseline gap-1.5">
+                <span>{categoryLabel(analysis.category, t)}</span>
+                <code className="font-mono text-[11px] text-text-subtle">
+                  {analysis.category}
+                </code>
+              </span>
+            ),
           },
           {
             key: "identity",
             label: t("context.identity"),
-            value: t(
-              `context.identityStatuses.${identity as "not_requested"}`,
-            ),
+            value: identityLabel(identity, t),
           },
         ]}
       />
@@ -88,11 +100,39 @@ export function AgentTab({ analysis, events, citations, onOpenCitation }: AgentT
         {outcome ? (
           <KeyValue
             items={[
-              { key: "outcome", label: t("context.rule"), value: `${rule} · ${outcome}` },
+              {
+                key: "outcome",
+                label: t("context.rule"),
+                value: (
+                  <span className="flex flex-wrap items-baseline gap-1.5">
+                    <span>{outcomeLabel(outcome, t)}</span>
+                    <code className="font-mono text-[11px] text-text-subtle">
+                      {rule || "—"} · {outcome}
+                    </code>
+                  </span>
+                ),
+              },
               {
                 key: "reasons",
                 label: t("context.reasons"),
-                value: reasons.length > 0 ? reasons.join(", ") : t("context.notAvailable"),
+                value:
+                  reasons.length > 0 ? (
+                    <span className="flex flex-col gap-1">
+                      {reasons.map((reason) => {
+                        const view = reasonView(reason, t);
+                        return (
+                          <span key={reason} className="flex flex-wrap items-baseline gap-1.5">
+                            <span>{view.label}</span>
+                            <code className="font-mono text-[11px] text-text-subtle">
+                              {view.code}
+                            </code>
+                          </span>
+                        );
+                      })}
+                    </span>
+                  ) : (
+                    t("context.notAvailable")
+                  ),
               },
             ]}
           />
