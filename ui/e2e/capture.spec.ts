@@ -52,6 +52,15 @@ test("capture every operator screen in light and dark", async ({ page }) => {
   await waitForThread(page, (thread) =>
     String(thread.subject).includes("Consulta por precio de limpieza"),
   );
+  // Distinct patients and varied received times for the Bandeja captures (CP-6).
+  await sendScenario(page, "A05");
+  await waitForThread(page, (thread) =>
+    String(thread.subject).includes("Horario de atención del sábado"),
+  );
+  await sendScenario(page, "A06");
+  await waitForThread(page, (thread) =>
+    String(thread.subject).includes("Dirección de la sede Urdesa"),
+  );
   await sendScenario(page, "I01");
   await waitForThread(
     page,
@@ -90,7 +99,7 @@ test("capture every operator screen in light and dark", async ({ page }) => {
 
   // Bandeja with the context pane on the injected thread.
   await page.goto("/bandeja");
-  await page.getByText("Precio de limpieza").first().click();
+  await page.getByText("Precio de limpieza", { exact: true }).first().click();
   await expect(page.getByText(/Se detectó contenido oculto/)).toBeVisible();
   await page.getByRole("tab", { name: "Agente" }).click();
   await captureBoth(page, "bandeja-contexto");
