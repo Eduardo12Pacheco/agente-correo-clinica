@@ -19,7 +19,9 @@ import { useToast } from "@/components/Toast";
 import { useHotkeys } from "@/hooks/useHotkeys";
 import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
+import { DecisionChips } from "@/features/bandeja/DecisionChips";
 import { usePatient } from "@/features/bandeja/hooks";
+import { intentLabel, reasonView } from "@/features/bandeja/labels";
 import { AgentDraftCard } from "@/features/borradores/AgentDraftCard";
 import { ApproveDialog } from "@/features/borradores/ApproveDialog";
 import { DiffPanel } from "@/features/borradores/DiffPanel";
@@ -88,7 +90,8 @@ function AgentTab({ draft }: { draft: DraftDetail }) {
   }
   const policy = draft.analysis.policy ?? {};
   const rule = typeof policy.rule_id === "string" ? policy.rule_id : "—";
-  const reasons = Array.isArray(policy.reasons) ? policy.reasons.join(", ") : "—";
+  const outcome = typeof policy.outcome === "string" ? policy.outcome : "";
+  const reasons = Array.isArray(policy.reasons) ? policy.reasons.map(String) : [];
   return (
     <div className="flex flex-col gap-3">
       <KeyValue
@@ -96,7 +99,7 @@ function AgentTab({ draft }: { draft: DraftDetail }) {
           {
             key: "intent",
             label: t("borradores.intent"),
-            value: draft.analysis.intent,
+            value: intentLabel(draft.analysis.intent, t),
           },
           {
             key: "confidence",
@@ -108,10 +111,43 @@ function AgentTab({ draft }: { draft: DraftDetail }) {
             label: t("borradores.flags"),
             value: draft.flag_labels.length > 0 ? draft.flag_labels.join(", ") : "—",
           },
-          { key: "rule", label: t("borradores.rule"), value: rule },
-          { key: "reasons", label: t("borradores.reasons"), value: reasons },
+          {
+            key: "rule",
+            label: t("borradores.rule"),
+            value: (
+              <span className="flex flex-wrap items-baseline gap-1.5">
+                <span>{rule}</span>
+                {outcome ? (
+                  <code className="font-mono text-[11px] text-text-subtle">{outcome}</code>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "reasons",
+            label: t("borradores.reasons"),
+            value:
+              reasons.length > 0 ? (
+                <span className="flex flex-col gap-1">
+                  {reasons.map((reason) => {
+                    const view = reasonView(reason, t);
+                    return (
+                      <span key={reason} className="flex flex-wrap items-baseline gap-1.5">
+                        <span>{view.label}</span>
+                        <code className="font-mono text-[11px] text-text-subtle">
+                          {view.code}
+                        </code>
+                      </span>
+                    );
+                  })}
+                </span>
+              ) : (
+                "—"
+              ),
+          },
         ]}
       />
+      <DecisionChips events={[]} analysis={draft.analysis} runId={draft.run_id} />
     </div>
   );
 }

@@ -365,7 +365,7 @@ describe("Bandeja thread pane", () => {
     expect(screen.getByText(/Imagen adjunta omitida/)).toBeInTheDocument();
   });
 
-  it("renders expandable system events between messages", async () => {
+  it("keeps every system event reachable in the full log", async () => {
     standardHandler(
       makeDetail({
         events: [
@@ -379,6 +379,7 @@ describe("Bandeja thread pane", () => {
     );
     renderBandeja("/bandeja/t-1");
 
+    await userEvent.click(await screen.findByRole("button", { name: /Ver registro completo/ }));
     const summary = await screen.findByText(/Herramienta usada/);
     expect(summary).toBeInTheDocument();
     await userEvent.click(summary);
@@ -521,6 +522,35 @@ describe("Bandeja context pane", () => {
     expect(
       await screen.findByText("Limpieza dental (profilaxis) — 45 minutos — $40.00"),
     ).toBeInTheDocument();
+  });
+
+  it("translates agent decisions but keeps the machine codes as secondary text", async () => {
+    useWideLayout();
+    contextHandler(
+      makeDetail({
+        analysis: makeAnalysis({
+          category: "request",
+          risk_flags: ["injection_hidden"],
+          policy: {
+            outcome: "queue",
+            rule_id: "R08",
+            reasons: ["flag=injection_hidden", "proposed_actions=1"],
+          },
+        }),
+      }),
+    );
+    renderBandeja("/bandeja/t-1");
+
+    await userEvent.click(await screen.findByRole("tab", { name: "Agente" }));
+    const panel = await screen.findByText("Decisión de política");
+    expect(panel).toBeInTheDocument();
+    expect(screen.getByText("Solicitud")).toBeInTheDocument();
+    expect(screen.getByText("En cola")).toBeInTheDocument();
+    expect(screen.getAllByText("Inyección oculta").length).toBeGreaterThan(0);
+    expect(screen.getByText("Acciones propuestas: 1")).toBeInTheDocument();
+    expect(screen.getByText("R08 · queue")).toBeInTheDocument();
+    expect(screen.getByText("flag=injection_hidden")).toBeInTheDocument();
+    expect(screen.getByText("proposed_actions=1")).toBeInTheDocument();
   });
 
   it("shows the ticket details and SLA state", async () => {

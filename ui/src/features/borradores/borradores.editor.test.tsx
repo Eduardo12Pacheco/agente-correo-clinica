@@ -296,6 +296,12 @@ describe("Draft editor", () => {
     expect(screen.getByText(/Buenos días, quisiera saber/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Agente" }));
     expect(await screen.findByText("R14")).toBeInTheDocument();
+    const chips = await screen.findByTestId("decision-chips");
+    expect(within(chips).getByText(/Política R14/)).toBeInTheDocument();
+    expect(within(chips).getAllByRole("link")[0]).toHaveAttribute(
+      "href",
+      expect.stringContaining("/trazas?run=run-1#trace-span-"),
+    );
     await userEvent.click(screen.getByRole("tab", { name: "Paciente" }));
     expect(await screen.findByText("Andrea Vera")).toBeInTheDocument();
   });

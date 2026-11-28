@@ -15,7 +15,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useT } from "@/i18n/useT";
 import { DraftFooter } from "@/features/bandeja/DraftFooter";
 import { MessageCard } from "@/features/bandeja/MessageCard";
-import { SystemEvents } from "@/features/bandeja/SystemEvents";
+import { PipelineStepper } from "@/features/bandeja/PipelineStepper";
 import { stripTicketTag } from "@/features/bandeja/format";
 import { useMessageSource, usePendingDraft, useThreadActions } from "@/features/bandeja/hooks";
 
@@ -155,20 +155,28 @@ export function ThreadView({
         actions={actionList}
         maxVisible={compactHeader ? 1 : 2}
       />
-      <div className="min-h-0 flex-1 overflow-auto px-4 py-4 scrollbar-thin">
-        <div className="flex flex-col gap-6">
-          {detail.messages.map((message, index) => (
-            <div key={message.id} className="flex flex-col gap-3">
-              <MessageCard message={message} />
-              <SystemEvents
-                events={eventsFor(
-                  detail.events,
-                  message.date,
-                  detail.messages[index + 1]?.date,
-                )}
+      <div className="min-h-0 flex-1 overflow-auto scrollbar-thin">
+        <PipelineStepper events={detail.events} analysis={detail.analysis} now={now} />
+        <div className="flex flex-col gap-6 px-4 py-4">
+          {detail.messages.map((message, index) => {
+            const window = eventsFor(
+              detail.events,
+              message.date,
+              detail.messages[index + 1]?.date,
+            );
+            const injectionAuditSeq =
+              window.find((event) => event.event === "guardrail.injection")?.seq ?? null;
+            return (
+              <MessageCard
+                key={message.id}
+                message={message}
+                decisionEvents={detail.events}
+                decisionAnalysis={detail.analysis}
+                decisionRunId={detail.run_id}
+                injectionAuditSeq={injectionAuditSeq}
               />
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       {pending.summary ? <DraftFooter draft={pending.summary} now={now} /> : null}

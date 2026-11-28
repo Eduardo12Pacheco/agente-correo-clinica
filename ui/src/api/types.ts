@@ -89,6 +89,13 @@ export interface Banner {
   text: string;
 }
 
+export interface HiddenSpan {
+  kind: string;
+  text: string;
+  technique: string;
+  offset: number | null;
+}
+
 export interface Attachment {
   filename: string;
   content_type: string;
@@ -134,6 +141,7 @@ export interface ThreadMessage {
   quoted_text: string;
   attachments: Attachment[];
   banners: Banner[];
+  hidden_spans: HiddenSpan[];
   status: string;
   category: string | null;
 }
@@ -165,6 +173,8 @@ export interface ThreadDetail {
   analysis: Analysis | null;
   ticket: Ticket | null;
   events: ThreadEvent[];
+  run_id: string | null;
+  trace_id: string | null;
 }
 
 export interface ThreadList {
@@ -277,6 +287,8 @@ export interface DraftDetail {
   message: DraftMessage | null;
   analysis: Analysis | null;
   diff: { segments?: DiffSegment[]; stats?: { added: number; removed: number } };
+  run_id: string | null;
+  trace_id: string | null;
 }
 
 // --------------------------------------------------------------- patients

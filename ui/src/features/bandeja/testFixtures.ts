@@ -67,6 +67,7 @@ export function makeMessage(overrides: Partial<ThreadMessage> = {}): ThreadMessa
     quoted_text: "",
     attachments: [],
     banners: [],
+    hidden_spans: [],
     status: "processed",
     category: "request",
     ...overrides,
@@ -108,6 +109,8 @@ export function makeDetail(overrides: Partial<ThreadDetail> = {}): ThreadDetail 
     analysis: overrides.analysis === undefined ? makeAnalysis() : overrides.analysis,
     ticket: overrides.ticket === undefined ? makeTicket() : overrides.ticket,
     events: overrides.events ?? [],
+    run_id: overrides.run_id === undefined ? "run-1" : overrides.run_id,
+    trace_id: overrides.trace_id === undefined ? "trace-1" : overrides.trace_id,
   };
 }
 
@@ -244,6 +247,8 @@ export function makeDraftDetail(overrides: Partial<DraftDetail> = {}): DraftDeta
       created_at: "2026-12-01T09:05:10-05:00",
     },
     diff: {},
+    run_id: "run-1",
+    trace_id: "trace-1",
     ...overrides,
   };
 }
