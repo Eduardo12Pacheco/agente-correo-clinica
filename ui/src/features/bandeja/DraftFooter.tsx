@@ -14,7 +14,7 @@ export function DraftFooter({ draft, now }: DraftFooterProps) {
   const t = useT();
   const navigate = useNavigate();
   return (
-    <footer className="flex h-[72px] shrink-0 items-center justify-between gap-3 border-t border-border bg-surface px-4">
+    <footer data-testid="draft-footer" className="sticky bottom-0 z-10 flex h-[72px] shrink-0 items-center justify-between gap-3 border-t border-border bg-surface px-4">
       <div className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 text-small font-medium text-text">

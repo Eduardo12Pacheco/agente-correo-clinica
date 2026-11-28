@@ -32,7 +32,7 @@ export function ThreeCol({
 
   if (!medium) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col" data-testid="threecol-mobile">
+      <div className="flex h-full min-h-0 flex-1 flex-col" data-testid="threecol-mobile">
         {mobilePane === "list" ? list : main}
       </div>
     );
@@ -41,7 +41,7 @@ export function ThreeCol({
   if (!wide) {
     return (
       <div
-        className="grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)]"
+        className="grid h-full min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)]"
         data-testid="threecol-medium"
       >
         <aside className="flex min-h-0 min-w-0 flex-col border-r border-border">{list}</aside>
@@ -65,7 +65,7 @@ export function ThreeCol({
 
   return (
     <div
-      className="grid min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)_340px]"
+      className="grid h-full min-h-0 flex-1 grid-cols-[320px_minmax(0,1fr)_340px]"
       data-testid="threecol-wide"
     >
       <aside className="flex min-h-0 min-w-0 flex-col border-r border-border">{list}</aside>
