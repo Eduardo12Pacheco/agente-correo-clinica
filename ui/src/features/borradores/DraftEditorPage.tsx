@@ -13,6 +13,7 @@ import { KeyValue } from "@/components/KeyValue";
 import { PaneHeader } from "@/components/PaneHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { SlaChip } from "@/components/SlaChip";
+import { useNow } from "@/hooks/useNow";
 import { Tabs } from "@/components/Tabs";
 import { useToast } from "@/components/Toast";
 import { useHotkeys } from "@/hooks/useHotkeys";
@@ -157,6 +158,7 @@ function PatientTab({ patientId }: { patientId: string | null }) {
 
 export function DraftEditorPage() {
   const t = useT();
+  const now = useNow();
   const navigate = useNavigate();
   const { draftId } = useParams<{ draftId: string }>();
   const { show } = useToast();
@@ -352,7 +354,7 @@ export function DraftEditorPage() {
               {t(`borradores.statuses.${detail.status}` as TranslationKey)}
             </Badge>
             {detail.sla_state ? (
-              <SlaChip state={detail.sla_state} dueAt={detail.sla_due_at} />
+              <SlaChip state={detail.sla_state} dueAt={detail.sla_due_at} now={now} />
             ) : null}
           </span>
         }

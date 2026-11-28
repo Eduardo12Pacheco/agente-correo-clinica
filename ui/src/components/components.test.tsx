@@ -23,7 +23,7 @@ import { PaneHeader } from "@/components/PaneHeader";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Select } from "@/components/Select";
 import { Skeleton } from "@/components/Skeleton";
-import { SlaChip } from "@/components/SlaChip";
+import { SlaChip, remainingParts } from "@/components/SlaChip";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Switch } from "@/components/Switch";
 import { Table } from "@/components/Table";
@@ -221,6 +221,43 @@ describe("SlaChip, ConfidenceMeter and KeyValue", () => {
       />,
     );
     expect(screen.getByText(/2 h 0 min/)).toBeInTheDocument();
+  });
+
+  it("uses days above 24 hours and hides the number at 48 hours or more", () => {
+    const now = new Date("2026-12-01T09:00:00-05:00");
+    expect(remainingParts("2026-12-01T21:00:00-05:00", now)).toEqual({
+      kind: "hours",
+      hours: 12,
+      minutes: 0,
+    });
+    expect(remainingParts("2026-12-02T15:00:00-05:00", now)).toEqual({
+      kind: "days",
+      days: 1,
+      hours: 6,
+    });
+    expect(remainingParts("2026-12-03T09:00:00-05:00", now)).toEqual({ kind: "on_time" });
+    expect(remainingParts("2026-11-30T09:00:00-05:00", now)).toEqual({ kind: "expired" });
+  });
+
+  it("shows minutes and seconds under one hour and escalates the colour", () => {
+    const now = new Date("2026-12-01T09:00:00-05:00");
+    const { rerender } = renderWithProviders(
+      <SlaChip state="at_risk" dueAt="2026-12-01T09:45:00-05:00" now={now} />,
+    );
+    expect(screen.getByText("Por vencer · 45:00")).toHaveClass("bg-warning-soft");
+    rerender(<SlaChip state="at_risk" dueAt="2026-12-01T09:09:30-05:00" now={now} />);
+    expect(screen.getByText("Por vencer · 09:30")).toHaveClass("bg-danger-soft");
+  });
+
+  it("prints En plazo once when the SLA is far away", () => {
+    renderWithProviders(
+      <SlaChip
+        state="on_time"
+        dueAt="2026-12-03T09:00:00-05:00"
+        now={new Date("2026-12-01T09:00:00-05:00")}
+      />,
+    );
+    expect(screen.getAllByText(/En plazo/)).toHaveLength(1);
   });
 
   it("exposes confidence as an accessible meter", () => {

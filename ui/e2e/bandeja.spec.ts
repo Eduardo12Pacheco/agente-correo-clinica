@@ -58,6 +58,7 @@ test("Bandeja empty state, filters, keyboard and layout", async ({ page }) => {
   }
 
   await expectRowFits();
+  await expect(page.getByText(/\d{3,} h/)).toHaveCount(0);
 
   await page.keyboard.press("j");
   await expect(page).toHaveURL(/\/bandeja\/[^/]+$/);

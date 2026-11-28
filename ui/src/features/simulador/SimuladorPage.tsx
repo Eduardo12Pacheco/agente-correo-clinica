@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import type { SimulatorEmailPayload, SimulatorMessage } from "@/api/types";
 import { PaneHeader } from "@/components/PaneHeader";
-import { useNow } from "@/features/bandeja/hooks";
+import { useNow } from "@/hooks/useNow";
 import { useT } from "@/i18n/useT";
 import { ComposeDialog } from "@/features/simulador/ComposeDialog";
 import { MailList } from "@/features/simulador/MailList";

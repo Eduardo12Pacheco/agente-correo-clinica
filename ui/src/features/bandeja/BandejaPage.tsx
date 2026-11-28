@@ -4,10 +4,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ThreeCol } from "@/components/ThreeCol";
 import { useHotkeys } from "@/hooks/useHotkeys";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useNow } from "@/hooks/useNow";
 import { ContextPane } from "@/features/bandeja/ContextPane";
 import { ThreadList } from "@/features/bandeja/ThreadList";
 import { ThreadView } from "@/features/bandeja/ThreadView";
-import { useNow, useThread, useThreads } from "@/features/bandeja/hooks";
+import { useThread, useThreads } from "@/features/bandeja/hooks";
 import type { ThreadFiltersState } from "@/features/bandeja/ThreadList";
 
 const DEFAULT_FILTERS: ThreadFiltersState = { folder: "INBOX", status: "", q: "" };

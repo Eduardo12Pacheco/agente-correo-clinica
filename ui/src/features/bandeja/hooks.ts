@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { fetchJson } from "@/api/client";
 import { queryKeys } from "@/api/queries";
@@ -148,14 +148,4 @@ export function useThreadActions(threadId: string | undefined, onDone?: () => vo
     move: (folder: string) => post.mutate({ action: "move", body: { folder } }),
     pending: post.isPending,
   };
-}
-
-/** A wall clock that ticks every `intervalMs` for SLA countdowns. */
-export function useNow(intervalMs = 60_000): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), intervalMs);
-    return () => window.clearInterval(timer);
-  }, [intervalMs]);
-  return now;
 }

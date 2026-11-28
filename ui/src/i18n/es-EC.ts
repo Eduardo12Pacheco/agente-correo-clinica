@@ -112,8 +112,10 @@ export const es = {
     breached: "Vencido",
     remaining: "{time} restantes",
     dueAt: "Vence {time}",
+    daysHours: "{d} d {h} h",
     hoursMinutes: "{h} h {m} min",
-    minutes: "{m} min",
+    minutesSeconds: "{m}:{s}",
+    expired: "Vencida",
   },
   risk: {
     low: "Riesgo bajo",

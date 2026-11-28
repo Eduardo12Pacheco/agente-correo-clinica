@@ -5,6 +5,7 @@ import { Table } from "@/components/Table";
 import type { Column } from "@/components/Table";
 import type { DraftSummary } from "@/api/types";
 import { useT } from "@/i18n/useT";
+import { useNow } from "@/hooks/useNow";
 import type { TranslationKey } from "@/i18n/useT";
 import { draftStatusVariant, formatMoment } from "@/features/borradores/format";
 
@@ -22,6 +23,7 @@ export function DraftsTable({
   onEmptyAction,
 }: DraftsTableProps) {
   const t = useT();
+  const now = useNow();
 
   const columns: Column<DraftSummary>[] = [
     {
@@ -65,7 +67,7 @@ export function DraftsTable({
       header: t("borradores.columns.sla"),
       render: (draft) =>
         draft.sla_state ? (
-          <SlaChip state={draft.sla_state} dueAt={draft.sla_due_at} />
+          <SlaChip state={draft.sla_state} dueAt={draft.sla_due_at} now={now} />
         ) : (
           <span className="text-text-muted">—</span>
         ),
