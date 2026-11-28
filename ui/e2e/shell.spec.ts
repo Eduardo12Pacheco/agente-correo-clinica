@@ -46,6 +46,9 @@ test("nav rail shows tooltips when collapsed", async ({ page }) => {
 
 test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
   await login(page);
+  await expect(page.getByRole("button", { name: /Buscar o ir a/ })).toBeVisible();
+  // Let the shell effects (global hotkeys) attach before pressing the shortcut.
+  await page.waitForTimeout(200);
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog");
   await expect(palette).toBeVisible();
