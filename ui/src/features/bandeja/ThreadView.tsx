@@ -16,7 +16,7 @@ import { useT } from "@/i18n/useT";
 import { DraftFooter } from "@/features/bandeja/DraftFooter";
 import { MessageCard } from "@/features/bandeja/MessageCard";
 import { PipelineStepper } from "@/features/bandeja/PipelineStepper";
-import { stripTicketTag } from "@/features/bandeja/format";
+import { stripTicketTag } from "@/lib/format";
 import { useMessageSource, usePendingDraft, useThreadActions } from "@/features/bandeja/hooks";
 
 export interface ThreadViewProps {

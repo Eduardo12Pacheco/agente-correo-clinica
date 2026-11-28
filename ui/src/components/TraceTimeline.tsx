@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { cn } from "@/components/cn";
 import { useT } from "@/i18n/useT";
+import { formatDuration } from "@/lib/format";
 
 export interface TraceSpanView {
   node: string;
@@ -61,7 +62,7 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
                     <AlertTriangle size={12} strokeWidth={2} />
                   )}
                 </span>
-                <span className="w-[160px] shrink-0 truncate font-mono text-small text-text">
+                <span className="w-[190px] shrink-0 truncate font-mono text-small text-text">
                   {span.node}
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-[999px] bg-surface-2">
@@ -76,7 +77,7 @@ export function TraceTimeline({ spans, tokensIn = 0, tokensOut = 0 }: TraceTimel
                   />
                 </span>
                 <span className="w-[70px] shrink-0 text-right text-caption tabular-nums text-text-muted">
-                  {t("trace.milliseconds", { value: span.duration_ms })}
+                  {formatDuration(span.duration_ms)}
                 </span>
               </button>
               {isOpen ? (

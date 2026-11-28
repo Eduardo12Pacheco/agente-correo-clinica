@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { useT } from "@/i18n/useT";
 import { AttachmentChips } from "@/features/bandeja/AttachmentChips";
 import { KIND_KEYS } from "@/features/simulador/MailList";
-import { formatDateTime } from "@/features/bandeja/format";
+import { formatDateTime } from "@/lib/format";
 
 export interface ReadingPaneProps {
   message: SimulatorMessage | undefined;

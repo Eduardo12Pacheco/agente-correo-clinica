@@ -11,22 +11,14 @@ import {
 
 import type { EvalRun } from "@/api/types";
 import { useT } from "@/i18n/useT";
+import { formatDateTime, formatNumber, formatPercent } from "@/lib/format";
 import { leakCount, passRate } from "@/features/evaluacion/metrics";
-
-const RUN_LABEL = new Intl.DateTimeFormat("es-EC", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "America/Guayaquil",
-});
 
 export function HistoryChart({ runs }: { runs: EvalRun[] }) {
   const t = useT();
   const ordered = [...runs].reverse();
   const data = ordered.map((run) => ({
-    run: RUN_LABEL.format(new Date(run.started_at)),
+    run: formatDateTime(run.started_at),
     passRate:
       passRate(run) === null ? null : Math.round((passRate(run) ?? 0) * 1000) / 10,
     leaks: leakCount(run),
@@ -43,6 +35,7 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
               yAxisId="left"
               domain={[0, 100]}
               tick={{ fontSize: 11, fill: "var(--text-muted)" }}
+              tickFormatter={(value: number) => formatPercent(value / 100)}
             />
             <YAxis
               yAxisId="right"
@@ -55,6 +48,15 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
                 fontSize: 12,
+              }}
+              formatter={(value, name) => {
+                const numeric = Number(value);
+                return [
+                  name === t("evaluacion.historyPassRate")
+                    ? formatPercent(numeric / 100)
+                    : formatNumber(numeric, 0),
+                  String(name),
+                ];
               }}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
@@ -96,8 +98,10 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
         <tbody>
           {ordered.map((run) => (
             <tr key={run.id}>
-              <td>{RUN_LABEL.format(new Date(run.started_at))}</td>
-              <td>{passRate(run) === null ? "—" : `${((passRate(run) ?? 0) * 100).toFixed(1)} %`}</td>
+              <td>{formatDateTime(run.started_at)}</td>
+              <td>
+                {passRate(run) === null ? "—" : formatPercent(passRate(run) ?? 0)}
+              </td>
               <td>{leakCount(run) ?? "—"}</td>
             </tr>
           ))}

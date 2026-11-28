@@ -4,6 +4,7 @@ import type { Analysis, ThreadEvent } from "@/api/types";
 import { Badge } from "@/components/Badge";
 import type { BadgeVariant } from "@/components/Badge";
 import { useT } from "@/i18n/useT";
+import { formatPercent } from "@/lib/format";
 import { identityLabel, outcomeLabel } from "@/features/bandeja/labels";
 import { latestRunEvents } from "@/features/bandeja/pipeline";
 
@@ -82,10 +83,11 @@ export function DecisionChips({ events, analysis, runId }: DecisionChipsProps) {
   const intentCode =
     (typeof intent?.payload.intent === "string" ? intent.payload.intent : undefined) ??
     analysis?.intent;
-  const intentConfidence =
-    (typeof intent?.payload.confidence === "number"
-      ? Math.round(intent.payload.confidence * 100)
-      : undefined) ?? Math.round((analysis?.intent_confidence ?? 0) * 100);
+  const intentConfidence = formatPercent(
+    typeof intent?.payload.confidence === "number"
+      ? intent.payload.confidence
+      : (analysis?.intent_confidence ?? 0),
+  );
   if (intentCode) {
     chips.push({
       key: "intent",

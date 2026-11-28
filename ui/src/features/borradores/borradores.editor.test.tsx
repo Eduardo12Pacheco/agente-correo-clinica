@@ -297,7 +297,7 @@ describe("Draft editor", () => {
     const sender = screen.getByTitle("andrea@example.com");
     expect(sender).toHaveClass("truncate");
     await userEvent.click(screen.getByRole("tab", { name: "Agente" }));
-    expect(await screen.findByText("R14")).toBeInTheDocument();
+    expect(await screen.findByText(/R14 · queue/)).toBeInTheDocument();
     const chips = await screen.findByTestId("decision-chips");
     expect(within(chips).getByText(/Política R14/)).toBeInTheDocument();
     expect(within(chips).getAllByRole("link")[0]).toHaveAttribute(

@@ -21,7 +21,7 @@ import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
 import { DecisionChips } from "@/features/bandeja/DecisionChips";
 import { usePatient } from "@/features/bandeja/hooks";
-import { intentLabel, reasonView } from "@/features/bandeja/labels";
+import { intentLabel, outcomeLabel, reasonView } from "@/features/bandeja/labels";
 import { AgentDraftCard } from "@/features/borradores/AgentDraftCard";
 import { ApproveDialog } from "@/features/borradores/ApproveDialog";
 import { DiffPanel } from "@/features/borradores/DiffPanel";
@@ -30,7 +30,8 @@ import { ProposedActionsCard } from "@/features/borradores/ProposedActionsCard";
 import { RecipientsCard } from "@/features/borradores/RecipientsCard";
 import { RejectDialog } from "@/features/borradores/RejectDialog";
 import { RiskStrip } from "@/features/borradores/RiskStrip";
-import { draftStatusVariant, formatMoment } from "@/features/borradores/format";
+import { formatDateTime, formatPercent, formatCalendarDate } from "@/lib/format";
+import { draftStatusVariant } from "@/features/borradores/status";
 import {
   useApproveDraft,
   useDraft,
@@ -73,7 +74,7 @@ function OriginalMailTab({ message }: { message: DraftMessage | null }) {
           {
             key: "date",
             label: t("borradores.columns.created"),
-            value: formatMoment(message.date),
+            value: formatDateTime(message.date),
           },
         ]}
       />
@@ -112,7 +113,7 @@ function AgentTab({ draft }: { draft: DraftDetail }) {
           {
             key: "confidence",
             label: t("borradores.confidence"),
-            value: `${Math.round(draft.analysis.intent_confidence * 100)} %`,
+            value: formatPercent(draft.analysis.intent_confidence),
           },
           {
             key: "flags",
@@ -124,9 +125,11 @@ function AgentTab({ draft }: { draft: DraftDetail }) {
             label: t("borradores.rule"),
             value: (
               <span className="flex flex-wrap items-baseline gap-1.5">
-                <span>{rule}</span>
+                <span>{outcome ? outcomeLabel(outcome, t) : rule}</span>
                 {outcome ? (
-                  <code className="font-mono text-[11px] text-text-subtle">{outcome}</code>
+                  <code className="font-mono text-[11px] text-text-subtle">
+                    {rule} · {outcome}
+                  </code>
                 ) : null}
               </span>
             ),
@@ -186,7 +189,7 @@ function PatientTab({ patientId }: { patientId: string | null }) {
           {
             key: "birth",
             label: t("context.patientBirth"),
-            value: patient.data.birth_date,
+            value: formatCalendarDate(patient.data.birth_date),
           },
           { key: "phone", label: t("context.patientPhone"), value: patient.data.phone },
           { key: "email", label: t("context.patientEmail"), value: patient.data.email },

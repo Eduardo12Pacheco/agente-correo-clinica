@@ -2,7 +2,7 @@ import { Activity } from "lucide-react";
 
 import type { ThreadEvent } from "@/api/types";
 import { useT } from "@/i18n/useT";
-import { formatClock } from "@/features/bandeja/format";
+import { formatClock } from "@/lib/format";
 
 const EVENT_KEYS = {
   "auth.login": "authLogin",

@@ -8,7 +8,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { Skeleton } from "@/components/Skeleton";
 import { cn } from "@/components/cn";
 import { useT } from "@/i18n/useT";
-import { formatRelativeDay } from "@/features/bandeja/format";
+import { formatRelativeDay } from "@/lib/format";
 
 export type SimulatorFolder = "INBOX" | "Enviados";
 

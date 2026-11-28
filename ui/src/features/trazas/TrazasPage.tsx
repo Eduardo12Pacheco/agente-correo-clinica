@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import type { TraceSummary } from "@/api/types";
 import { EmptyState } from "@/components/EmptyState";
+import { ShortId } from "@/components/ShortId";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PaneHeader } from "@/components/PaneHeader";
 import { Skeleton } from "@/components/Skeleton";
@@ -11,7 +12,7 @@ import { TraceTimeline } from "@/components/TraceTimeline";
 import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
 import { TracesList } from "@/features/trazas/TracesList";
-import { formatDuration, formatTraceMoment } from "@/features/trazas/format";
+import { formatDateTime, formatDuration } from "@/lib/format";
 import { useTrace, useTraces } from "@/features/trazas/hooks";
 
 export function TrazasPage() {
@@ -119,8 +120,9 @@ export function TrazasPage() {
           ) : detail.data ? (
             <div className="flex flex-col gap-4">
               <div className="rounded-[10px] border border-border bg-surface p-4">
-                <h3 className="text-h3 text-text" title={detail.data.trace.id}>
-                  {t("trazas.detailTitle", { id: detail.data.trace.id.slice(0, 8) })}
+                <h3 className="flex items-baseline gap-2 text-h3 text-text">
+                  <span>{t("trazas.detailTitle")}</span>
+                  <ShortId value={detail.data.trace.id} />
                 </h3>
                 <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
                   <div>
@@ -128,7 +130,7 @@ export function TrazasPage() {
                       {t("trazas.columns.time")}
                     </dt>
                     <dd className="text-small tabular-nums text-text">
-                      {formatTraceMoment(detail.data.trace.started_at)}
+                      {formatDateTime(detail.data.trace.started_at)}
                     </dd>
                   </div>
                   <div>

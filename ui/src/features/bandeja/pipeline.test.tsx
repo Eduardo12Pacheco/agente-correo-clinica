@@ -235,6 +235,6 @@ describe("DecisionChips", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(
       expect.arrayContaining(["/trazas?run=run-1#trace-span-classify"]),
     );
-    expect(within(chips).getByText("Intención «Precios» 95 %")).toBeInTheDocument();
+    expect(within(chips).getByText(/Intención «Precios» 95,0\s%/)).toBeInTheDocument();
   });
 });

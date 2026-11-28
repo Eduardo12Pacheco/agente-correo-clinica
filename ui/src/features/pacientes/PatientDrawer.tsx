@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { Tabs } from "@/components/Tabs";
 import { useT } from "@/i18n/useT";
 import { usePatient } from "@/features/bandeja/hooks";
-import { formatDate, formatMoment } from "@/features/borradores/format";
+import { formatDate, formatDateTime, formatCalendarDate } from "@/lib/format";
 import { AppointmentsTab } from "@/features/pacientes/AppointmentsTab";
 import { ClinicalTab } from "@/features/pacientes/ClinicalTab";
 import { MailsTab } from "@/features/pacientes/MailsTab";
@@ -48,7 +48,7 @@ export function PatientDrawer({ patientId, open, onClose }: PatientDrawerProps) 
                       {
                         key: "birth",
                         label: t("pacientes.fields.birth"),
-                        value: detail.birth_date,
+                        value: formatCalendarDate(detail.birth_date),
                       },
                       { key: "sex", label: t("pacientes.fields.sex"), value: detail.sex },
                       { key: "phone", label: t("pacientes.fields.phone"), value: detail.phone },
@@ -71,7 +71,7 @@ export function PatientDrawer({ patientId, open, onClose }: PatientDrawerProps) 
                       {
                         key: "consent",
                         label: t("pacientes.fields.consent"),
-                        value: formatMoment(detail.consent_lopdp_at),
+                        value: formatDateTime(detail.consent_lopdp_at),
                       },
                       {
                         key: "erased",

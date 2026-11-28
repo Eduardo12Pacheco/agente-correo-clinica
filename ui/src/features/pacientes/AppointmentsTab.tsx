@@ -4,7 +4,7 @@ import type { Appointment } from "@/api/types";
 import { EmptyState } from "@/components/EmptyState";
 import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
-import { formatMoment } from "@/features/borradores/format";
+import { formatDateTime } from "@/lib/format";
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
   scheduled: "info",
@@ -37,7 +37,7 @@ export function AppointmentsTab({ appointments }: { appointments: Appointment[] 
               <p className="text-small text-text">{t(serviceKey)}</p>
               <p className="text-caption text-text-muted">
                 {appointment.practitioner_id} · {appointment.branch} ·{" "}
-                {formatMoment(appointment.starts_at)}
+                {formatDateTime(appointment.starts_at)}
               </p>
             </div>
             <Badge variant={STATUS_VARIANTS[appointment.status] ?? "neutral"}>

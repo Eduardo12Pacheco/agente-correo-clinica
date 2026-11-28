@@ -2,7 +2,7 @@ import type { TraceSummary } from "@/api/types";
 import { cn } from "@/components/cn";
 import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
-import { formatDuration, formatTraceMoment } from "@/features/trazas/format";
+import { formatDateTime, formatDuration } from "@/lib/format";
 
 export function TracesList({
   traces,
@@ -33,7 +33,7 @@ export function TracesList({
               )}
             >
               <span className="flex items-center justify-between gap-2 text-caption text-text-muted">
-                <span className="tabular-nums">{formatTraceMoment(trace.started_at)}</span>
+                <span className="tabular-nums">{formatDateTime(trace.started_at)}</span>
                 <span className="tabular-nums">{formatDuration(trace.duration_ms)}</span>
               </span>
               <span className="truncate font-mono text-caption text-text">

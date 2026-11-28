@@ -1,9 +1,10 @@
 import type { AuditEvent } from "@/api/types";
 import { Drawer } from "@/components/Drawer";
 import { KeyValue } from "@/components/KeyValue";
+import { ShortId } from "@/components/ShortId";
 import { useT } from "@/i18n/useT";
-import { formatAuditMoment } from "@/features/auditoria/format";
-import { actorView, shortId, subjectTypeLabel } from "@/features/bandeja/labels";
+import { formatDateTime } from "@/lib/format";
+import { actorView, subjectTypeLabel } from "@/features/bandeja/labels";
 import { eventLabel } from "@/features/bandeja/SystemEvents";
 
 export function AuditDrawer({
@@ -31,7 +32,7 @@ export function AuditDrawer({
               {
                 key: "time",
                 label: t("auditoria.columns.time"),
-                value: formatAuditMoment(event.ts),
+                value: formatDateTime(event.ts),
               },
               {
                 key: "actor",
@@ -40,9 +41,13 @@ export function AuditDrawer({
                   <span className="flex flex-wrap items-baseline gap-1.5" title={event.actor}>
                     <span>{actorView(event.actor, t).label}</span>
                     {actorView(event.actor, t).id ? (
-                      <code className="font-mono text-[11px] text-text-subtle">
-                        {actorView(event.actor, t).id}
-                      </code>
+                      <ShortId
+                        value={
+                          event.actor.startsWith("agent:")
+                            ? event.actor.slice("agent:".length)
+                            : event.actor
+                        }
+                      />
                     ) : null}
                   </span>
                 ),
@@ -68,17 +73,14 @@ export function AuditDrawer({
                     title={`${event.subject_type} · ${event.subject_id}`}
                   >
                     <span>{subjectTypeLabel(event.subject_type, t)}</span>
-                    <code className="font-mono text-[11px] text-text-subtle">
-                      {shortId(event.subject_id)}
-                    </code>
+                    <ShortId value={event.subject_id} />
                   </span>
                 ),
               },
               {
                 key: "hash",
                 label: t("auditoria.columns.hash"),
-                value: event.hash,
-                mono: true,
+                value: <ShortId value={event.hash} kind="hash" />,
               },
             ]}
           />

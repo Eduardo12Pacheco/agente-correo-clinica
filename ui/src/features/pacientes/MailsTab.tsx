@@ -6,7 +6,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { Skeleton } from "@/components/Skeleton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useT } from "@/i18n/useT";
-import { formatMoment } from "@/features/borradores/format";
+import { formatDateTime } from "@/lib/format";
 import { usePatientMails } from "@/features/pacientes/hooks";
 
 export function MailsTab({ patientId }: { patientId: string }) {
@@ -52,7 +52,7 @@ export function MailsTab({ patientId }: { patientId: string }) {
               <StatusBadge status={thread.status} />
             </span>
             <span className="text-caption text-text-muted">
-              {formatMoment(thread.last_message_at)}
+              {formatDateTime(thread.last_message_at)}
             </span>
           </button>
         </li>

@@ -1,4 +1,5 @@
 import type { TranslationKey } from "@/i18n/useT";
+import { shortId } from "@/lib/format";
 
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -95,10 +96,6 @@ const SUBJECT_KEYS: Record<string, TranslationKey> = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function shortId(value: string): string {
-  return UUID.test(value) ? value.slice(0, 8) : value;
-}
 
 export function isUuid(value: string): boolean {
   return UUID.test(value);

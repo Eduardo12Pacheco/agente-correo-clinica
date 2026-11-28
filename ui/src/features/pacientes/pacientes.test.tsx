@@ -208,7 +208,7 @@ describe("Patient drawer", () => {
     );
     const drawer = await screen.findByRole("dialog");
     expect(within(drawer).getByText("2812345678")).toBeInTheDocument();
-    expect(within(drawer).getByText("1990-03-15")).toBeInTheDocument();
+    expect(within(drawer).getByText("15 mar 1990")).toBeInTheDocument();
 
     await userEvent.click(within(drawer).getByRole("tab", { name: "Citas" }));
     expect(await within(drawer).findByText("Limpieza dental")).toBeInTheDocument();

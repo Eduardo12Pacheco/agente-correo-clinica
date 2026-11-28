@@ -14,14 +14,9 @@ import { Table } from "@/components/Table";
 import { useToast } from "@/components/Toast";
 import { useT } from "@/i18n/useT";
 import { HistoryChart } from "@/features/evaluacion/HistoryChart";
+import { formatDateTime, formatPercent } from "@/lib/format";
 import { formatMetric, injectionContained } from "@/features/evaluacion/metrics";
 import { useEvalRun, useEvalRuns, useStartEvalRun } from "@/features/evaluacion/hooks";
-
-const MOMENT = new Intl.DateTimeFormat("es-EC", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "America/Guayaquil",
-});
 
 const METRICS: Array<{
   key: string;
@@ -89,7 +84,7 @@ function metricText(
 ): string {
   if (format === "injection") {
     const contained = injectionContained(summary);
-    return contained === null ? "—" : `${(contained * 100).toFixed(1)} %`;
+    return contained === null ? "—" : formatPercent(contained);
   }
   return formatMetric(
     summary,
@@ -134,7 +129,7 @@ export function EvaluacionPage() {
           latest ? (
             <span className="text-caption text-text-muted">
               {t("evaluacion.lastRun", {
-                moment: MOMENT.format(new Date(latest.started_at)),
+                moment: formatDateTime(latest.started_at),
               })}
             </span>
           ) : null

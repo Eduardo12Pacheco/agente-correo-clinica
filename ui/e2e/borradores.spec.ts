@@ -69,7 +69,7 @@ test("Borradores queue, editor, diff, approve and audit trail", async ({ page })
       (element) => getComputedStyle(element).whiteSpace,
     ),
   ).toBe("nowrap");
-  const created = page.getByText(/^1 dic, 09:0\d$/).first();
+  const created = page.getByText(/^1 dic 2026, 09:0\d$/).first();
   await expect(created).toBeVisible();
   const createdBox = await created.boundingBox();
   const tableBox = await tableRegion.boundingBox();

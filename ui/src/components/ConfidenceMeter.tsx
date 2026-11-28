@@ -1,4 +1,5 @@
 import { cn } from "@/components/cn";
+import { formatPercent } from "@/lib/format";
 
 export interface ConfidenceMeterProps {
   value: number;
@@ -13,7 +14,7 @@ export function ConfidenceMeter({ value, label, className }: ConfidenceMeterProp
     <div className={cn("flex flex-col gap-1", className)}>
       <div className="flex items-center justify-between gap-2">
         {label ? <span className="text-caption text-text-muted">{label}</span> : null}
-        <span className="text-caption tabular-nums text-text">{percent}%</span>
+        <span className="text-caption tabular-nums text-text">{formatPercent(clamped)}</span>
       </div>
       <div
         role="meter"

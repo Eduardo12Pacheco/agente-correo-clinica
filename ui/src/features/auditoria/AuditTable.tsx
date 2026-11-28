@@ -1,8 +1,9 @@
 import type { AuditEvent } from "@/api/types";
 import { Table } from "@/components/Table";
 import { useT } from "@/i18n/useT";
-import { formatAuditMoment, shortHash } from "@/features/auditoria/format";
-import { actorView, shortId, subjectTypeLabel } from "@/features/bandeja/labels";
+import { ShortId } from "@/components/ShortId";
+import { formatDateTime } from "@/lib/format";
+import { actorView, subjectTypeLabel } from "@/features/bandeja/labels";
 import { eventLabel } from "@/features/bandeja/SystemEvents";
 
 export function AuditTable({
@@ -20,19 +21,18 @@ export function AuditTable({
         {
           key: "ts",
           header: t("auditoria.columns.time"),
-          render: (row) => <span className="tabular-nums">{formatAuditMoment(row.ts)}</span>,
+          render: (row) => <span className="tabular-nums">{formatDateTime(row.ts)}</span>,
         },
         {
           key: "actor",
           header: t("auditoria.columns.actor"),
           render: (row) => {
             const actor = actorView(row.actor, t);
+            const rawId = row.actor.startsWith("agent:") ? row.actor.slice("agent:".length) : row.actor;
             return (
               <span className="flex flex-wrap items-baseline gap-1.5" title={row.actor}>
                 <span className="truncate">{actor.label}</span>
-                {actor.id ? (
-                  <code className="font-mono text-[11px] text-text-subtle">{actor.id}</code>
-                ) : null}
+                {actor.id ? <ShortId value={rawId} /> : null}
               </span>
             );
           },
@@ -59,20 +59,14 @@ export function AuditTable({
               title={`${row.subject_type} · ${row.subject_id}`}
             >
               <span>{subjectTypeLabel(row.subject_type, t)}</span>
-              <code className="font-mono text-[11px] text-text-subtle">
-                {shortId(row.subject_id)}
-              </code>
+              <ShortId value={row.subject_id} />
             </span>
           ),
         },
         {
           key: "hash",
           header: t("auditoria.columns.hash"),
-          render: (row) => (
-            <span className="font-mono text-caption" title={row.hash}>
-              {shortHash(row.hash)}
-            </span>
-          ),
+          render: (row) => <ShortId value={row.hash} kind="hash" />,
         },
       ]}
       rows={events}

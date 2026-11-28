@@ -9,7 +9,7 @@ import { TraceTimeline } from "@/components/TraceTimeline";
 import { TooltipProvider } from "@/components/Tooltip";
 import { ToastProvider } from "@/components/Toast";
 import { TrazasPage } from "@/features/trazas/TrazasPage";
-import { formatDuration } from "@/features/trazas/format";
+import { formatDuration } from "@/lib/format";
 import { installApi, json, problem, urlPath } from "@/test/api";
 
 const ME = { username: "recepcion", role: "recepcion", csrf_token: "csrf" };
@@ -106,12 +106,13 @@ describe("Trazas", () => {
     expect(await screen.findByText("CEI-2026-000001")).toBeInTheDocument();
     expect(screen.getByText("Precios")).toBeInTheDocument();
     expect(screen.getByText("Enviado automáticamente")).toBeInTheDocument();
-    expect(screen.getByText("1,5 s")).toBeInTheDocument();
+    expect(screen.getByText("2 s")).toBeInTheDocument();
   });
 
   it("formats sub-second and one-decimal durations with Spanish punctuation", () => {
-    expect(formatDuration(420)).toBe("420 ms");
-    expect(formatDuration(1500)).toBe("1,5 s");
+    expect(formatDuration(420)).toBe("<1 s");
+    expect(formatDuration(1500)).toBe("2 s");
+    expect(formatDuration(245_000)).toBe("4 min 05 s");
     expect(formatDuration(null)).toBe("—");
   });
 

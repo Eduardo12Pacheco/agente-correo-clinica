@@ -9,7 +9,7 @@ import { useT } from "@/i18n/useT";
 import { AttachmentChips } from "@/features/bandeja/AttachmentChips";
 import { Banners } from "@/features/bandeja/Banners";
 import { DecisionChips } from "@/features/bandeja/DecisionChips";
-import { formatDateTime } from "@/features/bandeja/format";
+import { formatDateTime } from "@/lib/format";
 
 export interface MessageCardProps {
   message: ThreadMessage;

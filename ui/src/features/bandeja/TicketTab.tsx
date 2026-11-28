@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { KeyValue } from "@/components/KeyValue";
 import { SlaChip } from "@/components/SlaChip";
 import { useT } from "@/i18n/useT";
+import { formatDateTime } from "@/lib/format";
 
 export function TicketTab({ ticket, now }: { ticket: Ticket | null; now: Date }) {
   const t = useT();
@@ -46,7 +47,7 @@ export function TicketTab({ ticket, now }: { ticket: Ticket | null; now: Date })
             key: "first",
             label: t("context.ticketFirstResponse"),
             value: ticket.first_response_at
-              ? new Date(ticket.first_response_at).toLocaleString("es-EC")
+              ? formatDateTime(ticket.first_response_at)
               : t("context.notAvailable"),
           },
         ]}

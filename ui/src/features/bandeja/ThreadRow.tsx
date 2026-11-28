@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { cn } from "@/components/cn";
 import type { ThreadSummary } from "@/api/types";
 import { useT } from "@/i18n/useT";
-import { formatRelativeDay } from "@/features/bandeja/format";
+import { formatRelativeDay } from "@/lib/format";
 import type { ReactNode } from "react";
 
 export interface ThreadRowProps {

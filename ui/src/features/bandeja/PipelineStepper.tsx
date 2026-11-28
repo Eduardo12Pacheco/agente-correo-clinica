@@ -21,7 +21,7 @@ import { cn } from "@/components/cn";
 import { Drawer } from "@/components/Drawer";
 import { useT } from "@/i18n/useT";
 import type { TranslationKey } from "@/i18n/useT";
-import { formatClock } from "@/features/bandeja/format";
+import { formatClock, formatPercent } from "@/lib/format";
 import {
   intentLabel,
   outcomeLabel,
@@ -136,7 +136,7 @@ export function PipelineStepper({
         return stage.intent
           ? t("pipeline.intentValue", {
               intent: intentLabel(stage.intent, t),
-              confidence: Math.round((stage.confidence ?? 0) * 100),
+              confidence: formatPercent(stage.confidence ?? 0),
             })
           : t("pipeline.states.skipped");
       case "identity": {

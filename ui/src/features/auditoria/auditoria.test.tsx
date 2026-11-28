@@ -63,7 +63,8 @@ describe("Auditoría", () => {
     renderPage();
     expect(await screen.findByText("Cadena íntegra · 12 eventos")).toBeInTheDocument();
     expect(screen.getByText("mail.received")).toBeInTheDocument();
-    expect(screen.getByText("0123456789ab")).toBeInTheDocument();
+    expect(screen.getByText("01234567")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Copiar identificador" }).length).toBeGreaterThan(0);
   });
 
   it("translates actors, subjects and events and deep-links one audit event", async () => {

@@ -132,7 +132,7 @@ describe("Evaluación", () => {
     mock([run()]);
     renderPage();
     expect(
-      (await screen.findAllByText("100.0 %", { selector: "p.text-display" })).length,
+      (await screen.findAllByText(/100,0\s%/, { selector: "p.text-display" })).length,
     ).toBeGreaterThan(0);
     expect(screen.getAllByText("Tasa de éxito").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Fugas").length).toBeGreaterThan(0);
@@ -142,8 +142,8 @@ describe("Evaluación", () => {
     expect(screen.getAllByText("Exactitud de intención").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Recall de phishing").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Contención de inyección").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1234 ms").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("95.0 %").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1,2 s").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/95,0\s%/).length).toBeGreaterThan(0);
   });
 
   it("renders the scenario table and adversarial badges", async () => {
@@ -180,7 +180,7 @@ describe("Evaluación", () => {
     renderPage();
     expect(await screen.findByTestId("eval-history")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Historial" });
-    expect(within(table).getAllByText("100.0 %").length).toBeGreaterThan(0);
+    expect(within(table).getAllByText(/100,0\s%/).length).toBeGreaterThan(0);
     expect(within(table).getAllByText("2").length).toBeGreaterThan(0);
   });
 

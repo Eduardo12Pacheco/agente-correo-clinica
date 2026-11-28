@@ -3,7 +3,7 @@ import { Table } from "@/components/Table";
 import type { Column } from "@/components/Table";
 import type { PatientSummary } from "@/api/types";
 import { useT } from "@/i18n/useT";
-import { formatMoment } from "@/features/borradores/format";
+import { formatDateTime } from "@/lib/format";
 
 export interface PatientsTableProps {
   patients: PatientSummary[];
@@ -66,7 +66,7 @@ export function PatientsTable({ patients, onOpen }: PatientsTableProps) {
       render: (patient) =>
         patient.next_appointment ? (
           <span className="whitespace-nowrap text-caption">
-            {formatMoment(patient.next_appointment.starts_at)}
+            {formatDateTime(patient.next_appointment.starts_at)}
           </span>
         ) : (
           <span className="text-text-muted">{t("pacientes.noNext")}</span>

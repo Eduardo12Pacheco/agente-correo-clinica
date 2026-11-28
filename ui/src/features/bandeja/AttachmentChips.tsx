@@ -2,7 +2,7 @@ import { Paperclip } from "lucide-react";
 
 import type { Attachment } from "@/api/types";
 import { useT } from "@/i18n/useT";
-import { formatBytes } from "@/features/bandeja/format";
+import { formatBytes } from "@/lib/format";
 
 export function AttachmentChips({ attachments }: { attachments: Attachment[] }) {
   const t = useT();

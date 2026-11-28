@@ -8,7 +8,7 @@ import { ToastProvider } from "@/components/Toast";
 import { TooltipProvider } from "@/components/Tooltip";
 import { BandejaPage } from "@/features/bandeja/BandejaPage";
 import { eventLabel } from "@/features/bandeja/SystemEvents";
-import { stripTicketTag } from "@/features/bandeja/format";
+import { stripTicketTag } from "@/lib/format";
 import {
   makeAnalysis,
   makeDraftDetail,
@@ -536,7 +536,7 @@ describe("Bandeja context pane", () => {
 
     await userEvent.click(await screen.findByRole("tab", { name: "Agente" }));
     expect(await screen.findByText("Precios")).toBeInTheDocument();
-    expect(screen.getByText("95%")).toBeInTheDocument();
+    expect(screen.getByText(/95,0\s%/)).toBeInTheDocument();
     expect(screen.getByText("get_price")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Servicios y precios/ }));
     expect(

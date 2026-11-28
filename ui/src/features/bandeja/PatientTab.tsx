@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { useT } from "@/i18n/useT";
 import { useClinical, usePatient } from "@/features/bandeja/hooks";
 import type { Role } from "@/api/types";
+import { formatCalendarDate } from "@/lib/format";
 
 export interface PatientTabProps {
   patientId: string | null;
@@ -43,7 +44,7 @@ export function PatientTab({ patientId, role }: PatientTabProps) {
           { key: "id", label: "ID", value: value.id, mono: true },
           { key: "name", label: t("context.patientName"), value: value.full_name },
           { key: "cedula", label: t("context.patientCedula"), value: value.cedula, mono: true },
-          { key: "birth", label: t("context.patientBirth"), value: value.birth_date },
+          { key: "birth", label: t("context.patientBirth"), value: formatCalendarDate(value.birth_date) },
           { key: "phone", label: t("context.patientPhone"), value: value.phone },
           { key: "email", label: t("context.patientEmail"), value: value.email },
           {

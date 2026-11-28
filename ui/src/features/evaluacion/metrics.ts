@@ -1,4 +1,5 @@
 import type { EvalRun } from "@/api/types";
+import { formatLatency, formatNumber, formatPercent } from "@/lib/format";
 
 export type MetricFormat = "percent" | "count" | "milliseconds";
 
@@ -36,12 +37,12 @@ export function formatMetric(
     return "—";
   }
   if (format === "percent") {
-    return `${(value * 100).toFixed(1)} %`;
+    return formatPercent(value);
   }
   if (format === "milliseconds") {
-    return `${Math.round(value)} ms`;
+    return formatLatency(value);
   }
-  return String(value);
+  return formatNumber(value, 0);
 }
 
 export function injectionContained(summary: Record<string, unknown>): number | null {
@@ -61,6 +62,3 @@ export function leakCount(run: EvalRun): number | null {
   return metricNumber(run.summary, ["leak_count", "leaks"]);
 }
 
-export function formatLatency(value: number | null): string {
-  return value === null ? "—" : `${value} ms`;
-}
