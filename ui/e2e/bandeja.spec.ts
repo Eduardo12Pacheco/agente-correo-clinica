@@ -122,6 +122,7 @@ test("Bandeja draft, phishing and injection flows", async ({ page }) => {
   await expect(page.getByText("Reserva de limpieza dental").first()).toBeVisible();
   await page.getByText("Reserva de limpieza dental").first().click();
   await expect(page.getByText("Borrador pendiente")).toBeVisible();
+  await expect(page.getByText("Evento del sistema")).toHaveCount(0);
   const footer = page.getByTestId("draft-footer");
   const footerBox = await footer.boundingBox();
   expect(footerBox).not.toBeNull();

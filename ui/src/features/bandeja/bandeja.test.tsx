@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/Toast";
 import { TooltipProvider } from "@/components/Tooltip";
 import { BandejaPage } from "@/features/bandeja/BandejaPage";
+import { eventLabel } from "@/features/bandeja/SystemEvents";
 import { stripTicketTag } from "@/features/bandeja/format";
 import {
   makeAnalysis,
@@ -219,6 +220,46 @@ describe("Bandeja list", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
     renderBandeja();
     expect(screen.getAllByTestId("skeleton").length).toBeGreaterThan(0);
+  });
+});
+
+const PIPELINE_EVENTS = [
+  "action.executed",
+  "action.failed",
+  "draft.approved",
+  "draft.created",
+  "draft.edited",
+  "draft.rejected",
+  "draft.sent",
+  "draft.updated",
+  "guardrail.injection",
+  "identity.checked",
+  "identity.failed",
+  "identity.locked",
+  "identity.verified",
+  "intent.classified",
+  "mail.ack_sent",
+  "mail.ack_skipped",
+  "mail.auto_sent",
+  "mail.parsed",
+  "mail.quarantined",
+  "mail.received",
+  "mail.released",
+  "mail.sent",
+  "mail.suppressed",
+  "mail.threaded",
+  "pipeline.failed",
+  "policy.blocked_output",
+  "policy.decided",
+  "policy.decision",
+  "security.flagged",
+  "tool.blocked",
+  "tool.called",
+];
+
+describe("Pipeline event labels", () => {
+  it.each(PIPELINE_EVENTS)("maps %s to a Spanish label, never the fallback", (event) => {
+    expect(eventLabel(makeEvent({ event })).key).not.toBe("other");
   });
 });
 
