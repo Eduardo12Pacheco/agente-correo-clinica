@@ -196,7 +196,7 @@ export function EvaluacionPage() {
               title={t("evaluacion.historyTitle")}
               action={
                 <span className="text-caption text-text-muted">
-                  {t("trazas.count", { count: runs.data?.items.length ?? 0 })}
+                  {(runs.data?.items.length ?? 0) === 1 ? t("trazas.countOne") : t("trazas.count", { count: runs.data?.items.length ?? 0 })}
                 </span>
               }
             >

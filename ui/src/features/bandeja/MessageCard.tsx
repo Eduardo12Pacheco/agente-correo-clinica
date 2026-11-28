@@ -110,7 +110,7 @@ export function MessageCard({
         </time>
       </header>
       <div className="mt-3 flex flex-col gap-3">
-        <Banners banners={message.banners} />
+        <Banners banners={message.banners} direction={isOutbound ? "out" : "in"} />
         <p className="whitespace-pre-wrap break-words text-[14px] leading-[22px] text-text">
           {hiddenNodes(
             message.body_new,

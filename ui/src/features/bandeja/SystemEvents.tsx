@@ -5,6 +5,9 @@ import { useT } from "@/i18n/useT";
 import { formatClock } from "@/features/bandeja/format";
 
 const EVENT_KEYS = {
+  "auth.login": "authLogin",
+  "auth.logout": "authLogout",
+  "auth.failed": "authFailed",
   "mail.received": "mailReceived",
   "mail.parsed": "mailParsed",
   "mail.threaded": "mailThreaded",

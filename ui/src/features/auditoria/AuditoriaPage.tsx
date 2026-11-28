@@ -81,7 +81,7 @@ export function AuditoriaPage() {
         subtitle={
           audit.data ? (
             <span className="text-caption text-text-muted">
-              {t("auditoria.count", { count: chain.events })}
+              {chain.events === 1 ? t("auditoria.countOne") : t("auditoria.count", { count: chain.events })}
             </span>
           ) : null
         }

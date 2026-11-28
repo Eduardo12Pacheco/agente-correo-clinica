@@ -317,6 +317,26 @@ describe("Bandeja thread pane", () => {
     expect(screen.queryByRole("link", { name: /ceibo-dental/ })).toBeNull();
   });
 
+  it("renders an outgoing auto reply as a small accent caption", async () => {
+    standardHandler(
+      makeDetail({
+        messages: [
+          makeMessage({
+            direction: "out",
+            kind: "auto",
+            banners: [{ kind: "auto_reply", text: "Respuesta automática" }],
+          }),
+        ],
+      }),
+    );
+    renderBandeja("/bandeja/t-1");
+
+    const caption = await screen.findByTestId("outbound-auto-caption");
+    expect(caption).toHaveTextContent("Respuesta automática");
+    expect(caption).toHaveClass("text-accent");
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
   it("toggles the quoted text of a message", async () => {
     standardHandler(
       makeDetail({

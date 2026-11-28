@@ -68,7 +68,7 @@ export function ThreadList({
       <PaneHeader
         title={t("bandeja.title")}
         subtitle={
-          <Badge variant="neutral">{t("bandeja.count", { count: threads.length })}</Badge>
+          <Badge variant="neutral">{threads.length === 1 ? t("bandeja.countOne") : t("bandeja.count", { count: threads.length })}</Badge>
         }
         actions={headerActions}
       />

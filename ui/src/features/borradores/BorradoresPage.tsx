@@ -82,7 +82,7 @@ export function BorradoresPage() {
       <PaneHeader
         title={t("borradores.title")}
         subtitle={
-          <Badge variant="neutral">{t("borradores.count", { count: rows.length })}</Badge>
+          <Badge variant="neutral">{rows.length === 1 ? t("borradores.countOne") : t("borradores.count", { count: rows.length })}</Badge>
         }
       />
       <div className="flex shrink-0 flex-col gap-3 border-b border-border p-3 md:flex-row md:items-end">

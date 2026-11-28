@@ -26,7 +26,7 @@ export function PacientesPage() {
       <PaneHeader
         title={t("pacientes.title")}
         subtitle={
-          <Badge variant="neutral">{t("pacientes.count", { count: items.length })}</Badge>
+          <Badge variant="neutral">{items.length === 1 ? t("pacientes.countOne") : t("pacientes.count", { count: items.length })}</Badge>
         }
       />
       <div className="shrink-0 border-b border-border p-3">

@@ -17,13 +17,31 @@ const ICONS = {
   quarantine: ShieldAlert,
 } as const;
 
-export function Banners({ banners }: { banners: Banner[] }) {
+export function Banners({
+  banners,
+  direction,
+}: {
+  banners: Banner[];
+  direction?: "in" | "out";
+}) {
   if (banners.length === 0) {
     return null;
   }
   return (
     <div className="flex flex-col gap-2">
       {banners.map((banner) => {
+        if (direction === "out" && banner.kind === "auto_reply") {
+          return (
+            <p
+              key={`${banner.kind}-${banner.text}`}
+              data-testid="outbound-auto-caption"
+              className="flex items-center gap-1.5 text-caption text-accent"
+            >
+              <Info size={12} strokeWidth={1.5} aria-hidden />
+              <span>{banner.text}</span>
+            </p>
+          );
+        }
         const Icon = ICONS[banner.kind];
         return (
           <p

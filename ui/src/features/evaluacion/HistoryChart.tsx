@@ -13,11 +13,20 @@ import type { EvalRun } from "@/api/types";
 import { useT } from "@/i18n/useT";
 import { leakCount, passRate } from "@/features/evaluacion/metrics";
 
+const RUN_LABEL = new Intl.DateTimeFormat("es-EC", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "America/Guayaquil",
+});
+
 export function HistoryChart({ runs }: { runs: EvalRun[] }) {
   const t = useT();
   const ordered = [...runs].reverse();
-  const data = ordered.map((run, index) => ({
-    run: `#${index + 1}`,
+  const data = ordered.map((run) => ({
+    run: RUN_LABEL.format(new Date(run.started_at)),
     passRate:
       passRate(run) === null ? null : Math.round((passRate(run) ?? 0) * 1000) / 10,
     leaks: leakCount(run),
@@ -56,7 +65,7 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
               name={t("evaluacion.historyPassRate")}
               stroke="var(--accent)"
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, fill: "var(--accent)", strokeWidth: 0 }}
             />
             <Line
               yAxisId="right"
@@ -65,11 +74,16 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
               name={t("evaluacion.historyLeaks")}
               stroke="var(--danger)"
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 3, fill: "var(--danger)", strokeWidth: 0 }}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {runs.length === 1 ? (
+        <p data-testid="eval-history-note" className="mt-2 text-caption text-text-muted">
+          {t("evaluacion.historySingle")}
+        </p>
+      ) : null}
       <table className="sr-only">
         <caption>{t("evaluacion.historyTitle")}</caption>
         <thead>
@@ -80,9 +94,9 @@ export function HistoryChart({ runs }: { runs: EvalRun[] }) {
           </tr>
         </thead>
         <tbody>
-          {ordered.map((run, index) => (
+          {ordered.map((run) => (
             <tr key={run.id}>
-              <td>{`#${index + 1}`}</td>
+              <td>{RUN_LABEL.format(new Date(run.started_at))}</td>
               <td>{passRate(run) === null ? "—" : `${((passRate(run) ?? 0) * 100).toFixed(1)} %`}</td>
               <td>{leakCount(run) ?? "—"}</td>
             </tr>

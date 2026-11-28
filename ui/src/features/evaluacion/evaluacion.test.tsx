@@ -166,6 +166,15 @@ describe("Evaluación", () => {
     expect(within(drawer).getByText(/"steps": \[\]/)).toBeInTheDocument();
   });
 
+  it("labels a single history run and explains how the trend will grow", async () => {
+    mock([run()]);
+    renderPage();
+    expect(await screen.findByTestId("eval-history")).toBeInTheDocument();
+    expect(screen.getByTestId("eval-history-note")).toHaveTextContent(
+      "1 ejecución registrada",
+    );
+  });
+
   it("renders an accessible history table fallback", async () => {
     mock([run(), run({ id: "run-0", summary: { ...SUMMARY, leak_count: 2 } })]);
     renderPage();

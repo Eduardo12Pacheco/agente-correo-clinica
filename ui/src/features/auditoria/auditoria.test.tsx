@@ -109,6 +109,22 @@ describe("Auditoría", () => {
     expect(screen.getByText("Cadena alterada en el evento #3")).toBeInTheDocument();
   });
 
+  it("singularizes a one-event chain and keeps verification inline", () => {
+    const { container } = render(
+      <TooltipProvider>
+        <ChainCard
+          chain={{ intact: true, events: 1, first_bad_seq: null }}
+          verifying={false}
+          lastVerify={null}
+          onVerify={() => undefined}
+        />
+      </TooltipProvider>,
+    );
+    expect(screen.getByText("Cadena íntegra · 1 evento")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Verificar ahora" })).toBeInTheDocument();
+    expect(container.querySelector("header")).toBeNull();
+  });
+
   it("offers verification only to admins and calls the verify endpoint", async () => {
     let verified = 0;
     installApi(({ url, method }) => {

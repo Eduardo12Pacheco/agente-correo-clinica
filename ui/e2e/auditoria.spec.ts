@@ -14,7 +14,7 @@ test("Auditoría shows the intact chain, narrows filters, opens payloads and exp
   await sendScenario(page, "A01");
   await page.goto("/auditoria");
 
-  await expect(page.getByText(/Cadena íntegra · \d+ eventos/)).toBeVisible();
+  await expect(page.getByText(/Cadena íntegra · \d+ eventos?/)).toBeVisible();
   await expect(page.getByText("mail.received").first()).toBeVisible();
   await expectNoSeriousViolations(page);
 
@@ -48,9 +48,9 @@ test("Auditoría lets an admin verify the chain on demand", async ({ page }) => 
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, "admin");
   await page.goto("/auditoria");
-  await expect(page.getByText(/Cadena íntegra · \d+ eventos/)).toBeVisible();
+  await expect(page.getByText(/Cadena íntegra · \d+ eventos?/)).toBeVisible();
   await page.getByRole("button", { name: "Verificar ahora" }).click();
-  await expect(page.getByText(/Cadena íntegra · \d+ eventos/)).toBeVisible();
+  await expect(page.getByText(/Cadena íntegra · \d+ eventos?/)).toBeVisible();
   await expectNoSeriousViolations(page);
 });
 
@@ -76,5 +76,5 @@ test("Auditoría shows loading and error states with a working retry", async ({ 
   await expect(page.getByText("No se pudo cargar la auditoría.")).toBeVisible();
   await page.unroute(/\/api\/v1\/audit\?/);
   await page.getByRole("button", { name: "Reintentar" }).click();
-  await expect(page.getByText(/Cadena íntegra · \d+ eventos/)).toBeVisible();
+  await expect(page.getByText(/Cadena íntegra · \d+ eventos?/)).toBeVisible();
 });

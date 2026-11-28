@@ -46,7 +46,7 @@ export function TrazasPage() {
         subtitle={
           traces.data ? (
             <span className="text-caption text-text-muted">
-              {t("trazas.count", { count: visibleItems.length })}
+              {visibleItems.length === 1 ? t("trazas.countOne") : t("trazas.count", { count: visibleItems.length })}
             </span>
           ) : null
         }

@@ -23,6 +23,8 @@ test("Evaluación starts a fake-model run and shows the 60 scenarios", async ({ 
   await expect(page.getByText("Todavía no hay evaluaciones")).toHaveCount(0);
   // The demo clock is pinned to the seed date, not to the host's wall clock.
   await expect(page.getByText(/Última ejecución · 1 dic 2026/)).toBeVisible();
+  await expect(page.getByTestId("eval-history-note")).toContainText("1 ejecución registrada");
+  await expect(page.getByText("Precio de limpieza dental").first()).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 800 });
   const overflow = await page.evaluate(
