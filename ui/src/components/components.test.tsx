@@ -424,8 +424,18 @@ describe("PaneHeader and ThreeCol", () => {
     { key: "d", label: "Acción D", onClick: vi.fn() },
   ];
 
-  it("keeps at most two visible buttons and moves the rest into the overflow menu", async () => {
-    renderWithProviders(<PaneHeader title="Bandeja" actions={actions.slice(0, 3)} />);
+  it("keeps at most three visible buttons and moves the rest into the overflow menu", async () => {
+    renderWithProviders(<PaneHeader title="Bandeja" actions={actions} />);
+    expect(screen.getByRole("button", { name: "Acción A" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Acción B" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Acción C" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Acción D" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
+    expect(await screen.findByText("Acción D")).toBeInTheDocument();
+  });
+
+  it("can show fewer actions for a two-action pane such as a thread", async () => {
+    renderWithProviders(<PaneHeader title="Hilo" actions={actions} maxVisible={2} />);
     expect(screen.getByRole("button", { name: "Acción A" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acción B" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Acción C" })).not.toBeInTheDocument();

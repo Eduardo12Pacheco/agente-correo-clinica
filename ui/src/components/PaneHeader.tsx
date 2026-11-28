@@ -24,7 +24,7 @@ export interface PaneHeaderProps {
   backLabel?: string;
   onBack?: () => void;
   actions?: PaneAction[];
-  /** At most two visible actions (DESIGN §6); narrower panes may show fewer. */
+  /** DESIGN §6 allows up to three; a pane may show fewer (threads use two). */
   maxVisible?: number;
   className?: string;
 }
@@ -35,11 +35,11 @@ export function PaneHeader({
   backLabel,
   onBack,
   actions = [],
-  maxVisible = 2,
+  maxVisible = 3,
   className,
 }: PaneHeaderProps) {
   const t = useT();
-  const limit = Math.min(2, Math.max(1, maxVisible));
+  const limit = Math.min(3, Math.max(1, maxVisible));
   const visible = actions.length > limit ? actions.slice(0, limit) : actions;
   const overflow = actions.length > limit ? actions.slice(limit) : [];
 
