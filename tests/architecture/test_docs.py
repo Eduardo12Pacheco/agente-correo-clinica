@@ -172,20 +172,22 @@ def test_screenshots_and_demo_gif_are_committed() -> None:
     assert (REPO / "ui" / "e2e" / "visual.spec.ts").is_file()
 
 
-def test_readmes_and_changelog_state_the_pending_release_honestly() -> None:
+def test_readmes_and_changelog_state_the_published_release_honestly() -> None:
     spanish = _read(README_ES)
     english = _read(README_EN)
     changelog = _read(REPO / "CHANGELOG.md")
 
-    assert "Release `v0.1.0` pendiente" in spanish
+    assert "pendiente" not in spanish.lower()
+    assert "nunca se construyeron" not in spanish
+    assert "Linux x64, macOS arm64 y Windows x64, verificados en CI" in spanish
     assert "uv sync --frozen --extra openai && pnpm -C ui build" in spanish
-    assert "Windows x64 y macOS arm64 nunca se construyeron" in spanish
-    assert "The `v0.1.0` release is not published yet" in english
+    assert "not published yet" not in english
+    assert "never built" not in english
+    assert "Linux x64, macOS arm64 and Windows x64, verified in CI" in english
     assert "uv sync --frozen --extra openai && pnpm -C ui build" in english
-    assert "Windows x64 and macOS arm64 were never built" in english
 
-    assert "Primera versión pública" not in changelog
-    assert "no publicada" in changelog.lower()
+    assert "Primera versión pública" in changelog
+    assert "no publicada" not in changelog.lower()
 
 
 def test_generated_readme_eval_blocks_are_up_to_date() -> None:

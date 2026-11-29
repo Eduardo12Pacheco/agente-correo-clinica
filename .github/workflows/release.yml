@@ -191,7 +191,9 @@ jobs:
           chmod +x release/install.sh
           (
             cd release
-            for file in *; do sha256sum "$file"; done > SHA256SUMS
+            # Write to a temp name so the glob never lists SHA256SUMS itself.
+            for file in *; do sha256sum "$file"; done > ../SHA256SUMS.tmp
+            mv ../SHA256SUMS.tmp SHA256SUMS
           )
           previous="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
           if [ -z "$previous" ]; then

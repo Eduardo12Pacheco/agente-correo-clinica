@@ -7,12 +7,11 @@ adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-11-23
+## [0.1.0] - 2026-11-28
 
-Primera versión preparada del producto completo (SDK, CLI, API/SSE, consola web, Docker
-Compose, binarios PyInstaller e instaladores). **No publicada:** el repositorio es privado y
-el tag `v0.1.0` aún no se creó porque GitHub Actions está bloqueado por facturación; solo
-Linux x64 se verificó localmente (Windows y macOS no se construyeron). Notas generadas con
+Primera versión pública del producto completo (SDK, CLI, API/SSE, consola web, Docker
+Compose, binarios PyInstaller e instaladores). Publicada en GitHub Releases con bundles para
+Linux x64, macOS arm64 y Windows x64, construidos y verificados en CI. Notas generadas con
 `scripts/changelog.py`.
 
 ### Features
