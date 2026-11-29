@@ -58,10 +58,9 @@ Archivos de release: `clinic-mail-<ver>-windows-x64.zip`,
 
 **Estado de verificación (2026-11-23, T24):** Linux x64 se reconstruyó desde un
 clon limpio en la versión `0.1.0` y volvió a pasar el humo completo (152 MB de
-bundle, 64 MB el `.tar.gz`); `version` imprime `clinic-mail 0.1.0`. Los bundles
-de Windows x64 y macOS arm64 quedan `unverified (no runner)` porque los runners
-de GitHub están bloqueados por la facturación de la cuenta. La matriz de CI los
-reconstruye y ejecuta el humo en cuanto la cuenta vuelva a estar operativa. El
+bundle, 64 MB el `.tar.gz`); `version` imprime `clinic-mail 0.1.0`. Desde el
+2026-11-28 la matriz de CI construye y ejecuta el humo de los bundles de Windows
+x64 y macOS arm64 en sus propios runners, y la release `v0.1.0` los publica. El
 humo de un escenario usa `--no-gate` a propósito: las puertas de D43 exigen el
 conjunto completo de 60 escenarios y ≥ 8 auto-envíos, por lo que ejecutar
 `--only SC-001` con puertas fallaría por diseño; el humo comprueba que el
@@ -165,19 +164,9 @@ gh workflow view release.yml
 gh workflow run release.yml -f tag=v0.1.0 -f dry_run=true
 ```
 
-**Estado de CI (2026-11-23, T24):** el run 45154431035 (push de
-`chore(release): prepare v0.1.0`) volvió a fallar en 13 s con los once jobs en 0
-pasos y la anotación de GitHub «The job was not started because recent account
-payments have failed or your spending limit needs to be increased». Los runs
-anteriores 45147997551 y 45152124358 muestran el mismo bloqueo.
-`CI blocked by billing; verified locally`: lint, tipos, tests en Linux, UI
-(vitest y Playwright), evaluación, seguridad, Docker/GreenMail, rueda, bundle
-Linux, instalador y Compose se ejecutaron a mano desde un clon limpio con los
-resultados del Log de T24. La versión `0.1.0` y el `CHANGELOG.md` están
-preparados, pero **no se creó el tag ni la release**.
-`PENDING (external): CI green on all three OS + tag v0.1.0 + nine release
-assets` (incluye los bundles de Windows x64 y macOS arm64, no verificables sin
-runner).
+**Estado de CI (2026-11-28):** CI en verde en Linux, macOS y Windows, incluidos
+los bundles de los tres sistemas. La release `v0.1.0` está publicada con sus
+nueve assets y un `SHA256SUMS` que se verifica con `sha256sum -c`.
 
 ## 6. Verificación local reproducible
 
