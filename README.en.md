@@ -20,7 +20,7 @@ with knowledge-base citations, and keeps anything sensitive in an audited human 
 
 Everything runs locally: the model through Ollama, a built-in mail simulator and no mandatory
 keys. It ships as a Python SDK, the `clinic-mail` CLI, a REST + SSE API, a React UI and
-installers; only Linux x64 is verified (Windows and macOS were never built).
+installers for Linux x64, macOS arm64 and Windows x64, verified in CI.
 
 ![Main flow demo: simulator, inbox, draft and audit log](docs/assets/demo.gif)
 
@@ -41,7 +41,7 @@ installers; only Linux x64 is verified (Windows and macOS were never built).
 - **Complete product**: CLI, SDK, API, operator UI, Docker Compose, PyInstaller bundles and
   installers with SHA-256 verification.
 
-> **The `v0.1.0` release is not published yet.** Until it is, install from source: `uv sync --frozen --extra openai && pnpm -C ui build`, `uv run clinic-mail seed --demo-users` and `uv run clinic-mail serve`.
+> **From source:** `uv sync --frozen --extra openai && pnpm -C ui build`, `uv run clinic-mail seed --demo-users` and `uv run clinic-mail serve`.
 
 ## Quickstart
 
@@ -193,10 +193,7 @@ clinic-mail audit verify    # chain integrity
 - No image OCR, no HTML replies, no LLM draft regeneration.
 - Auto-send only covers P0 informational mail in Spanish.
 - No user CRUD and no patient data export; `privacy erase` is the only privacy action.
-- The repository is private: installers accept `--base-url` and `GH_TOKEN` for private releases.
-- The `v0.1.0` release is not published yet and the install commands point at future artifacts;
-  use the source install until then. Windows x64 and macOS arm64 were never built (no runner):
-  only Linux x64 is verified.
+- Installers accept `--base-url` and `GH_TOKEN` to install from a mirror or a private fork.
 
 ## License
 
