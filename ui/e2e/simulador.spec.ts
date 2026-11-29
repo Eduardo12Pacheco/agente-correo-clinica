@@ -11,7 +11,7 @@ test("Simulador sends a scenario and shows the automatic reply", async ({ page }
   await expect(drawer).toBeVisible();
   await drawer.getByTestId("scenario-A01").getByRole("button", { name: "Enviar" }).click();
 
-  await expect(page.getByText("Enviado automáticamente")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Enviado automáticamente").first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/Re: Consulta por precio de limpieza/).first()).toBeVisible();
   await expect(page.getByTestId("pipeline-stepper")).toBeVisible();
   await expect(page.getByText("Recibido", { exact: true })).toBeVisible();
