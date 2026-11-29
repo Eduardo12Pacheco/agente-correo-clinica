@@ -9,6 +9,7 @@ import pytest
 from clinic_email_agent.adapters.secrets.env_keyring import (
     CredentialProvider,
     OAuthTokenProvider,
+    _split_command,
     keyring_available,
 )
 from clinic_email_agent.domain.errors import CredentialError
@@ -105,3 +106,17 @@ def test_oauth_token_provider_rejects_empty_output() -> None:
     provider = OAuthTokenProvider(f"{sys.executable} -c \"print('')\"")
     with pytest.raises(CredentialError):
         provider.token()
+
+
+def test_split_command_keeps_windows_paths_intact() -> None:
+    command = r'"C:\Program Files\Python\python.exe" -c "print(1)"'
+    assert _split_command(command, windows=True) == [
+        r"C:\Program Files\Python\python.exe",
+        "-c",
+        "print(1)",
+    ]
+
+
+def test_split_command_keeps_posix_quoting() -> None:
+    command = "/usr/bin/python3 -c 'print(\"a b\")'"
+    assert _split_command(command, windows=False) == ["/usr/bin/python3", "-c", 'print("a b")']

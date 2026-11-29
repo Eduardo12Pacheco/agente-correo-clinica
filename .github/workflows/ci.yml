@@ -44,21 +44,30 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
+    env:
+      # uv-managed and python.org macOS builds of sqlite3 cannot load extensions, which
+      # sqlite-vec needs. Homebrew's Python is built with them, so macOS uses it.
+      UV_PYTHON_PREFERENCE: ${{ matrix.os == 'macos-15' && 'only-system' || 'managed' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.9"
           enable-cache: true
+      - name: Put Homebrew Python first on macOS
+        if: matrix.os == 'macos-15'
+        run: |
+          brew install "python@3.12"
+          echo "$(brew --prefix python@3.12)/bin" >> "$GITHUB_PATH"
       - run: uv sync --frozen
       - name: Tests with coverage
         if: runner.os == 'Linux'
         run: >-
-          uv run pytest -m "not e2e and not docker" -q
+          uv run --no-sync --python 3.12 pytest -m "not e2e and not docker" -q
           --cov=clinic_email_agent --cov-report=term-missing --cov-fail-under=85
       - name: Tests
         if: runner.os != 'Linux'
-        run: uv run pytest -m "not e2e and not docker" -q
+        run: uv run --no-sync --python 3.12 pytest -m "not e2e and not docker" -q
 
   ui:
     name: UI (lint, vitest, Playwright + axe)
@@ -70,14 +79,14 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: uv sync --frozen
       - run: pnpm -C ui install --frozen-lockfile
       - run: pnpm -C ui lint
@@ -140,14 +149,14 @@ jobs:
         with:
           version: "0.13.9"
           enable-cache: true
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: uv sync --frozen
       - run: uv export --frozen --no-emit-project -o audit.txt
       - run: uvx pip-audit -r audit.txt --disable-pip --no-deps
@@ -165,20 +174,29 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025, macos-15]
+    env:
+      # Same macOS Python selection as the test job: the bundle must use the interpreter
+      # that loads sqlite-vec.
+      UV_PYTHON_PREFERENCE: ${{ matrix.os == 'macos-15' && 'only-system' || 'managed' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.9"
           enable-cache: true
+      - name: Put Homebrew Python first on macOS
+        if: matrix.os == 'macos-15'
+        run: |
+          brew install "python@3.12"
+          echo "$(brew --prefix python@3.12)/bin" >> "$GITHUB_PATH"
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
       - run: pnpm -C ui install --frozen-lockfile
       - run: pnpm -C ui build
       - run: uv sync --frozen --extra openai --group packaging

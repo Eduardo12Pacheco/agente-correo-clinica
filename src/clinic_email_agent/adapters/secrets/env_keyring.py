@@ -55,13 +55,29 @@ class CredentialProvider:
             ) from error
 
 
+def _split_command(command: str, *, windows: bool = os.name == "nt") -> list[str]:
+    """Split an operator-configured command into argv, without a shell.
+
+    POSIX ``shlex`` treats backslashes as escapes, which mangles Windows paths
+    such as ``C:\\Program Files\\...``; on Windows split in non-POSIX mode and
+    strip the surrounding quotes it keeps on each token.
+    """
+    if not windows:
+        return shlex.split(command)
+    tokens = shlex.split(command, posix=False)
+    return [
+        token[1:-1] if len(token) > 1 and token[0] == token[-1] and token[0] in "\"'" else token
+        for token in tokens
+    ]
+
+
 class OAuthTokenProvider:
     """Produce an XOAUTH2 access token from an external command (D40)."""
 
     def __init__(self, command: str | None, *, timeout_s: float = _OAUTH_TIMEOUT_S) -> None:
         if not command or not command.strip():
             raise CredentialError("CLINIC_MAIL_OAUTH_TOKEN_COMMAND is not configured")
-        self._argv = shlex.split(command)
+        self._argv = _split_command(command)
         self._timeout_s = timeout_s
 
     def __repr__(self) -> str:
